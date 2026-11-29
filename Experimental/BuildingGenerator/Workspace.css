@@ -1,0 +1,254 @@
+/*==========================================================================================================================================
+                                                              WORKSPACE.CSS
+============================================================================================================================================
+  🧩 Building Generator additions on top of the Project Zero editor sheet (Editor.css): viewport host, tool row, preset tiles, seed row,
+  edited-field marks and the outliner row symbols. Colours follow the editor's dark theme. */
+
+.bg-workspace .dock.centre {
+  min-height: 0;
+}
+.bg-row-symbol {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #1d1d1f;
+  border: 1px solid #ffffff0a;
+  color: #b9b9b9;
+}
+.bg-row-symbol.large {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.outliner-row.selected .bg-row-symbol {
+  color: #ffb454;
+  border-color: #ffb45433;
+}
+.bg-workspace .row-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+.bg-workspace .row-identity small {
+  font-size: 9px;
+  color: #626262;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bg-workspace .visibility {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6b6b6b;
+  flex: none;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------- viewport */
+
+.bg-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 8px 8px;
+}
+.bg-viewport canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.bg-busy {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: #121212d0;
+  border: 1px solid #ffffff12;
+  font-size: 10px;
+  color: #bdbdbd;
+  pointer-events: none;
+}
+.bg-fault {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #3a1414e0;
+  color: #ffb4b4;
+  font-size: 11px;
+}
+.bg-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bg-tools > button {
+  height: 28px;
+  min-height: 28px;
+  font-size: 11px;
+  padding: 4px 11px;
+  background: #1b1b1b;
+}
+.bg-tools > button.on {
+  background: #2a2418;
+  border-color: #ffb45455;
+  color: #ffd29a;
+}
+.bg-cut {
+  width: 210px;
+}
+.bg-preset-quick {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #777;
+}
+.bg-preset-quick select {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  background: #1b1b1b;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------- inspector */
+
+.bg-inspector {
+  padding: 26px 20px 30px;
+}
+.bg-inspector .property-card {
+  padding: 20px 18px 18px;
+}
+.bg-inspector .property-card h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.bg-edited {
+  font-size: 9px;
+  font-weight: 400;
+  color: #ffb454;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #ffb45414;
+}
+.bg-field {
+  position: relative;
+}
+.bg-field.bg-changed > span:first-child::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #ffb454;
+  vertical-align: middle;
+}
+.bg-inspector .field {
+  margin: 16px 0;
+}
+.bg-inspector .field select {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+.bg-inspector .switch-row,
+.bg-inspector .colour-field {
+  margin: 14px 0;
+}
+.bg-inspector .colour-field input[type="color"] {
+  width: 44px;
+  height: 24px;
+  padding: 0 2px;
+  border-radius: 12px;
+}
+.bg-hint {
+  font-size: 10px;
+  color: #808080;
+  line-height: 1.5;
+}
+.bg-wide {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.bg-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bg-preset-group > small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 1.3px;
+  color: #6f6f6f;
+  margin-bottom: 6px;
+}
+.bg-preset-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.bg-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  min-height: 52px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  text-align: left;
+  background: #1b1b1b;
+}
+.bg-preset strong {
+  font-size: 11px;
+  font-weight: 400;
+  color: #e4e4e4;
+}
+.bg-preset span {
+  font-size: 9px;
+  color: #727272;
+  line-height: 1.3;
+}
+.bg-preset.on {
+  background: #2a2418;
+  border-color: #ffb45466;
+}
+.bg-preset.on strong {
+  color: #ffd29a;
+}
+.bg-seed-row {
+  display: flex;
+  gap: 8px;
+}
+.bg-seed-row input {
+  flex: 1;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+}
+.bg-seed-row button {
+  height: 30px;
+  font-size: 11px;
+}
