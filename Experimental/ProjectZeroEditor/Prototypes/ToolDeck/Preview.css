@@ -1,8 +1,8 @@
 /*==========================================================================================================================================
                                                                 PREVIEW.CSS
 ============================================================================================================================================
-  🧩 The editor shell around the tool deck preview: side docks, the viewport dock header rows from the Project Zero editor and the
-  prototype strip. */
+  🧩 The editor shell around the tool deck preview: side docks with a working Outliner, the viewport dock header rows from the Project
+  Zero editor (level switcher, Construct row, selection heading) and the prototype strip. Black and white with the one blue accent. */
 
 * {
   box-sizing: border-box;
@@ -115,6 +115,108 @@ button {
   align-items: center;
   gap: 10px;
   padding: 0 12px;
+  position: relative;
+}
+.pv-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin-left: -5px;
+  padding: 0 10px 0 5px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.15s;
+}
+.pv-level:hover,
+.pv-level.open {
+  background: #1a1a1a;
+}
+.pv-level.open .pv-dim {
+  transform: rotate(180deg);
+  color: #3b82f6;
+}
+.pv-level .pv-dim {
+  transition: transform 0.2s;
+}
+.pv-level-text {
+  display: flex;
+  flex-direction: column;
+}
+.pv-levels {
+  position: absolute;
+  z-index: 40;
+  left: 8px;
+  top: 48px;
+  width: 270px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #171717f7;
+  box-shadow: 0 0 0 1px #ffffff14, 0 24px 50px -18px #000;
+  backdrop-filter: blur(12px);
+  animation: pv-drop 0.16s ease-out;
+}
+@keyframes pv-drop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.pv-levels h4 {
+  margin: 0;
+  padding: 6px 10px 5px;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #666;
+}
+.pv-level-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+  color: #cfcfcf;
+}
+.pv-level-row > svg:first-child {
+  color: #888;
+  flex: none;
+}
+.pv-level-row > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pv-level-row strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.pv-level-row small {
+  font-size: 9.5px;
+  color: #6a6a6a;
+}
+.pv-level-row:hover:not(:disabled) {
+  background: #232323;
+  color: #fff;
+}
+.pv-level-row.current {
+  color: #fff;
+}
+.pv-level-row.current > svg {
+  color: #3b82f6 !important;
+}
+.pv-level-new {
+  margin-top: 4px;
+  border-top: 1px solid #ffffff0a;
+  border-radius: 0 0 9px 9px;
+  opacity: 0.45;
+  cursor: default;
 }
 .pv-scene-symbol {
   width: 30px;
@@ -242,6 +344,74 @@ button {
 .pv-heading strong {
   font-size: 19px;
   font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv-heading.empty strong {
+  color: #6a6a6a;
+}
+
+/* outliner */
+.pv-outliner {
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: auto;
+}
+.pv-outliner header {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 10px 8px;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #6a6a6a;
+}
+.pv-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  color: #c4c4c4;
+}
+.pv-row > svg {
+  color: #7a7a7a;
+  flex: none;
+}
+.pv-row span {
+  flex: 1;
+}
+.pv-row small {
+  font-size: 9.5px;
+  color: #5a5a5a;
+}
+.pv-row:hover {
+  background: #1b1b1b;
+  color: #f0f0f0;
+}
+.pv-row.chosen {
+  background: color-mix(in srgb, #3b82f6 18%, transparent);
+  box-shadow: inset 2px 0 0 #3b82f6;
+  color: #fff;
+}
+.pv-row.chosen > svg {
+  color: #3b82f6;
+}
+.pv-row.chosen small {
+  color: #9db8e6;
+}
+.pv-note {
+  margin: 12px 10px 0;
+  font-size: 9.5px;
+  color: #4f4f4f;
 }
 
 /* viewport */
@@ -253,9 +423,8 @@ button {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(70% 60% at 50% 100%, color-mix(in srgb, var(--hue) 9%, transparent), transparent 70%),
-    linear-gradient(#141516, #0d0d0e);
-  transition: background 0.4s;
+    radial-gradient(70% 60% at 50% 100%, #ffffff07, transparent 70%),
+    linear-gradient(#141414, #0d0d0d);
 }
 .pv-floor {
   position: absolute;
@@ -280,7 +449,7 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: color-mix(in srgb, var(--hue) 65%, #fff);
+  color: #d8d8d8;
   animation: pv-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   text-align: center;
 }
@@ -303,6 +472,27 @@ button {
   top: 12px;
   font-size: 9.5px;
   color: #5c5c5c;
+}
+.pv-debug {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: #0b0b0bcc;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  font-size: 9.5px;
+  color: #a8a8a8;
+}
+.pv-debug i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b82f6;
 }
 
 /* prototype strip */
@@ -328,8 +518,8 @@ button {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ffb454;
-  box-shadow: 0 0 8px #ffb454;
+  background: #3b82f6;
+  box-shadow: 0 0 8px #3b82f6;
 }
 .pv-widths {
   display: flex;

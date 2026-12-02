@@ -1,20 +1,24 @@
 //============================================================================================================================================
 //                                                                TOOLDECK.JSX
 //============================================================================================================================================
-// 🧩 The workspace toolbar for the Project Zero editor viewport. Two rows, always the same height (38 + 52 px) whatever the workspace:
-//   • Rail — the pinned workspaces (Scene, UV editor and Material by default) with a sliding accent marker; each workspace keeps its own
-//     hue. "Workspaces" opens the library of every workspace, built-in and plugin, where they are pinned and unpinned.
-//   • Deck — every tool of the open workspace in captioned groups. When the dock is too narrow, groups fold into stacks (lowest
+// 🧩 The workspace toolbar for the Project Zero editor viewport: one row, always 52 px high whatever the workspace. Monochrome with a
+// single blue accent.
+//   • Workspace button — first in the row. It names the open workspace and opens the picker: a search field, the pinned workspaces
+//     (Scene, UV editor and Material by default, each on Ctrl+1…9), then every other workspace by shelf, built-in and plugin. Searching
+//     also matches tool names, so "collider" finds Physics.
+//   • Groups — every tool of the open workspace in captioned groups. When the dock is too narrow, groups fold into stacks (lowest
 //     rank first): a stack shows the last tool used in it and opens the rest from its corner notch, a right-click or a press-and-hold.
 //     Past that, trailing groups move into one overflow stack. The deck never wraps and never grows.
-//     On the right sit a readout of the active tool and the workspace's view selector.
-// Report (optional) hears every tool run and workspace switch: { Workspace, Group, Tool, Kind, Label } or { Workspace, Kind: "Workspace" }.
+//   • Right side — a readout of the active tool (wide docks only) and the workspace's own debug view selector.
+// Report (optional) hears every tool run, workspace switch and debug view change: { Workspace, Group, Tool, Kind, Label },
+// { Workspace, Kind: "Workspace", Debug } or { Workspace, Kind: "Debug", Debug }.
 // Tools are exclusive (one cursor mode per workspace), toggles stay lit while on, commands flash once. Each workspace remembers its own
-// tool, toggles and stack faces. Keys: the tool's shortcut, Ctrl+1…9 for pinned workspaces, Ctrl+[ and Ctrl+] to cycle them.
+// tool, toggles, stack faces and debug view. Keys: the tool's shortcut, Ctrl+1…9 for pinned workspaces, Ctrl+[ and Ctrl+] to cycle
+// them, ` (backquote) to open the picker.
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, LayoutGrid, Pin, PinOff, Puzzle, Ellipsis, ChevronDown } from "lucide-react";
+import { Pin, PinOff, Puzzle, Ellipsis, ChevronDown, Search } from "lucide-react";
 import { Workspaces, Shelves } from "./Decks.js";
 import "./ToolDeck.css";
 
@@ -122,7 +126,7 @@ function Flyout({ Spot, Groups, Memory, Run, Close })
   const Width = 250;
   const Left = Math.max(8, Math.min(innerWidth - Width - 8, Spot.Left));
   return createPortal(
-    <div className="td-flyout" ref={Inside} style={{ left: Left, top: Spot.Top, width: Width, "--accent": Spot.Accent }} role="listbox">
+    <div className="td-flyout" ref={Inside} style={{ left: Left, top: Spot.Top, width: Width }} role="listbox">
       {Groups.map((Group) => (
         <div key={Group.Key} className="td-flyout-group">
           <header><span>{Group.Label}</span><small>{Group.Tools.length}</small></header>
@@ -162,59 +166,82 @@ function HintTip({ Hint })
   );
 }
 
-function LibraryPanel({ Spot, Current, Pinned, Open, TogglePin, Close })
+// The workspace picker: search, pinned workspaces, then every other workspace by shelf. Arrow keys move, Enter opens.
+function WorkspacePicker({ Spot, Current, Pinned, Open, TogglePin, Close })
 {
   const Inside = useRef(null);
-  useDismiss(true, Close, Inside, ".td-library-button, .td-puck");
-  const Width = Math.min(600, innerWidth - 16);
-  const Left = Math.max(8, Math.min(innerWidth - Width - 8, Spot.Right - Width));
+  const [Query, AssignQuery] = useState("");
+  const [At, AssignAt] = useState(0);
+  useDismiss(true, Close, Inside, ".td-workspace");
+  const Needle = Query.trim().toLowerCase();
+  const Row = (Workspace, Match = null) => ({ Workspace, Match });
+  const Found = (Workspace) =>
+  {
+    if ((Workspace.Label + " " + Workspace.Note + " " + Workspace.Shelf).toLowerCase().includes(Needle)) return Row(Workspace);
+    for (const Group of Workspace.Groups) for (const Tool of Group.Tools) if (Tool.Label.toLowerCase().includes(Needle)) return Row(Workspace, Tool.Label);
+    return null;
+  };
+  const Sections = Needle
+    ? [{ Key: "Found", Label: "Results", Rows: Workspaces.map(Found).filter(Boolean) }]
+    : [
+      { Key: "Pinned", Label: "Pinned", Rows: Pinned.map((Key) => Workspaces.find((Each) => Each.Key === Key)).filter(Boolean).map((Each) => Row(Each)) },
+      ...Shelves.map((Shelf) => ({ Key: Shelf.Key, Label: Shelf.Label, Rows: Workspaces.filter((Each) => Each.Shelf === Shelf.Key && !Pinned.includes(Each.Key)).map((Each) => Row(Each)) })),
+    ].filter((Section) => Section.Rows.length);
+  const Flat = Sections.flatMap((Section) => Section.Rows);
+  const Pick = (Key) => { Open(Key); Close(); };
+  useEffect(() => AssignAt(0), [Needle]);
+  useEffect(() => Inside.current?.querySelector(".td-pick.at")?.scrollIntoView({ block: "nearest" }), [At]);
+  const Steer = (Event) =>
+  {
+    if (Event.key === "ArrowDown" || Event.key === "ArrowUp")
+    {
+      Event.preventDefault();
+      if (Flat.length) AssignAt((Previous) => (Previous + (Event.key === "ArrowDown" ? 1 : Flat.length - 1)) % Flat.length);
+    }
+    if (Event.key === "Enter" && Flat[At]) Pick(Flat[At].Workspace.Key);
+  };
+  const Width = Math.min(330, innerWidth - 16);
+  const Left = Math.max(8, Math.min(innerWidth - Width - 8, Spot.Left));
+  let Index = 0;
   return createPortal(
-    <div className="td-library" ref={Inside} style={{ left: Left, top: Spot.Top, width: Width }} role="dialog" aria-label="Workspaces">
-      <header>
-        <strong>Workspaces</strong>
-        <span>{Workspaces.length} available · {Pinned.length} pinned to the rail</span>
-      </header>
-      <div className="td-shelves">
-        {Shelves.map((Shelf) =>
-        {
-          const Own = Workspaces.filter((Workspace) => Workspace.Shelf === Shelf.Key);
-          return (
-            <section key={Shelf.Key} className="td-shelf">
-              <h4>{Shelf.Label}</h4>
-              <div className="td-tiles">
-                {Own.map((Workspace) =>
-                {
-                  const Symbol = Workspace.Symbol;
-                  const Count = Workspace.Groups.reduce((Sum, Group) => Sum + Group.Tools.length, 0);
-                  const Kept = Pinned.includes(Workspace.Key);
-                  return (
-                    <div key={Workspace.Key} className={"td-tile" + (Workspace.Key === Current ? " current" : "")} style={{ "--hue": Workspace.Hue }}>
-                      <button type="button" className="td-tile-open" onClick={() => { Open(Workspace.Key); Close(); }}>
-                        <span className="td-tile-symbol"><Symbol size={17} strokeWidth={1.6} /></span>
-                        <span className="td-tile-text">
-                          <strong>{Workspace.Label}{Workspace.Plugin && <Puzzle size={11} className="td-plugin" aria-label="Plugin" />}</strong>
-                          <small>{Workspace.Note}</small>
-                          <em>{Count} tools · {Workspace.Groups.length} groups</em>
-                        </span>
-                      </button>
-                      <button type="button" className={"td-pin" + (Kept ? " kept" : "")} aria-label={(Kept ? "Unpin " : "Pin ") + Workspace.Label} aria-pressed={Kept} disabled={Kept && Pinned.length === 1} onClick={() => TogglePin(Workspace.Key)}>
-                        {Kept ? <Pin size={13} /> : <PinOff size={13} />}
-                      </button>
-                    </div>
-                  );
-                })}
-                {Shelf.Key === "Plugins" && (
-                  <div className="td-tile td-tile-add" title="Plugins register their own workspace and deck (see TyrePlugin.js)">
-                    <span className="td-tile-symbol"><Puzzle size={17} strokeWidth={1.6} /></span>
-                    <span className="td-tile-text"><strong>Add a plugin workspace</strong><small>Register(&#123; Key, Label, Hue, Groups &#125;)</small></span>
-                  </div>
-                )}
-              </div>
-            </section>
-          );
-        })}
+    <div className="td-picker" ref={Inside} style={{ left: Left, top: Spot.Top, width: Width }} role="dialog" aria-label="Workspaces">
+      <label className="td-find">
+        <Search size={13} />
+        <input autoFocus value={Query} placeholder="Find a workspace or tool" aria-label="Find a workspace or tool" onChange={(Event) => AssignQuery(Event.target.value)} onKeyDown={Steer} />
+        <small>{Workspaces.length}</small>
+      </label>
+      <div className="td-pick-list" role="listbox">
+        {Sections.map((Section) => (
+          <section key={Section.Key}>
+            <h4>{Section.Label}</h4>
+            {Section.Rows.map(({ Workspace, Match }) =>
+            {
+              const Mine = Index++;
+              const Symbol = Workspace.Symbol;
+              const Kept = Pinned.indexOf(Workspace.Key);
+              return (
+                <div key={Workspace.Key} className={"td-pick" + (Workspace.Key === Current ? " current" : "") + (Mine === At ? " at" : "")} onPointerMove={() => Mine !== At && AssignAt(Mine)}>
+                  <button type="button" role="option" aria-selected={Workspace.Key === Current} className="td-pick-open" onClick={() => Pick(Workspace.Key)}>
+                    <Symbol size={15} strokeWidth={1.6} />
+                    <span>
+                      <strong>{Workspace.Label}{Workspace.Plugin && <Puzzle size={10} className="td-plugin" aria-label="Plugin" />}</strong>
+                      <small>{Match ? "Has " + Match : Workspace.Note}</small>
+                    </span>
+                    {Kept >= 0 && Kept < 9 && <Keycap Text={"Ctrl " + (Kept + 1)} />}
+                  </button>
+                  <button type="button" className={"td-pin" + (Kept >= 0 ? " kept" : "")} aria-label={(Kept >= 0 ? "Unpin " : "Pin ") + Workspace.Label} aria-pressed={Kept >= 0}
+                    disabled={Kept >= 0 && Pinned.length === 1} title={Kept >= 0 ? "Unpin" : "Pin for Ctrl+number"} onClick={() => TogglePin(Workspace.Key)}>
+                    {Kept >= 0 ? <Pin size={12} /> : <PinOff size={12} />}
+                  </button>
+                </div>
+              );
+            })}
+          </section>
+        ))}
+        {!Flat.length && <p className="td-none">No workspace or tool called “{Query}”</p>}
+        {!Needle && <p className="td-plugin-note"><Puzzle size={11} />Plugins add workspaces with Register(&#123; Key, Label, Symbol, Groups &#125;)</p>}
       </div>
-      <footer><Keycap Text="Ctrl 1–9" /> pinned workspaces <Keycap Text="Ctrl [ ]" /> cycle <Keycap Text="Esc" /> close</footer>
+      <footer><Keycap Text="↑ ↓" /> move <Keycap Text="Enter" /> open <Keycap Text="Ctrl [ ]" /> cycle pinned <Keycap Text="Esc" /> close</footer>
     </div>,
     document.body,
   );
@@ -227,23 +254,22 @@ export function ToolDeck({ Report = null })
   const [Pinned, AssignPinned] = useState(() => Saved("Pinned", Defaults).filter((Key) => Workspaces.some((Workspace) => Workspace.Key === Key)));
   const [Current, AssignCurrent] = useState(() => Saved("Current", "Scene"));
   const [Memories, AssignMemories] = useState(() => Saved("Memories", {}));
-  const [Views, AssignViews] = useState(() => Saved("Views", {}));
+  const [Debugs, AssignDebugs] = useState(() => Saved("Debugs", {}));
   const [Room, AssignRoom] = useState(800);
   const [Open, AssignOpen] = useState(null);
-  const [Library, AssignLibrary] = useState(null);
+  const [Picker, AssignPicker] = useState(null);
   const [Hint, AssignHint] = useState(null);
-  const [Marker, AssignMarker] = useState({ Left: 0, Width: 0 });
-  const [Ends, AssignEnds] = useState({ Start: false, End: false });
   const HintTimer = useRef(null);
   const GroupsBox = useRef(null);
-  const Track = useRef(null);
-  const Tabs = useRef({});
+  const SwitchButton = useRef(null);
   const Workspace = Workspaces.find((Each) => Each.Key === Current) || Workspaces[0];
   const Memory = { ...Remembered(Workspace), ...(Memories[Workspace.Key] || {}) };
+  const DebugOf = (Each) => Debugs[Each.Key] || Each.Debug[0];
   useEffect(() => Keep("Pinned", Pinned), [Pinned]);
   useEffect(() => Keep("Current", Current), [Current]);
   useEffect(() => Keep("Memories", Memories), [Memories]);
-  useEffect(() => Keep("Views", Views), [Views]);
+  useEffect(() => Keep("Debugs", Debugs), [Debugs]);
+  useEffect(() => { Report?.({ Workspace: Workspace.Key, Kind: "Workspace", Debug: DebugOf(Workspace) }); }, []);
   // Room for the groups (the deck remounts per workspace, so the watch follows it).
   useLayoutEffect(() =>
   {
@@ -255,25 +281,7 @@ export function ToolDeck({ Report = null })
     Watch.observe(Box);
     return () => Watch.disconnect();
   }, [Current]);
-  // Rail marker and scroll ends.
-  const Rail = Pinned.includes(Current) ? Pinned : [...Pinned, Current];
-  const PlaceMarker = () =>
-  {
-    const Tab = Tabs.current[Current], Box = Track.current;
-    if (Tab) AssignMarker({ Left: Tab.offsetLeft, Width: Tab.offsetWidth });
-    if (Box) AssignEnds({ Start: Box.scrollLeft > 1, End: Box.scrollLeft + Box.clientWidth < Box.scrollWidth - 1 });
-  };
-  useLayoutEffect(() =>
-  {
-    PlaceMarker();
-    Tabs.current[Current]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [Current, Rail.join()]);
-  useEffect(() =>
-  {
-    const Watch = new ResizeObserver(PlaceMarker);
-    if (Track.current) Watch.observe(Track.current);
-    return () => Watch.disconnect();
-  }, [Current]);
+  const Cycle = Pinned.includes(Current) ? Pinned : [...Pinned, Current];
   const Remember = (Change) => AssignMemories((Previous) => ({ ...Previous, [Workspace.Key]: Change({ ...Remembered(Workspace), ...(Previous[Workspace.Key] || {}) }) }));
   const Run = (Group, Tool) =>
   {
@@ -292,14 +300,28 @@ export function ToolDeck({ Report = null })
     AssignOpen(null);
     AssignHint(null);
     AssignCurrent(Key);
-    if (!Pinned.includes(Key)) AssignPinned((Previous) => [...Previous, Key]);
-    Report?.({ Workspace: Key, Kind: "Workspace" });
+    const Next = Workspaces.find((Each) => Each.Key === Key);
+    Report?.({ Workspace: Key, Kind: "Workspace", Debug: Next ? DebugOf(Next) : null });
+  };
+  const AssignDebug = (Debug) =>
+  {
+    AssignDebugs((Previous) => ({ ...Previous, [Workspace.Key]: Debug }));
+    Report?.({ Workspace: Workspace.Key, Kind: "Debug", Debug });
   };
   const TogglePin = (Key) => AssignPinned((Previous) =>
   {
     if (Previous.includes(Key)) return Previous.length > 1 ? Previous.filter((Each) => Each !== Key) : Previous;
     return [...Previous, Key];
   });
+  const OpenPicker = () =>
+  {
+    if (Picker) { AssignPicker(null); return; }
+    const Rect = SwitchButton.current.getBoundingClientRect();
+    AssignOpen(null);
+    AssignHint(null);
+    clearTimeout(HintTimer.current);
+    AssignPicker({ Left: Rect.left, Top: Rect.bottom + 8 });
+  };
   const Hinted = (Tool, Target, Count = 0) =>
   {
     clearTimeout(HintTimer.current);
@@ -315,14 +337,20 @@ export function ToolDeck({ Report = null })
       if (Event.ctrlKey || Event.metaKey)
       {
         const Number_ = +Event.key;
-        if (Number_ >= 1 && Number_ <= 9 && Rail[Number_ - 1]) { Event.preventDefault(); OpenWorkspace(Rail[Number_ - 1]); return; }
+        if (Number_ >= 1 && Number_ <= 9 && Pinned[Number_ - 1]) { Event.preventDefault(); OpenWorkspace(Pinned[Number_ - 1]); return; }
         if (Event.key === "[" || Event.key === "]")
         {
           Event.preventDefault();
-          const At = Rail.indexOf(Current);
-          OpenWorkspace(Rail[(At + (Event.key === "]" ? 1 : Rail.length - 1)) % Rail.length]);
+          const At = Cycle.indexOf(Current);
+          OpenWorkspace(Cycle[(At + (Event.key === "]" ? 1 : Cycle.length - 1)) % Cycle.length]);
           return;
         }
+      }
+      if (!Event.ctrlKey && !Event.metaKey && !Event.altKey && Event.key === "`")
+      {
+        Event.preventDefault();
+        OpenPicker();
+        return;
       }
       const Pressed = (Event.ctrlKey || Event.metaKey ? "Ctrl+" : "") + (Event.key === " " ? "Space" : Event.key === "Delete" ? "Del" : Event.key.length === 1 ? Event.key.toUpperCase() : Event.key);
       for (const Group of Workspace.Groups) for (const Tool of Group.Tools)
@@ -349,45 +377,26 @@ export function ToolDeck({ Report = null })
     const Rect = Target.getBoundingClientRect();
     AssignHint(null);
     clearTimeout(HintTimer.current);
-    AssignOpen({ Groups, Spot: { Left: Rect.left - 4, Top: Rect.bottom + 8, Accent: Workspace.Hue } });
+    AssignOpen({ Groups, Spot: { Left: Rect.left - 4, Top: Rect.bottom + 8 } });
   };
-  const View = Views[Workspace.Key] || Workspace.Views[0];
   let Order = 0;
   const Symbol = Workspace.Symbol;
   const Kept = Workspace.Groups.slice(Plan.Shown);
+  const Slot = Pinned.indexOf(Workspace.Key);
   return (
-    <div className="td" style={{ "--accent": Workspace.Hue }} data-workspace={Workspace.Key}>
-      <nav className="td-rail" aria-label="Workspaces">
-        <button type="button" className="td-scroll" aria-label="Scroll workspaces left" disabled={!Ends.Start} onClick={() => Track.current.scrollBy({ left: -200, behavior: "smooth" })}><ChevronLeft size={14} /></button>
-        <div className="td-track" ref={Track} onScroll={PlaceMarker} role="tablist">
-          <i className="td-marker" style={{ transform: `translateX(${Marker.Left}px)`, width: Marker.Width }} />
-          {Rail.map((Key, At) =>
-          {
-            const Each = Workspaces.find((Entry) => Entry.Key === Key);
-            if (!Each) return null;
-            const Mark = Each.Symbol;
-            return (
-              <button key={Key} ref={(Node) => (Tabs.current[Key] = Node)} type="button" role="tab" aria-selected={Key === Current}
-                className={"td-tab" + (Key === Current ? " current" : "") + (Pinned.includes(Key) ? "" : " loose")} style={{ "--hue": Each.Hue }}
-                title={`${Each.Label}${At < 9 ? ` · Ctrl+${At + 1}` : ""}`} onClick={() => OpenWorkspace(Key)}>
-                <Mark size={14} strokeWidth={1.7} />
-                <span>{Each.Label}</span>
-                {Each.Plugin && <Puzzle size={10} className="td-plugin" aria-label="Plugin" />}
-              </button>
-            );
-          })}
-        </div>
-        <button type="button" className="td-scroll" aria-label="Scroll workspaces right" disabled={!Ends.End} onClick={() => Track.current.scrollBy({ left: 200, behavior: "smooth" })}><ChevronRight size={14} /></button>
-        <button type="button" className={"td-library-button" + (Library ? " open" : "")} aria-haspopup="dialog" aria-expanded={!!Library}
-          onClick={(Event) => { const Rect = Event.currentTarget.getBoundingClientRect(); AssignLibrary(Library ? null : { Right: Rect.right, Top: Rect.bottom + 8 }); }}>
-          <LayoutGrid size={13} /><span>Workspaces</span><small>{Workspaces.length}</small>
-        </button>
-      </nav>
+    <div className="td" data-workspace={Workspace.Key}>
       <div className="td-deck" key={Workspace.Key}>
-        <button type="button" className="td-puck" aria-label={Workspace.Label + " workspace · open the library"} title={`${Workspace.Label} · ${Workspace.Note}`}
-          onClick={(Event) => { const Rect = Event.currentTarget.getBoundingClientRect(); AssignLibrary(Library ? null : { Right: Rect.left + 600, Top: Rect.bottom + 8 }); }}>
-          <Symbol size={18} strokeWidth={1.6} />
-        </button>
+        <div className="td-group td-workspace-group">
+          <button type="button" ref={SwitchButton} className={"td-workspace" + (Picker ? " open" : "")} aria-haspopup="dialog" aria-expanded={!!Picker}
+            aria-label={Workspace.Label + " workspace · switch workspace (`)"} title={`${Workspace.Label} · ${Workspace.Note}${Slot >= 0 && Slot < 9 ? ` · Ctrl+${Slot + 1}` : ""} · \` to switch`} onClick={OpenPicker}>
+            <Symbol size={16} strokeWidth={1.7} />
+            <span>{Workspace.Label}</span>
+            {Workspace.Plugin && <Puzzle size={10} className="td-plugin" aria-label="Plugin" />}
+            <ChevronDown size={12} className="td-workspace-chevron" />
+          </button>
+          <span className="td-caption">Workspace</span>
+        </div>
+        <i className="td-divider" />
         <div className="td-groups" ref={GroupsBox}>
           {Workspace.Groups.slice(0, Plan.Shown).map((Group) =>
           {
@@ -438,16 +447,16 @@ export function ToolDeck({ Report = null })
         </div>
         <label className="td-view">
           <span className="td-view-box">
-            <select aria-label={Workspace.Label + " view"} value={View} onChange={(Event) => AssignViews((Previous) => ({ ...Previous, [Workspace.Key]: Event.target.value }))}>
-              {Workspace.Views.map((Entry) => <option key={Entry}>{Entry}</option>)}
+            <select aria-label={Workspace.Label + " debug view"} value={DebugOf(Workspace)} onChange={(Event) => AssignDebug(Event.target.value)}>
+              {Workspace.Debug.map((Entry) => <option key={Entry}>{Entry}</option>)}
             </select>
             <ChevronDown size={12} />
           </span>
-          <span className="td-caption">View</span>
+          <span className="td-caption">Debug</span>
         </label>
       </div>
       {Open && <Flyout Spot={Open.Spot} Groups={Open.Groups} Memory={Memory} Run={Run} Close={() => AssignOpen(null)} />}
-      {Library && <LibraryPanel Spot={Library} Current={Current} Pinned={Pinned} Open={OpenWorkspace} TogglePin={TogglePin} Close={() => AssignLibrary(null)} />}
+      {Picker && <WorkspacePicker Spot={Picker} Current={Current} Pinned={Pinned} Open={OpenWorkspace} TogglePin={TogglePin} Close={() => AssignPicker(null)} />}
       {Hint && !Open && <HintTip Hint={Hint} />}
     </div>
   );

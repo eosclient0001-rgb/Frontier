@@ -2,7 +2,7 @@
 //                                                                  DECKS.JS
 //============================================================================================================================================
 // 🧩 The tool deck of every workspace: groups of tools, each tool with its icon, shortcut and one-line hint. A workspace is
-// { Key, Label, Symbol, Hue, Shelf, Groups[], Views[] }; a group is { Key, Label, Rank, Tools[] } where Rank 1 folds last when the deck runs
+// { Key, Label, Symbol, Shelf, Note, Groups[], Debug[] }; a group is { Key, Label, Rank, Tools[] } where Rank 1 folds last when the deck runs
 // short of room. Tools come in three kinds:
 //   • Tool    — exclusive: one is active per workspace (the cursor mode).
 //   • Toggle  — independent switch (snap, mirror, isolate) that stays lit while on.
@@ -42,8 +42,8 @@ export const Shelves = [
 
 export const Workspaces = [
   {
-    Key: "Scene", Label: "Scene", Symbol: Box, Hue: "#ffb454", Shelf: "Essentials", Note: "Place, move and arrange objects",
-    Views: ["Lit", "Unlit", "Wireframe", "Normals", "Lighting only", "Light complexity", "Overdraw"],
+    Key: "Scene", Label: "Scene", Symbol: Box, Shelf: "Essentials", Note: "Place, move and arrange objects",
+    Debug: ["Lit", "Unlit", "Wireframe", "Normals", "Lighting only", "Light complexity", "Overdraw"],
     Groups: [
       G("select", "Select", 1, [
         T("Select", MousePointer2, "Click an object to select it", { Shortcut: "Q" }),
@@ -93,8 +93,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "UV", Label: "UV editor", Symbol: LayoutGrid, Hue: "#5ad1e6", Shelf: "Essentials", Note: "Unwrap, cut seams, pack islands",
-    Views: ["Checker", "Islands", "Stretch · angle", "Stretch · area", "Texel density", "Overlaps"],
+    Key: "UV", Label: "UV editor", Symbol: LayoutGrid, Shelf: "Essentials", Note: "Unwrap, cut seams, pack islands",
+    Debug: ["Checker", "Islands", "Stretch · angle", "Stretch · area", "Texel density", "Overlaps"],
     Groups: [
       G("select", "Select", 1, [
         T("Island", MousePointer2, "Select whole islands", { Shortcut: "Q" }),
@@ -145,8 +145,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Material", Label: "Material", Symbol: Droplet, Hue: "#b28cff", Shelf: "Essentials", Note: "Assign materials and edit them",
-    Views: ["Final", "Base colour", "Roughness", "Metallic", "Normals", "Emission", "UV checker"],
+    Key: "Material", Label: "Material", Symbol: Droplet, Shelf: "Essentials", Note: "Assign materials and edit them",
+    Debug: ["Final", "Base colour", "Roughness", "Metallic", "Normals", "Emission", "UV checker"],
     Groups: [
       G("assign", "Assign", 1, [
         T("Assign", MousePointerClick, "Click objects to give them the material", { Shortcut: "A" }),
@@ -190,8 +190,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Paint", Label: "Texture paint", Symbol: Brush, Hue: "#ff7aa2", Shelf: "Surface", Note: "Paint channels straight onto the object",
-    Views: ["Final", "Base colour", "Roughness", "Metallic", "Height", "Mask", "Wireframe"],
+    Key: "Paint", Label: "Texture paint", Symbol: Brush, Shelf: "Surface", Note: "Paint channels straight onto the object",
+    Debug: ["Final", "Base colour", "Roughness", "Metallic", "Height", "Mask", "Wireframe"],
     Groups: [
       G("paint", "Paint", 1, [
         T("Brush", Brush, "Paint the active channels", { Shortcut: "B" }),
@@ -240,8 +240,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Bake", Label: "Texture baking", Symbol: Flame, Hue: "#f2c94c", Shelf: "Surface", Note: "Bake masks and detail into textures",
-    Views: ["Result", "Low", "High", "Cage", "Ray hits", "Errors"],
+    Key: "Bake", Label: "Texture baking", Symbol: Flame, Shelf: "Surface", Note: "Bake masks and detail into textures",
+    Debug: ["Result", "Low", "High", "Cage", "Ray hits", "Errors"],
     Groups: [
       G("source", "Source", 1, [
         T("High to low", ArrowDownUp, "Pick the high and low objects"),
@@ -285,8 +285,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Physics", Label: "Physics", Symbol: Anchor, Hue: "#5bdb87", Shelf: "Simulation", Note: "Bodies, colliders and constraints",
-    Views: ["Lit", "Colliders", "Constraints", "Contacts", "Sleeping", "Mass"],
+    Key: "Physics", Label: "Physics", Symbol: Anchor, Shelf: "Simulation", Note: "Bodies, colliders and constraints",
+    Debug: ["Lit", "Colliders", "Constraints", "Contacts", "Sleeping", "Mass"],
     Groups: [
       G("bodies", "Bodies", 1, [
         T("Static", Anchor, "Selection never moves"),
@@ -331,8 +331,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Audio", Label: "Audio", Symbol: AudioLines, Hue: "#46c8b0", Shelf: "Simulation", Note: "Sound sources, zones and mixing",
-    Views: ["Lit", "Attenuation", "Occlusion", "Reverb", "Sound rays", "Loudness"],
+    Key: "Audio", Label: "Audio", Symbol: AudioLines, Shelf: "Simulation", Note: "Sound sources, zones and mixing",
+    Debug: ["Lit", "Attenuation", "Occlusion", "Reverb", "Sound rays", "Loudness"],
     Groups: [
       G("sources", "Sources", 1, [
         T("Point source", Speaker, "Click to place a sound source"),
@@ -370,8 +370,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Forces", Label: "Forces", Symbol: Wind, Hue: "#6aa6ff", Shelf: "Simulation", Note: "Wind and bounded force fields",
-    Views: ["Lit", "Vectors", "Streamlines", "Magnitude", "Divergence"],
+    Key: "Forces", Label: "Forces", Symbol: Wind, Shelf: "Simulation", Note: "Wind and bounded force fields",
+    Debug: ["Lit", "Vectors", "Streamlines", "Magnitude", "Divergence"],
     Groups: [
       G("fields", "Fields", 1, [
         T("Wind", Wind, "Directional wind", { Shortcut: "1" }),
@@ -402,8 +402,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Fluid", Label: "Fluid", Symbol: Droplets, Hue: "#3fb8ff", Shelf: "Simulation", Note: "Liquid, smoke and fire",
-    Views: ["Lit", "Velocity", "Pressure", "Density", "Temperature", "Particles"],
+    Key: "Fluid", Label: "Fluid", Symbol: Droplets, Shelf: "Simulation", Note: "Liquid, smoke and fire",
+    Debug: ["Lit", "Velocity", "Pressure", "Density", "Temperature", "Particles"],
     Groups: [
       G("container", "Container", 1, [
         T("Container", Box, "Drag the simulation box"),
@@ -436,8 +436,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Foliage", Label: "Foliage", Symbol: Sprout, Hue: "#8bd450", Shelf: "World", Note: "Scatter plants over the ground",
-    Views: ["Lit", "Density", "Kinds", "Wind", "Overdraw"],
+    Key: "Foliage", Label: "Foliage", Symbol: Sprout, Shelf: "World", Note: "Scatter plants over the ground",
+    Debug: ["Lit", "Density", "Kinds", "Wind", "Overdraw"],
     Groups: [
       G("paint", "Paint", 1, [
         T("Paint", Brush, "Brush plants onto surfaces", { Shortcut: "B" }),
@@ -473,8 +473,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Hair", Label: "Hair & fur", Symbol: Waves, Hue: "#e8a87c", Shelf: "World", Note: "Groom strands and guides",
-    Views: ["Lit", "Guides", "Density", "Length", "Roots"],
+    Key: "Hair", Label: "Hair & fur", Symbol: Waves, Shelf: "World", Note: "Groom strands and guides",
+    Debug: ["Lit", "Guides", "Density", "Length", "Roots"],
     Groups: [
       G("groom", "Groom", 1, [
         T("Comb", Brush, "Comb strands along the stroke", { Shortcut: "C" }),
@@ -501,8 +501,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Landscape", Label: "Landscape", Symbol: Mountain, Hue: "#c8a46a", Shelf: "World", Note: "Sculpt and paint terrain",
-    Views: ["Lit", "Height", "Slope", "Layers", "Tiles", "Wireframe"],
+    Key: "Landscape", Label: "Landscape", Symbol: Mountain, Shelf: "World", Note: "Sculpt and paint terrain",
+    Debug: ["Lit", "Height", "Slope", "Layers", "Tiles", "Wireframe"],
     Groups: [
       G("sculpt", "Sculpt", 1, [
         T("Raise", ArrowUp, "Raise the ground", { Shortcut: "R" }),
@@ -535,8 +535,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Spline", Label: "Spline", Symbol: Spline, Hue: "#d4ef55", Shelf: "World", Note: "Curves, paths and profiles",
-    Views: ["Lit", "Points", "Tangents", "Normals", "Length"],
+    Key: "Spline", Label: "Spline", Symbol: Spline, Shelf: "World", Note: "Curves, paths and profiles",
+    Debug: ["Lit", "Points", "Tangents", "Normals", "Length"],
     Groups: [
       G("create", "Create", 1, [
         T("Pen", PenTool, "Click to add points, drag for curves", { Shortcut: "P" }),
@@ -567,8 +567,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "LOD", Label: "LOD", Symbol: Layers, Hue: "#8c9cff", Shelf: "Optimise", Note: "Clusters, levels and screen error",
-    Views: ["Lit", "Clusters", "Levels", "Error", "Triangles"],
+    Key: "LOD", Label: "LOD", Symbol: Layers, Shelf: "Optimise", Note: "Clusters, levels and screen error",
+    Debug: ["Lit", "Clusters", "Levels", "Error", "Triangles"],
     Groups: [
       G("clusters", "Clusters", 1, [
         Command("Build clusters", Boxes, "Split the surface into clusters"),
@@ -602,7 +602,7 @@ export const Workspaces = [
 export function Register(Workspace)
 {
   if (Workspaces.some((Each) => Each.Key === Workspace.Key)) return;
-  Workspaces.push({ Shelf: "Plugins", Plugin: true, Views: ["Lit"], ...Workspace });
+  Workspaces.push({ Shelf: "Plugins", Plugin: true, Debug: ["Lit"], ...Workspace });
 }
 
 export const Tool = T;

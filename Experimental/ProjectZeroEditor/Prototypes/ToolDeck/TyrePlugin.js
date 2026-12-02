@@ -2,7 +2,7 @@
 //                                                               TYREPLUGIN.JS
 //============================================================================================================================================
 // 🧩 Example plugin workspace: a tyre designer registers its own deck through Register. A plugin brings only data — its groups, tools
-// and views — and the deck lays it out like any built-in workspace.
+// and debug views — and the deck lays it out like any built-in workspace.
 
 import {
   MoveHorizontal, RectangleVertical, Circle, Spline, Grid2x2, Minus, Slash, Square, RotateCw, ArrowRight, Type, Image, CircleDot, Eraser,
@@ -11,8 +11,8 @@ import {
 import { Register, Tool, Toggle, Command, ToolGroup } from "./Decks.js";
 
 Register({
-  Key: "Tyre", Label: "Tyre", Symbol: Disc, Hue: "#ff9f43", Note: "Plugin · profile, tread and sidewall",
-  Views: ["Lit", "Tread depth", "Contact patch", "Wear", "Sidewall"],
+  Key: "Tyre", Label: "Tyre", Symbol: Disc, Note: "Plugin · profile, tread and sidewall",
+  Debug: ["Lit", "Tread depth", "Contact patch", "Wear", "Sidewall"],
   Groups: [
     ToolGroup("profile", "Profile", 1, [
       Tool("Section width", MoveHorizontal, "Drag the shoulder out"),
