@@ -1,7 +1,7 @@
 //============================================================================================================================================
 //                                                               TYREPLUGIN.JS
 //============================================================================================================================================
-// 🧩 Example plugin workspace: a tyre designer registers its own deck through Register. A plugin brings only data — its groups, tools
+// 🧩 Example plugin workspace: a tyre designer registers its own deck through Register. A plugin brings only plain lists — its groups, tools
 // and debug views — and the deck lays it out like any built-in workspace.
 
 import {

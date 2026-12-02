@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                                 PREVIEW.CSS
 ============================================================================================================================================
-  🧩 The editor shell around the tool deck preview: side docks with a working Outliner, the viewport dock header rows from the Project
+  🧩 The editor surroundings around the tool deck preview: side docks with a working Outliner, the viewport dock header rows from the Project
   Zero editor (level switcher, Construct row, selection heading) and the prototype strip. Black and white with the one blue accent. */
 
 * {
@@ -23,7 +23,7 @@ button {
   color: inherit;
   cursor: pointer;
 }
-.pv-shell {
+.pv-page {
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -87,26 +87,6 @@ button {
   background: #121212;
   clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
 }
-.pv-ghost {
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.pv-ghost i {
-  display: block;
-  height: 9px;
-  border-radius: 5px;
-  background: #1c1c1c;
-}
-.pv-ghost b {
-  display: block;
-  height: 120px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #1d1d1d, #191919);
-  border: 1px solid #262626;
-}
-
 /* viewport dock rows (from the editor) */
 .pv-scene {
   height: 50px;
@@ -352,68 +332,6 @@ button {
   color: #6a6a6a;
 }
 
-/* outliner */
-.pv-outliner {
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  overflow: auto;
-}
-.pv-outliner header {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 10px 8px;
-  font-size: 9px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: #6a6a6a;
-}
-.pv-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  text-align: left;
-  font-size: 12px;
-  color: #c4c4c4;
-}
-.pv-row > svg {
-  color: #7a7a7a;
-  flex: none;
-}
-.pv-row span {
-  flex: 1;
-}
-.pv-row small {
-  font-size: 9.5px;
-  color: #5a5a5a;
-}
-.pv-row:hover {
-  background: #1b1b1b;
-  color: #f0f0f0;
-}
-.pv-row.chosen {
-  background: color-mix(in srgb, #3b82f6 18%, transparent);
-  box-shadow: inset 2px 0 0 #3b82f6;
-  color: #fff;
-}
-.pv-row.chosen > svg {
-  color: #3b82f6;
-}
-.pv-row.chosen small {
-  color: #9db8e6;
-}
-.pv-note {
-  margin: 12px 10px 0;
-  font-size: 9.5px;
-  color: #4f4f4f;
-}
-
 /* viewport */
 .pv-viewport {
   flex: 1;
@@ -547,4 +465,17 @@ button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* right-click hint in the viewport */
+.pv-right-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  color: #5a5a5a;
+  pointer-events: none;
 }

@@ -1,20 +1,21 @@
 //============================================================================================================================================
 //                                                                PREVIEW.JSX
 //============================================================================================================================================
-// 🧩 Standalone preview of the tool deck inside a Project Zero editor viewport dock. From the top: the level switcher (Edit · Sim · Play
-// beside it), the Construct row, the heading naming the selected object, the deck, then a viewport that echoes the active tool and
-// shows the workspace's debug view. The Outliner selects objects; the prototype strip at the bottom narrows the dock (editor width
-// with side docks, full width, compact) to show how groups fold into stacks.
+// 🧩 Standalone preview of the editor around the tool deck. Left dock: the open workspace's own Outliner. Centre: the level switcher
+// (Edit · Sim · Play beside it), the Construct row, the heading naming the selected piece, the deck, then the viewport; right-click
+// in the viewport opens the current tool's panel. Right dock: the Inspector for the Outliner's selection. Each workspace keeps its
+// own selection, numbers, hidden rows and layer order; the strip at the bottom narrows the dock to show how the deck folds.
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  Pencil, FlaskConical, Play, Box, ChevronDown, Columns2, ChartColumn, LayoutGrid, Command as Cue, PanelsLeftRight, Check, Car, CarFront,
-  Truck, Cloud, Sun, Mountain, Milestone, Disc, Spline, Warehouse, Sprout, Fuel, Landmark, Lamp, Container, Waves, Triangle, Wind, Ship, Forklift,
-  Plus,
-} from "lucide-react";
+import { Pencil, FlaskConical, Play, Box, ChevronDown, Columns2, ChartColumn, LayoutGrid, Command as Cue, PanelsLeftRight, Check, Plus, MousePointerClick } from "lucide-react";
 import { ToolDeck } from "./ToolDeck.jsx";
 import { Workspaces } from "./Decks.js";
+import { DockOf, Levels } from "./WorkspaceDocks.js";
+import { Summary } from "./Levels.js";
+import { Outliner } from "./Outliner.jsx";
+import { Inspector } from "./Inspector.jsx";
+import { ToolOptions } from "./ToolOptions.jsx";
 import "./TyrePlugin.js";
 import "./Preview.css";
 
@@ -24,38 +25,11 @@ const Widths = [
   { Key: "compact", Label: "Compact", Note: "Narrow dock, 620 px" },
 ];
 
-const O = (Name, Kind, Symbol) => ({ Name, Kind, Symbol });
-const Levels = [
-  { Key: "original", Name: "Original scene", Objects: [
-    O("Rally hatchback", "Vehicle", Car), O("Pickup truck", "Vehicle", Truck), O("Delivery van", "Vehicle", CarFront), O("Atmosphere", "Sky", Cloud),
-    O("Sun", "Light", Sun), O("Ground", "Landscape", Mountain), O("Start gantry", "Prop", Milestone), O("Tyre wall", "Prop", Disc),
-  ] },
-  { Key: "desert", Name: "Desert circuit", Objects: [
-    O("Dune buggy", "Vehicle", Car), O("Support truck", "Vehicle", Truck), O("Atmosphere", "Sky", Cloud), O("Sun", "Light", Sun),
-    O("Dunes", "Landscape", Mountain), O("Racing line", "Spline", Spline), O("Grandstand", "Prop", Landmark), O("Pit garage", "Prop", Warehouse),
-    O("Scrub", "Foliage", Sprout), O("Fuel drums", "Prop", Fuel), O("Checkpoint arch", "Prop", Milestone),
-  ] },
-  { Key: "harbour", Name: "Harbour at night", Objects: [
-    O("Police cruiser", "Vehicle", CarFront), O("Taxi", "Vehicle", Car), O("Forklift", "Vehicle", Forklift), O("Ferry", "Vehicle", Ship),
-    O("Night sky", "Sky", Cloud), O("Quay lamps", "Light", Lamp), O("Quay", "Landscape", Mountain), O("Containers", "Prop", Container),
-    O("Harbour water", "Fluid", Waves), O("Gantry crane", "Prop", Landmark),
-  ] },
-  { Key: "proving", Name: "Proving ground", Objects: [
-    O("Test sedan", "Vehicle", Car), O("Atmosphere", "Sky", Cloud), O("Sun", "Light", Sun), O("Skid pad", "Landscape", Mountain),
-    O("Cones", "Prop", Triangle), O("Crosswind fan", "Force field", Wind),
-  ] },
-];
-const Summary = (Level) =>
-{
-  const Vehicles = Level.Objects.filter((Each) => Each.Kind === "Vehicle").length;
-  return `${Vehicles} vehicle${Vehicles === 1 ? "" : "s"} · ${Level.Objects.length} objects`;
-};
-
 // The level dropdown under the scene header: every level with its summary; the open one is ticked.
 function LevelSwitcher({ Current, Choose, Close })
 {
   const Inside = useRef(null);
-  useEffect(() =>
+  React.useEffect(() =>
   {
     const Press = (Event) => { if (!Inside.current?.contains(Event.target) && !Event.target.closest?.(".pv-level")) Close(); };
     const Key = (Event) => { if (Event.key === "Escape") Close(); };
@@ -78,70 +52,111 @@ function LevelSwitcher({ Current, Choose, Close })
   );
 }
 
-function Outliner({ Level, Selected, Select })
+function Viewport({ Echo, Workspace, Debug, Piece, Picked, Open })
 {
+  const Symbol = Echo?.Symbol || Workspace.Symbol;
   return (
-    <div className="pv-outliner" role="tree" aria-label={Level.Name}>
-      <header><span>{Level.Name}</span><small>{Level.Objects.length}</small></header>
-      {Level.Objects.map((Each) =>
-      {
-        const Symbol = Each.Symbol;
-        const Chosen = Each.Name === Selected;
-        return (
-          <button key={Each.Name} type="button" role="treeitem" aria-selected={Chosen} className={"pv-row" + (Chosen ? " chosen" : "")} onClick={() => Select(Chosen ? null : Each.Name)}>
-            <Symbol size={13} strokeWidth={1.6} />
-            <span>{Each.Name}</span>
-            <small>{Each.Kind}</small>
-          </button>
-        );
-      })}
-      <p className="pv-note">Click an object to select it · click again to clear</p>
-    </div>
-  );
-}
-
-function Viewport({ Last, Workspace, Debug, Selection })
-{
-  const Symbol = Last?.Symbol || Workspace.Symbol;
-  return (
-    <div className="pv-viewport">
+    <div className="pv-viewport" onContextMenu={(Event) => { Event.preventDefault(); Open({ X: Event.clientX, Y: Event.clientY }); }}>
       <div className="pv-floor" />
-      <div className="pv-echo" key={(Last?.Workspace || Workspace.Key) + (Last?.Tool || "")}>
+      <div className="pv-echo" key={(Echo?.Workspace || Workspace.Key) + (Echo?.Tool || "") + (Echo?.Count || 0)}>
         <Symbol size={46} strokeWidth={1.1} />
-        <strong>{Last ? Last.Label : Workspace.Label}</strong>
-        <span>{Last ? `${Last.Kind === "Command" ? "Ran" : Last.Kind === "Toggle" ? "Switched" : "Active tool"} · ${Workspace.Label}` : Workspace.Note}</span>
+        <strong>{Echo ? Echo.Label : Workspace.Label}</strong>
+        <span>{Echo ? `${Echo.Mode === "Command" ? "Ran" : Echo.Mode === "Toggle" ? "Switched" : "Active tool"} · ${Workspace.Label}` : Workspace.Note}</span>
       </div>
-      <div className="pv-corner">Perspective · {Selection ? Selection.Name : "Nothing selected"}</div>
+      <div className="pv-corner">Perspective · {Piece ? Piece.Name : "Nothing selected"}{Picked && Workspace.Key !== "Scene" ? ` · ${Picked.Name}` : ""}</div>
       {Debug && <div className="pv-debug"><i />Debug · {Debug}</div>}
+      <div className="pv-right-hint"><MousePointerClick size={12} />Right-click for {Echo?.Mode === "Tool" || !Echo ? "the tool's settings" : "tool settings"}</div>
     </div>
   );
 }
 
 function Preview()
 {
+  const Deck = useRef(null);
   const [Width, AssignWidth] = useState("editor");
-  const [Last, AssignLast] = useState(null);
   const [Current, AssignCurrent] = useState("Scene");
   const [Debug, AssignDebug] = useState(null);
+  const [Echo, AssignEcho] = useState(null);
+  const [Lasts, AssignLasts] = useState({});
   const [LevelKey, AssignLevelKey] = useState("original");
-  const [Selections, AssignSelections] = useState({ original: "Atmosphere" });
+  const [ScenePicks, AssignScenePicks] = useState({ original: "piece:Atmosphere" });
+  const [Picks, AssignPicks] = useState({});
+  const [Numbers, AssignNumbers] = useState({});
+  const [ToolNumbers, AssignToolNumbers] = useState({});
+  const [Hidden, AssignHidden] = useState({});
+  const [Orders, AssignOrders] = useState({});
   const [Switching, AssignSwitching] = useState(false);
+  const [Panel, AssignPanel] = useState(null);
   const Workspace = Workspaces.find((Each) => Each.Key === Current) || Workspaces[0];
   const Level = Levels.find((Each) => Each.Key === LevelKey);
-  const Selected = Level.Objects.find((Each) => Each.Name === Selections[LevelKey]) || null;
-  const Select = (Name) => AssignSelections((Previous) => ({ ...Previous, [LevelKey]: Name }));
+  const PieceId = ScenePicks[LevelKey];
+  const Piece = PieceId?.startsWith("piece:") ? Level.Pieces.find((Each) => "piece:" + Each.Name === PieceId) : null;
+  const Ctx = { Level, Selection: Piece };
+  const Dock = DockOf(Workspace);
+  // Rows in their saved order (layer stacks can be dragged); a moved row takes the depth of the row it was dropped on.
+  const Rows = useMemo(() =>
+  {
+    const Fresh = Dock.Rows(Ctx);
+    const Order = Orders[Workspace.Key];
+    if (!Order) return Fresh;
+    const Placed = Order.map((Saved) => { const Each = Fresh.find((Row) => Row.Id === Saved.Id); return Each && { ...Each, Depth: Saved.Depth }; }).filter(Boolean);
+    return [...Placed, ...Fresh.filter((Row) => !Order.some((Saved) => Saved.Id === Row.Id))];
+  }, [Dock, LevelKey, Orders, Workspace.Key, Piece?.Name]);
+  const Scope = (RowId) => (Workspace.Key === "Scene" ? LevelKey + "/" : "") + RowId;
+  const SelectedId = Workspace.Key === "Scene" ? PieceId ?? null : Picks[Workspace.Key] ?? Rows.find((Each) => !Each.Folder)?.Id;
+  const Selected = Rows.find((Each) => Each.Id === SelectedId) || null;
+  const Select = (RowId) =>
+  {
+    if (Workspace.Key === "Scene") AssignScenePicks((Previous) => ({ ...Previous, [LevelKey]: RowId }));
+    else AssignPicks((Previous) => ({ ...Previous, [Workspace.Key]: RowId }));
+  };
+  const ReadRow = (RowId, Key, Start) =>
+  {
+    const Saved = Numbers[`${Workspace.Key}|${Scope(RowId)}|${Key}`];
+    if (Saved !== undefined) return Saved;
+    const Each = Rows.find((Row) => Row.Id === RowId);
+    return Each?.Start?.[Key] ?? Start;
+  };
+  const WriteRow = (RowId, Key, Next) => AssignNumbers((Previous) => ({ ...Previous, [`${Workspace.Key}|${Scope(RowId)}|${Key}`]: Next }));
+  const ResetRow = (RowId) => AssignNumbers((Previous) => Object.fromEntries(Object.entries(Previous).filter(([Key]) => !Key.startsWith(`${Workspace.Key}|${Scope(RowId)}|`))));
+  const HiddenHere = useMemo(() => Object.fromEntries(Rows.map((Each) => [Each.Id, !!Hidden[`${Workspace.Key}|${Scope(Each.Id)}`]])), [Rows, Hidden, Workspace.Key, LevelKey]);
+  const ToggleHidden = (RowId) => AssignHidden((Previous) => ({ ...Previous, [`${Workspace.Key}|${Scope(RowId)}`]: !Previous[`${Workspace.Key}|${Scope(RowId)}`] }));
+  const Move = (Dragged, Target) =>
+  {
+    const List = Rows.map((Each) => ({ Id: Each.Id, Depth: Each.Depth }));
+    const From = List.findIndex((Each) => Each.Id === Dragged);
+    const [Taken] = List.splice(From, 1);
+    const To = List.findIndex((Each) => Each.Id === Target);
+    List.splice(To, 0, { ...Taken, Depth: List[To].Depth });
+    AssignOrders((Previous) => ({ ...Previous, [Workspace.Key]: List }));
+  };
+  // Tool settings for the right-click panel, kept per workspace and tool.
+  const [ActiveTool, AssignActiveTool] = useState(null);
+  const ToolScope = ActiveTool ? `${Workspace.Key}/${ActiveTool.Group}/${ActiveTool.Tool}` : "";
+  const ReadTool = (Key, Start) => ToolNumbers[`${ToolScope}/${Key}`] ?? Start;
+  const WriteTool = (Key, Next) => AssignToolNumbers((Previous) => ({ ...Previous, [`${ToolScope}/${Key}`]: Next }));
+  const ResetTool = () => AssignToolNumbers((Previous) => Object.fromEntries(Object.entries(Previous).filter(([Key]) => !Key.startsWith(ToolScope + "/"))));
   const Report = (Event) =>
   {
-    if (Event.Kind === "Workspace") { AssignCurrent(Event.Workspace); AssignDebug(Event.Debug); AssignLast(null); return; }
-    if (Event.Kind === "Debug") { AssignDebug(Event.Debug); return; }
-    const Group = Workspaces.find((Each) => Each.Key === Event.Workspace)?.Groups.find((Each) => Each.Key === Event.Group);
-    const Tool = Group?.Tools.find((Each) => Each.Key === Event.Tool);
-    AssignLast({ ...Event, Symbol: Tool?.Symbol });
+    if (Event.Topic === "Workspace") { AssignCurrent(Event.Workspace); AssignDebug(Event.Debug); AssignActiveTool(Event.Active); AssignEcho(null); AssignPanel(null); return; }
+    if (Event.Topic === "Debug") { AssignDebug(Event.Debug); return; }
+    const Owner = Workspaces.find((Each) => Each.Key === Event.Workspace);
+    const Tool = Owner?.Groups.find((Each) => Each.Key === Event.Group)?.Tools.find((Each) => Each.Key === Event.Tool);
+    if (Event.Mode === "Tool") AssignActiveTool({ Group: Event.Group, Tool: Event.Tool });
+    if (Event.Mode === "Command") AssignLasts((Previous) => ({ ...Previous, [Event.Workspace]: { Group: Event.Group, Tool: Event.Tool, Label: Event.Label, Shortcut: Tool?.Shortcut } }));
+    AssignEcho((Previous) => ({ ...Event, Symbol: Tool?.Symbol, Count: (Previous?.Count || 0) + 1 }));
   };
+  const OpenPanel = (Spot) => { AssignActiveTool(Deck.current?.Active() ?? ActiveTool); AssignPanel(Spot); };
+  const Docked = Width === "editor";
   return (
-    <div className={"pv-shell pv-" + Width}>
+    <div className={"pv-page pv-" + Width}>
       <div className="pv-editor">
-        {Width === "editor" && <aside className="pv-dock pv-left"><div className="pv-tab">Outliner</div><Outliner Level={Level} Selected={Selected?.Name} Select={Select} /></aside>}
+        {Docked && (
+          <aside className="pv-dock pv-left">
+            <div className="pv-tab">Outliner</div>
+            <Outliner key={Workspace.Key + LevelKey} Dock={Dock} Ctx={Ctx} Rows={Rows} Selected={SelectedId} Select={Select} ReadRow={ReadRow} Hidden={HiddenHere} ToggleHidden={ToggleHidden} Move={Move} />
+          </aside>
+        )}
         <section className="pv-dock pv-centre">
           <div className="pv-tab">Viewport</div>
           <header className="pv-scene">
@@ -166,15 +181,24 @@ function Preview()
             <button type="button" className="pv-round" aria-label="Statistics"><ChartColumn size={13} /></button>
             <button type="button" className="pv-round" aria-label="Layout"><PanelsLeftRight size={13} /></button>
           </div>
-          <div className={"pv-heading" + (Selected ? "" : " empty")}>
-            <small>{Selected ? Selected.Kind.toUpperCase() : "NOTHING SELECTED"}</small>
-            <strong>{Selected ? Selected.Name : Level.Name}</strong>
+          <div className={"pv-heading" + (Piece ? "" : " empty")}>
+            <small>{Piece ? Piece.Category.toUpperCase() : "NOTHING SELECTED"}</small>
+            <strong>{Piece ? Piece.Name : Level.Name}</strong>
           </div>
-          <ToolDeck Report={Report} />
-          <Viewport Last={Last && Last.Workspace === Workspace.Key ? Last : null} Workspace={Workspace} Debug={Debug} Selection={Selected} />
+          <ToolDeck ref={Deck} Report={Report} />
+          <Viewport Echo={Echo && Echo.Workspace === Workspace.Key ? Echo : null} Workspace={Workspace} Debug={Debug} Piece={Piece} Picked={Selected && !Selected.Folder ? Selected : null} Open={OpenPanel} />
         </section>
-        {Width === "editor" && <aside className="pv-dock pv-right"><div className="pv-tab">Inspector</div><div className="pv-ghost">{Array.from({ length: 6 }, (_, At) => <b key={At} />)}</div></aside>}
+        {Docked && (
+          <aside className="pv-dock pv-right">
+            <div className="pv-tab">Inspector</div>
+            <Inspector Workspace={Workspace} Dock={Dock} Chosen={Selected} Read={(Key, Start) => ReadRow(Selected.Id, Key, Start)} Write={(Key, Next) => WriteRow(Selected.Id, Key, Next)} Reset={() => ResetRow(Selected.Id)} />
+          </aside>
+        )}
       </div>
+      {Panel && (
+        <ToolOptions key={ToolScope} Spot={Panel} Workspace={Workspace} Active={ActiveTool} Read={ReadTool} Write={WriteTool} Reset={ResetTool} Last={Lasts[Workspace.Key]}
+          Run={(GroupKey, ToolKey) => Deck.current?.Run(GroupKey, ToolKey)} Close={() => AssignPanel(null)} />
+      )}
       <footer className="pv-controls">
         <span className="pv-label"><i />Prototype · Tool deck · awaiting approval</span>
         <div className="pv-widths" role="group" aria-label="Dock width">
@@ -182,7 +206,7 @@ function Preview()
             <button key={Entry.Key} type="button" className={Width === Entry.Key ? "on" : ""} aria-pressed={Width === Entry.Key} onClick={() => AssignWidth(Entry.Key)} title={Entry.Note}>{Entry.Label}</button>
           ))}
         </div>
-        <span className="pv-tip">Click the workspace button (or press `) to switch · hover a tool for its hint · hold or right-click a stack · Ctrl+1…3</span>
+        <span className="pv-tip">Right-click the viewport for the tool's settings · switch workspace (`) to change the Outliner and Inspector · drag layers to reorder</span>
       </footer>
     </div>
   );

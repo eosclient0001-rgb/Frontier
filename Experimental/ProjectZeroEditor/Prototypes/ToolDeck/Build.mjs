@@ -2,7 +2,7 @@
 //                                                                 BUILD.MJS
 //============================================================================================================================================
 // 🧩 Bundles the tool deck preview into one standalone ToolDeck.html (React and lucide from the Project Zero editor's node_modules, DM
-// Sans embedded from the editor's own build).
+// Sans embedded from the editor's own build). Thumbnails (Thumbnails/*.webp and the editor's Images/) are inlined as data URLs.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +19,7 @@ const Output = await build({
   alias: { react: Shared("react"), "react-dom": Shared("react-dom"), "lucide-react": Shared("lucide-react") },
   entryPoints: [path.join(Folder, "Preview.jsx")],
   bundle: true,
+  loader: { ".png": "dataurl", ".webp": "dataurl", ".svg": "dataurl" },
   write: false,
   minify: true,
   format: "iife",

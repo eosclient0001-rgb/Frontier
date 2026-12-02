@@ -10,13 +10,14 @@
 //     rank first): a stack shows the last tool used in it and opens the rest from its corner notch, a right-click or a press-and-hold.
 //     Past that, trailing groups move into one overflow stack. The deck never wraps and never grows.
 //   • Right side — a readout of the active tool (wide docks only) and the workspace's own debug view selector.
-// Report (optional) hears every tool run, workspace switch and debug view change: { Workspace, Group, Tool, Kind, Label },
-// { Workspace, Kind: "Workspace", Debug } or { Workspace, Kind: "Debug", Debug }.
+// Report (optional) hears every tool run, workspace switch and debug view change: { Topic: "Tool", Workspace, Group, Tool, Mode, Label },
+// { Topic: "Workspace", Workspace, Debug, Active } or { Topic: "Debug", Workspace, Debug }. Active names the workspace's current tool
+// ({ Group, Tool } keys). A ref exposes Run(GroupKey, ToolKey) and Active() so the viewport's right-click panel can drive the deck.
 // Tools are exclusive (one cursor mode per workspace), toggles stay lit while on, commands flash once. Each workspace remembers its own
 // tool, toggles, stack faces and debug view. Keys: the tool's shortcut, Ctrl+1…9 for pinned workspaces, Ctrl+[ and Ctrl+] to cycle
 // them, ` (backquote) to open the picker.
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pin, PinOff, Puzzle, Ellipsis, ChevronDown, Search } from "lucide-react";
 import { Workspaces, Shelves } from "./Decks.js";
@@ -26,7 +27,7 @@ const Sizes = { Button: 30, Gap: 2, Pad: 3, Between: 12 };
 const GroupWidth = (Count) => Sizes.Pad * 2 + Count * Sizes.Button + (Count - 1) * Sizes.Gap;
 const Defaults = ["Scene", "UV", "Material"];
 const Saved = (Key, Fallback) => { try { const Read = JSON.parse(localStorage.getItem("ToolDeck." + Key)); return Read ?? Fallback; } catch { return Fallback; } };
-const Keep = (Key, Data) => { try { localStorage.setItem("ToolDeck." + Key, JSON.stringify(Data)); } catch {} };
+const Keep = (Key, Payload) => { try { localStorage.setItem("ToolDeck." + Key, JSON.stringify(Payload)); } catch {} };
 const Id = (Group, Tool) => Group.Key + "/" + Tool.Key;
 
 // Which groups fold into stacks so the deck fits Room pixels: highest Rank first, later groups first among equals. If every group is
@@ -57,10 +58,10 @@ export function PlanFolds(Groups, Room)
 function Remembered(Workspace)
 {
   const Tools = Workspace.Groups.flatMap((Group) => Group.Tools.map((Tool) => ({ Group, Tool })));
-  const First = Tools.find(({ Tool }) => Tool.Kind === "Tool");
+  const First = Tools.find(({ Tool }) => Tool.Mode === "Tool");
   return {
     Active: First ? Id(First.Group, First.Tool) : null,
-    Toggled: Object.fromEntries(Tools.filter(({ Tool }) => Tool.Kind === "Toggle").map(({ Group, Tool }) => [Id(Group, Tool), !!Tool.On])),
+    Toggled: Object.fromEntries(Tools.filter(({ Tool }) => Tool.Mode === "Toggle").map(({ Group, Tool }) => [Id(Group, Tool), !!Tool.On])),
     Faces: {},
   };
 }
@@ -72,22 +73,22 @@ const Keycap = ({ Text }) => (Text ? <kbd className="td-key">{Text}</kbd> : null
 function ToolButton({ Group, Tool, Memory, Run, Hint, Order, Stack = null })
 {
   const Full = Id(Group, Tool);
-  const Lit = Tool.Kind === "Tool" ? Memory.Active === Full : Tool.Kind === "Toggle" ? !!Memory.Toggled[Full] : false;
+  const Lit = Tool.Mode === "Tool" ? Memory.Active === Full : Tool.Mode === "Toggle" ? !!Memory.Toggled[Full] : false;
   const [Flash, AssignFlash] = useState(0);
   const Hold = useRef(null);
   const Symbol = Tool.Symbol;
   const Press = () =>
   {
-    if (Tool.Kind === "Command") AssignFlash((Count) => Count + 1);
+    if (Tool.Mode === "Command") AssignFlash((Count) => Count + 1);
     Run(Group, Tool);
   };
   return (
     <button
       type="button"
-      className={"td-tool td-" + Tool.Kind.toLowerCase() + (Lit ? " lit" : "") + (Stack ? " stacked" : "") + (Stack && Stack.Holds ? " holds" : "")}
+      className={"td-tool td-" + Tool.Mode.toLowerCase() + (Lit ? " lit" : "") + (Stack ? " stacked" : "") + (Stack && Stack.Holds ? " holds" : "")}
       style={{ "--order": Order }}
       aria-label={Tool.Label + (Tool.Shortcut ? ` (${Tool.Shortcut})` : "")}
-      aria-pressed={Tool.Kind === "Command" ? undefined : Lit}
+      aria-pressed={Tool.Mode === "Command" ? undefined : Lit}
       data-tool={Full}
       onClick={Press}
       onContextMenu={Stack ? (Event) => { Event.preventDefault(); Stack.Open(Event.currentTarget); } : undefined}
@@ -98,7 +99,7 @@ function ToolButton({ Group, Tool, Memory, Run, Hint, Order, Stack = null })
       onPointerLeave={() => { Hint(null); if (Stack && Hold.current !== "opened") clearTimeout(Hold.current); }}
     >
       <Symbol size={16} strokeWidth={1.7} />
-      {Tool.Kind === "Toggle" && <i className="td-dot" />}
+      {Tool.Mode === "Toggle" && <i className="td-dot" />}
       {Flash > 0 && <i key={Flash} className="td-ring" />}
       {Stack && <span className="td-notch" role="button" aria-label={"More " + Group.Label + " tools"} onClick={(Event) => { Event.stopPropagation(); Stack.Open(Event.currentTarget.parentElement); }} />}
     </button>
@@ -133,13 +134,13 @@ function Flyout({ Spot, Groups, Memory, Run, Close })
           {Group.Tools.map((Tool) =>
           {
             const Full = Id(Group, Tool);
-            const Lit = Tool.Kind === "Tool" ? Memory.Active === Full : Tool.Kind === "Toggle" ? !!Memory.Toggled[Full] : false;
+            const Lit = Tool.Mode === "Tool" ? Memory.Active === Full : Tool.Mode === "Toggle" ? !!Memory.Toggled[Full] : false;
             const Symbol = Tool.Symbol;
             return (
-              <button key={Full} type="button" role="option" aria-selected={Lit} className={"td-flyout-row" + (Lit ? " lit" : "")} onClick={() => { Run(Group, Tool); if (Tool.Kind !== "Toggle") Close(); }}>
+              <button key={Full} type="button" role="option" aria-selected={Lit} className={"td-flyout-row" + (Lit ? " lit" : "")} onClick={() => { Run(Group, Tool); if (Tool.Mode !== "Toggle") Close(); }}>
                 <Symbol size={15} strokeWidth={1.7} />
                 <span>{Tool.Label}<small>{Tool.Hint}</small></span>
-                {Tool.Kind === "Toggle" ? <i className={"td-switch" + (Lit ? " on" : "")} /> : <Keycap Text={Tool.Shortcut} />}
+                {Tool.Mode === "Toggle" ? <i className={"td-switch" + (Lit ? " on" : "")} /> : <Keycap Text={Tool.Shortcut} />}
               </button>
             );
           })}
@@ -160,7 +161,7 @@ function HintTip({ Hint })
       <strong>{Hint.Tool.Label}<Keycap Text={Hint.Tool.Shortcut} /></strong>
       <span>{Hint.Tool.Hint}</span>
       {Hint.Count > 1 && <em>Hold, right-click or the notch · {Hint.Count - 1} more</em>}
-      {Hint.Tool.Kind !== "Tool" && <em className="td-kind">{Hint.Tool.Kind === "Toggle" ? "Switch" : "Runs once"}</em>}
+      {Hint.Tool.Mode !== "Tool" && <em className="td-mode">{Hint.Tool.Mode === "Toggle" ? "Switch" : "Runs once"}</em>}
     </div>,
     document.body,
   );
@@ -250,7 +251,7 @@ function WorkspacePicker({ Spot, Current, Pinned, Open, TogglePin, Close })
 
 // ---------------------------------------------------------------------------------------------------- deck
 
-export function ToolDeck({ Report = null })
+export const ToolDeck = forwardRef(function ToolDeck({ Report = null }, Outside)
 {
   const [Pinned, AssignPinned] = useState(() => Saved("Pinned", Defaults).filter((Key) => Workspaces.some((Workspace) => Workspace.Key === Key)));
   const [Current, AssignCurrent] = useState(() => Saved("Current", "Scene"));
@@ -266,11 +267,18 @@ export function ToolDeck({ Report = null })
   const Workspace = Workspaces.find((Each) => Each.Key === Current) || Workspaces[0];
   const Memory = { ...Remembered(Workspace), ...(Memories[Workspace.Key] || {}) };
   const DebugOf = (Each) => Debugs[Each.Key] || Each.Debug[0];
+  const ActiveOf = (Each) =>
+  {
+    const Full = { ...Remembered(Each), ...(Memories[Each.Key] || {}) }.Active;
+    if (!Full) return null;
+    const [Group, Tool] = Full.split("/");
+    return { Group, Tool };
+  };
   useEffect(() => { Keep("Pinned", Pinned); }, [Pinned]);
   useEffect(() => { Keep("Current", Current); }, [Current]);
   useEffect(() => { Keep("Memories", Memories); }, [Memories]);
   useEffect(() => { Keep("Debugs", Debugs); }, [Debugs]);
-  useEffect(() => { Report?.({ Workspace: Workspace.Key, Kind: "Workspace", Debug: DebugOf(Workspace) }); }, []);
+  useEffect(() => { Report?.({ Topic: "Workspace", Workspace: Workspace.Key, Debug: DebugOf(Workspace), Active: ActiveOf(Workspace) }); }, []);
   // Room for the groups (the deck remounts per workspace, so the watch follows it).
   useLayoutEffect(() =>
   {
@@ -290,24 +298,33 @@ export function ToolDeck({ Report = null })
     Remember((Mine) =>
     {
       const Next = { ...Mine, Faces: { ...Mine.Faces, [Group.Key]: Tool.Key } };
-      if (Tool.Kind === "Tool") Next.Active = Full;
-      if (Tool.Kind === "Toggle") Next.Toggled = { ...Mine.Toggled, [Full]: !Mine.Toggled[Full] };
+      if (Tool.Mode === "Tool") Next.Active = Full;
+      if (Tool.Mode === "Toggle") Next.Toggled = { ...Mine.Toggled, [Full]: !Mine.Toggled[Full] };
       return Next;
     });
-    Report?.({ Workspace: Workspace.Key, Group: Group.Key, Tool: Tool.Key, Kind: Tool.Kind, Label: Tool.Label });
+    Report?.({ Topic: "Tool", Workspace: Workspace.Key, Group: Group.Key, Tool: Tool.Key, Mode: Tool.Mode, Label: Tool.Label });
   };
+  useImperativeHandle(Outside, () => ({
+    Run: (GroupKey, ToolKey) =>
+    {
+      const Group = Workspace.Groups.find((Each) => Each.Key === GroupKey);
+      const Tool = Group?.Tools.find((Each) => Each.Key === ToolKey);
+      if (Tool) Run(Group, Tool);
+    },
+    Active: () => ActiveOf(Workspace),
+  }));
   const OpenWorkspace = (Key) =>
   {
     AssignOpen(null);
     AssignHint(null);
     AssignCurrent(Key);
     const Next = Workspaces.find((Each) => Each.Key === Key);
-    Report?.({ Workspace: Key, Kind: "Workspace", Debug: Next ? DebugOf(Next) : null });
+    Report?.({ Topic: "Workspace", Workspace: Key, Debug: Next ? DebugOf(Next) : null, Active: Next ? ActiveOf(Next) : null });
   };
   const AssignDebug = (Debug) =>
   {
     AssignDebugs((Previous) => ({ ...Previous, [Workspace.Key]: Debug }));
-    Report?.({ Workspace: Workspace.Key, Kind: "Debug", Debug });
+    Report?.({ Topic: "Debug", Workspace: Workspace.Key, Debug });
   };
   const TogglePin = (Key) => AssignPinned((Previous) =>
   {
@@ -461,4 +478,4 @@ export function ToolDeck({ Report = null })
       {Hint && !Open && <HintTip Hint={Hint} />}
     </div>
   );
-}
+});

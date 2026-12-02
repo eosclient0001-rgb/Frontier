@@ -3,7 +3,7 @@
 //============================================================================================================================================
 // 🧩 The tool deck of every workspace: groups of tools, each tool with its icon, shortcut and one-line hint. A workspace is
 // { Key, Label, Symbol, Shelf, Note, Groups[], Debug[] }; a group is { Key, Label, Rank, Tools[] } where Rank 1 folds last when the deck runs
-// short of room. Tools come in three kinds:
+// short of room. Tools come in three modes:
 //   • Tool    — exclusive: one is active per workspace (the cursor mode).
 //   • Toggle  — independent switch (snap, mirror, isolate) that stays lit while on.
 //   • Command — one-shot (bake, export, delete) that flashes when run.
@@ -25,10 +25,10 @@ import {
   ListOrdered, Camera, Scaling, Cable, SlidersHorizontal,
 } from "lucide-react";
 
-// Tool(Label, Symbol, Hint, { Shortcut, Kind }) — Kind defaults to "Tool".
-const T = (Label, Symbol, Hint, Extra = {}) => ({ Key: Label.toLowerCase().replace(/[^a-z0-9]+/g, "-"), Label, Symbol, Hint, Kind: "Tool", ...Extra });
-const Toggle = (Label, Symbol, Hint, Extra = {}) => T(Label, Symbol, Hint, { Kind: "Toggle", ...Extra });
-const Command = (Label, Symbol, Hint, Extra = {}) => T(Label, Symbol, Hint, { Kind: "Command", ...Extra });
+// Tool(Label, Symbol, Hint, { Shortcut, Mode }) — Mode defaults to "Tool".
+const T = (Label, Symbol, Hint, Extra = {}) => ({ Key: Label.toLowerCase().replace(/[^a-z0-9]+/g, "-"), Label, Symbol, Hint, Mode: "Tool", ...Extra });
+const Toggle = (Label, Symbol, Hint, Extra = {}) => T(Label, Symbol, Hint, { Mode: "Toggle", ...Extra });
+const Command = (Label, Symbol, Hint, Extra = {}) => T(Label, Symbol, Hint, { Mode: "Command", ...Extra });
 const G = (Key, Label, Rank, Tools) => ({ Key, Label, Rank, Tools });
 
 export const Shelves = [
@@ -42,11 +42,11 @@ export const Shelves = [
 
 export const Workspaces = [
   {
-    Key: "Scene", Label: "Scene", Symbol: Box, Shelf: "Essentials", Note: "Place, move and arrange objects",
+    Key: "Scene", Label: "Scene", Symbol: Box, Shelf: "Essentials", Note: "Place, move and arrange the level",
     Debug: ["Lit", "Unlit", "Wireframe", "Normals", "Lighting only", "Light complexity", "Overdraw"],
     Groups: [
       G("select", "Select", 1, [
-        T("Select", MousePointer2, "Click an object to select it", { Shortcut: "Q" }),
+        T("Select", MousePointer2, "Click to select", { Shortcut: "Q" }),
         T("Box select", SquareDashedMousePointer, "Drag a box around objects"),
         T("Lasso", Lasso, "Drag a free loop around objects"),
         T("Paint select", Paintbrush, "Brush over objects to add them"),
@@ -56,7 +56,7 @@ export const Workspaces = [
         T("Rotate", Rotate3d, "Drag the rings to rotate", { Shortcut: "E" }),
         T("Scale", Scale3d, "Drag the handles to scale", { Shortcut: "R" }),
         T("Universal", Move3d, "Move, rotate and scale in one gizmo", { Shortcut: "T" }),
-        T("Pivot", Crosshair, "Drag the pivot without moving the object"),
+        T("Pivot", Crosshair, "Drag the pivot without moving the selection"),
       ]),
       G("snap", "Snap", 2, [
         Toggle("Grid snap", Magnet, "Snap to the grid while moving", { On: true }),
@@ -134,7 +134,7 @@ export const Workspaces = [
       G("texel", "Texel density", 3, [
         T("Texel density", Gauge, "Read pixels per metre on hover"),
         Command("Match density", Equal, "Give the selection the same density"),
-        Toggle("Checker", Grid2x2, "Show the checker on the object", { On: true }),
+        Toggle("Checker", Grid2x2, "Show the checker on the surface", { On: true }),
         Toggle("Stretch", Activity, "Tint stretched faces"),
       ]),
       G("pin", "Pin & relax", 3, [
@@ -146,7 +146,7 @@ export const Workspaces = [
   },
   {
     Key: "Material", Label: "Material", Symbol: Droplet, Shelf: "Essentials", Note: "Assign materials and edit them",
-    Debug: ["Final", "Base colour", "Roughness", "Metallic", "Normals", "Emission", "UV checker"],
+    Debug: ["Final", "Albedo", "Roughness", "Metallic", "Normals", "Glow", "UV checker"],
     Groups: [
       G("assign", "Assign", 1, [
         T("Assign", MousePointerClick, "Click objects to give them the material", { Shortcut: "A" }),
@@ -155,11 +155,11 @@ export const Workspaces = [
         Command("Swap", ArrowLeftRight, "Replace one material everywhere"),
       ]),
       G("channels", "Channels", 1, [
-        T("Base colour", Droplet, "Edit the base colour"),
+        T("Albedo", Droplet, "Edit the albedo"),
         T("Roughness", CircleDashed, "Edit roughness"),
         T("Metallic", Gem, "Edit metallic"),
         T("Normals", Waves, "Edit the normal detail"),
-        T("Emission", Sun, "Edit emission"),
+        T("Glow", Sun, "Edit the glow"),
         T("Opacity", Blend, "Edit opacity"),
       ]),
       G("layers", "Layers", 2, [
@@ -168,9 +168,9 @@ export const Workspaces = [
         T("Blend", Blend, "Pick how the layer blends"),
         Command("Group layers", Folder, "Group the selected layers"),
       ]),
-      G("nodes", "Nodes", 3, [
-        Toggle("Node view", Network, "Show the material as nodes"),
-        Command("Add node", SquarePlus, "Add a node", { Shortcut: "Tab" }),
+      G("wiring", "Wiring", 3, [
+        Toggle("Wiring view", Network, "Show the material as wired blocks"),
+        Command("Add block", SquarePlus, "Add a block", { Shortcut: "Tab" }),
         T("Reroute", Spline, "Click a wire to add a bend"),
         T("Comment", MessageSquare, "Drag a comment box around nodes"),
       ]),
@@ -178,7 +178,7 @@ export const Workspaces = [
         T("Sphere", Circle, "Preview on a sphere"),
         T("Cube", Box, "Preview on a cube"),
         T("Plane", Square, "Preview on a plane"),
-        T("Object", Shapes, "Preview on the assigned object"),
+        T("Assigned", Shapes, "Preview on the assigned surface"),
         Toggle("Sky light", Sunrise, "Light the preview with the sky", { On: true }),
       ]),
       G("library", "Library", 4, [
@@ -190,8 +190,8 @@ export const Workspaces = [
     ],
   },
   {
-    Key: "Paint", Label: "Texture paint", Symbol: Brush, Shelf: "Surface", Note: "Paint channels straight onto the object",
-    Debug: ["Final", "Base colour", "Roughness", "Metallic", "Height", "Mask", "Wireframe"],
+    Key: "Paint", Label: "Texture paint", Symbol: Brush, Shelf: "Surface", Note: "Paint channels straight onto the surface",
+    Debug: ["Final", "Albedo", "Roughness", "Metallic", "Height", "Mask", "Wireframe"],
     Groups: [
       G("paint", "Paint", 1, [
         T("Brush", Brush, "Paint the active channels", { Shortcut: "B" }),
@@ -214,7 +214,7 @@ export const Workspaces = [
         T("Sponge", Cloud, "Sponge tip"),
       ]),
       G("channels", "Channels", 1, [
-        Toggle("Colour", Droplet, "Paint into base colour", { On: true }),
+        Toggle("Colour", Droplet, "Paint into albedo", { On: true }),
         Toggle("Roughness", CircleDashed, "Paint into roughness", { On: true }),
         Toggle("Metallic", Gem, "Paint into metallic"),
         Toggle("Height", Mountain, "Paint into height"),
@@ -244,8 +244,8 @@ export const Workspaces = [
     Debug: ["Result", "Low", "High", "Cage", "Ray hits", "Errors"],
     Groups: [
       G("source", "Source", 1, [
-        T("High to low", ArrowDownUp, "Pick the high and low objects"),
-        T("Cage", Boxes, "Push the cage out to cover the high object"),
+        T("High to low", ArrowDownUp, "Pick the high and low versions"),
+        T("Cage", Boxes, "Push the cage out to cover the high version"),
         T("Ray distance", Ruler, "Drag to choose how far rays search"),
         Toggle("Explode", Expand, "Pull parts apart while baking"),
       ]),
@@ -262,7 +262,7 @@ export const Workspaces = [
       ]),
       G("geometry", "Geometry", 2, [
         Toggle("World normal", Waves, "Normals in world space", { On: true }),
-        Toggle("Position", Crosshair, "Object position"),
+        Toggle("Position", Crosshair, "Position in the level"),
         Toggle("UV island", LayoutGrid, "One colour per island"),
         Toggle("Wireframe", Hexagon, "Edges on the texture"),
       ]),
@@ -375,7 +375,7 @@ export const Workspaces = [
     Groups: [
       G("fields", "Fields", 1, [
         T("Wind", Wind, "Directional wind", { Shortcut: "1" }),
-        T("Vortex", Tornado, "Spin around an axis", { Shortcut: "2" }),
+        T("Swirl", Tornado, "Spin around an axis", { Shortcut: "2" }),
         T("Attractor", Magnet, "Pull toward a point", { Shortcut: "3" }),
         T("Repulsor", Maximize2, "Push away from a point", { Shortcut: "4" }),
         T("Turbulence", Waves, "Noise-driven gusts", { Shortcut: "5" }),
@@ -423,8 +423,8 @@ export const Workspaces = [
         T("Viscosity", Gauge, "Thin to thick"),
       ]),
       G("gas", "Gas", 2, [
-        T("Smoke", CloudFog, "Emit smoke"),
-        T("Fire", Flame, "Emit fire"),
+        T("Smoke", CloudFog, "Release smoke"),
+        T("Fire", Flame, "Release fire"),
         T("Temperature", Thermometer, "Heat drives buoyancy"),
       ]),
       G("simulate", "Simulate", 1, [
@@ -437,7 +437,7 @@ export const Workspaces = [
   },
   {
     Key: "Foliage", Label: "Foliage", Symbol: Sprout, Shelf: "World", Note: "Scatter plants over the ground",
-    Debug: ["Lit", "Density", "Kinds", "Wind", "Overdraw"],
+    Debug: ["Lit", "Density", "Species", "Wind", "Overdraw"],
     Groups: [
       G("paint", "Paint", 1, [
         T("Paint", Brush, "Brush plants onto surfaces", { Shortcut: "B" }),
@@ -449,9 +449,9 @@ export const Workspaces = [
       G("select", "Select", 2, [
         T("Select", MousePointer2, "Select plants", { Shortcut: "Q" }),
         T("Lasso", Lasso, "Lasso plants"),
-        Command("Select kind", Boxes, "Select every plant of this kind"),
+        Command("Select species", Boxes, "Select every plant of this species"),
       ]),
-      G("kinds", "Kinds", 1, [
+      G("species", "Species", 1, [
         T("Grass", Sprout, "Grass and tufts"),
         T("Shrub", Shrub, "Bushes"),
         T("Flowers", Flower2, "Flowers"),
@@ -576,7 +576,7 @@ export const Workspaces = [
         Toggle("Show clusters", Shapes, "Tint each cluster", { On: true }),
       ]),
       G("levels", "Levels", 1, [
-        Command("Build levels", Layers, "Simplify into a level hierarchy"),
+        Command("Build levels", Layers, "Simplify into nested levels"),
         T("Level", ListOrdered, "Pick a level to view"),
         T("Screen error", Gauge, "Drag the pixel error budget"),
         T("Budget", Target, "Triangle budget"),

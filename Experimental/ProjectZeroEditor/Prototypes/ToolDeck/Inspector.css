@@ -1,0 +1,210 @@
+/*==========================================================================================================================================
+                                                               INSPECTOR.CSS
+============================================================================================================================================
+  🧩 The workspace Inspector in the Project Zero editor look: 8 px breadcrumb, 25 px name, hero picture in a 22 px rounded box, tally
+  tiles, uppercase section titles. Monochrome with the one blue accent. */
+
+.in {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.in-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 22px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: #2c2c2c transparent;
+}
+.in-heading {
+  margin-bottom: 14px;
+}
+.in-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #919191;
+}
+.in-breadcrumb button {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  border: 1px dashed #3a3a3a;
+  border-radius: 13px;
+  background: transparent;
+  color: #9a9a9a;
+  font: inherit;
+  font-size: 9.5px;
+}
+.in-breadcrumb button:hover {
+  color: #eee;
+  border-color: #555;
+}
+.in-heading h1 {
+  margin: 18px 0 4px;
+  font-size: 25px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-heading p {
+  margin: 0;
+  font-size: 10px;
+  color: #6aa3ff;
+}
+.in-hero {
+  position: relative;
+  height: 160px;
+  margin-bottom: 10px;
+  border-radius: 22px;
+  border: 1px solid #2c2c2c;
+  background:
+    radial-gradient(80% 90% at 50% 100%, #ffffff0d, transparent 70%),
+    linear-gradient(#1a1a1a, #121212);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.in-hero.small {
+  height: 110px;
+}
+.in-hero.sphere {
+  height: 170px;
+}
+.in-hero.swatch .ol-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+.in-hero.plant {
+  height: 210px;
+  align-items: stretch;
+}
+.in-hero.plant .in-hero-caption {
+  top: 12px;
+  bottom: auto;
+}
+.in-hero .pp {
+  width: 100%;
+  height: 100%;
+}
+.in-hero-caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.in-hero-caption strong {
+  font-size: 13px;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: 0 1px 6px #000;
+}
+.in-hero-caption small {
+  font-size: 9px;
+  color: #9a9a9a;
+}
+.in-tallies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.in-tally {
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #191919;
+  border: 1px solid #2c2c2c;
+  min-width: 0;
+}
+.in-tally strong {
+  font-size: 18px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-tally em {
+  font-style: normal;
+  font-size: 10px;
+  color: #8a8a8a;
+  margin-left: 3px;
+}
+.in-tally small {
+  font-size: 7.5px;
+  letter-spacing: 1.2px;
+  color: #5c5c5c;
+}
+.in-section {
+  margin-bottom: 18px;
+}
+.in-section h2 {
+  margin: 0 0 9px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #cfcfcf;
+}
+.in-section h2 small {
+  font-size: 9px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #6a6a6a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-footer {
+  height: 45px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-top: 1px solid #ffffff05;
+  background: #151515;
+  font-size: 10px;
+  color: #686868;
+}
+.in-empty {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #555;
+  text-align: center;
+  padding: 30px;
+}
+.in-empty strong {
+  font-size: 13px;
+  font-weight: 400;
+  color: #9a9a9a;
+}
+.in-empty small {
+  font-size: 10px;
+}
