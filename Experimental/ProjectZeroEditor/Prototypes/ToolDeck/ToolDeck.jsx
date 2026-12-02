@@ -189,8 +189,9 @@ function WorkspacePicker({ Spot, Current, Pinned, Open, TogglePin, Close })
     ].filter((Section) => Section.Rows.length);
   const Flat = Sections.flatMap((Section) => Section.Rows);
   const Pick = (Key) => { Open(Key); Close(); };
-  useEffect(() => AssignAt(0), [Needle]);
-  useEffect(() => Inside.current?.querySelector(".td-pick.at")?.scrollIntoView({ block: "nearest" }), [At]);
+  useEffect(() => { AssignAt(0); }, [Needle]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => { Inside.current?.querySelector(".td-pick.at")?.scrollIntoView({ block: "nearest" }); }, [At]);
   const Steer = (Event) =>
   {
     if (Event.key === "ArrowDown" || Event.key === "ArrowUp")
@@ -265,10 +266,10 @@ export function ToolDeck({ Report = null })
   const Workspace = Workspaces.find((Each) => Each.Key === Current) || Workspaces[0];
   const Memory = { ...Remembered(Workspace), ...(Memories[Workspace.Key] || {}) };
   const DebugOf = (Each) => Debugs[Each.Key] || Each.Debug[0];
-  useEffect(() => Keep("Pinned", Pinned), [Pinned]);
-  useEffect(() => Keep("Current", Current), [Current]);
-  useEffect(() => Keep("Memories", Memories), [Memories]);
-  useEffect(() => Keep("Debugs", Debugs), [Debugs]);
+  useEffect(() => { Keep("Pinned", Pinned); }, [Pinned]);
+  useEffect(() => { Keep("Current", Current); }, [Current]);
+  useEffect(() => { Keep("Memories", Memories); }, [Memories]);
+  useEffect(() => { Keep("Debugs", Debugs); }, [Debugs]);
   useEffect(() => { Report?.({ Workspace: Workspace.Key, Kind: "Workspace", Debug: DebugOf(Workspace) }); }, []);
   // Room for the groups (the deck remounts per workspace, so the watch follows it).
   useLayoutEffect(() =>
