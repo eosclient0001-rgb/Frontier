@@ -21,4 +21,4 @@ Build with `node Build.mjs` (writes `ToolDeck.html`). Screenshots: `Exhibits/Pro
 | `Preview.jsx` / `.css` | Editor shell around the deck: side docks, viewport header rows, and a strip that switches dock widths |
 
 Workspaces: Scene, UV editor, Material, Texture paint, Texture baking, Physics, Audio, Forces, Fluid, Foliage, Hair & fur, Landscape,
-Spline, LOD, plus the Tyre plugin — 15 in all, 18–32 tools each.
+Spline, LOD, plus the Tyre plugin — 15 in all, 14–32 tools each.
