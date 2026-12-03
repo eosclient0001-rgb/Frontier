@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
     NOCTURNE — CABIN HMI PROTOTYPE C (awaiting approval)
-    🧩 Night-lake display for the winged ControlVehicle as an Android-style launcher: a still mirror lake under stars
-       hosts a flat icon grid with the glass card row as home widgets; apps open over the water and back/home/recents
-       plus the tray ride the full-width dock. Fixed 1600 × 900.
+    🧩 Night-lake display for the winged ControlVehicle: a still mirror lake under stars and mountains, a glass card
+       row over a full-width dock, light-curtain drive modes, an aurora charging scene, 3D seat climate and a 3D
+       cover flow. Fixed 1600 × 900.
 -->
 <html lang="en">
 <head>
@@ -11,8 +11,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nocturne · Cabin HMI C</title>
 <link rel="stylesheet" href="../Shared/DisplayKit.css">
-<link rel="stylesheet" href="../Shared/AppLauncher.css">
-<link rel="stylesheet" href="../Shared/VehicleApps.css">
 <link rel="stylesheet" href="./Nocturne.css">
 </head>
 <body>
@@ -32,9 +30,9 @@
         </div>
     </header>
 
-    <!-- ② Home widgets: the card row slides into the launcher widget strip -->
-    <section class="Layer On" data-layer="Home" id="HomeLayer">
-        <div class="CardRow" id="HomeCards">
+    <!-- ② Home: card row -->
+    <section class="Layer On" data-layer="Home">
+        <div class="CardRow">
             <button class="Card Route" data-open="Drive" data-ripple style="--Order:0">
                 <div class="TurnBadge"><svg viewBox="0 0 24 24"><path d="M9 20v-7a3 3 0 0 1 3-3h6M14 6l4 4-4 4"/></svg></div>
                 <div><b><span id="TurnDistance">3.5</span> km</b><small>Harbour Road</small></div>
@@ -226,12 +224,20 @@
         </aside>
     </section>
 
-    <!-- ⑦ Dock: temps flank the launcher's system cluster -->
+    <!-- ⑦ Dock -->
     <footer class="Dock">
         <button class="TempStep" data-zone="0" data-step="-1" data-ripple><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
         <b class="DockTemp" id="DockTempLeft">25°</b>
         <button class="TempStep" data-zone="0" data-step="1" data-ripple><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-        <div class="NavSlot" id="NavSlot"></div>
+        <nav class="DockMenu" id="DockMenu">
+            <i class="DockGlide" id="DockGlide"></i>
+            <button data-menu="Home" class="On" data-ripple><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-5H9v5H4Z"/></svg><span>Home</span></button>
+            <button data-menu="Drive" data-ripple><svg viewBox="0 0 24 24"><path d="M12 3 5 20l7-4 7 4Z"/></svg><span>Drive</span></button>
+            <button data-menu="Lights" data-ripple><svg viewBox="0 0 24 24"><path d="M11 6c5 0 8 2.6 8 6s-3 6-8 6Z"/><path d="M3 8.5l5 1.2M3 12l5 1.2M3 15.5l5 1.2"/></svg><span>Lights</span></button>
+            <button data-menu="Charge" data-ripple><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg><span>Charge</span></button>
+            <button data-menu="Comfort" data-ripple><svg viewBox="0 0 24 24"><path d="M12 12c0-4 2-7 4-7 3 0 3 4-4 7Zm0 0c4 0 7 2 7 4 0 3-4 3-7-4Zm0 0c0 4-2 7-4 7-3 0-3-4 4-7Zm0 0c-4 0-7-2-7-4 0-3 4-3 7 4Z"/></svg><span>Comfort</span></button>
+            <button data-menu="Media" data-ripple><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg><span>Media</span></button>
+        </nav>
         <button class="TempStep" data-zone="1" data-step="-1" data-ripple><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
         <b class="DockTemp" id="DockTempRight">19°</b>
         <button class="TempStep" data-zone="1" data-step="1" data-ripple><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>

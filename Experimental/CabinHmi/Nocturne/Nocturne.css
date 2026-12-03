@@ -1,8 +1,7 @@
 /* NOCTURNE — CABIN HMI PROTOTYPE C
-   🧩 Night-lake display as an Android-style launcher: deep navy glass over a full-bleed moonlit scene, a flat icon
-      grid with the glass card row as home widgets, and the dock carrying temps, system keys and the tray. Each app
-      brings its own light: ice blue (home), curtain colours (drive), aurora green (charge), warm and cool seat glow
-      (comfort). Fixed 1600 × 900. */
+   🧩 Night-lake display: deep navy glass over a full-bleed moonlit scene, thin oversized numerals, a glass card row
+      riding a full-width dock. Each menu brings its own light: ice blue (home), curtain colours (drive),
+      aurora green (charge), warm and cool seat glow (comfort). Fixed 1600 × 900. */
 
 .Nocturne {
     --Ink:      #eef3ff;
@@ -15,8 +14,8 @@
     --Aurora:   #5dffa8;
     --Warm:     #ff5d6c;
     --Cool:     #4f7dff;
-    --Accent:   var(--Picked, #a9c8ff);
-    --AccentRGB: var(--PickedRGB, 169, 200, 255);
+    --Accent:   #a9c8ff;
+    --AccentRGB: 169, 200, 255;
     width: 1600px; height: 900px;
     background: #050811;
     color: var(--Ink);
@@ -309,25 +308,21 @@ svg.Fill, .PlayGlyph, .PauseGlyph, .Bolt { fill: currentColor; stroke: none; }
 .Toggle.On i { transform: translateX(20px); }
 
 /* ------------------------------------------------------------------ dock */
-.Dock { position: absolute; left: 24px; right: 24px; bottom: 16px; height: 68px; border-radius: 20px; display: flex; align-items: center; padding: 0 18px; gap: 6px; z-index: 6;
+.Dock { position: absolute; left: 24px; right: 24px; bottom: 16px; height: 68px; border-radius: 20px; display: flex; align-items: center; padding: 0 18px; gap: 6px;
         background: linear-gradient(180deg, rgba(30, 44, 74, 0.55), rgba(12, 18, 34, 0.7)); backdrop-filter: blur(24px) saturate(1.3); border: 1px solid var(--Edge); box-shadow: 0 -10px 40px rgba(0, 2, 10, 0.3); }
 .TempStep { width: 36px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--InkSoft); transition: background 200ms; }
 .TempStep:hover { background: rgba(255, 255, 255, 0.06); }
 .TempStep:active { transform: scale(0.9); }
 .TempStep svg { width: 18px; height: 18px; }
 .DockTemp { width: 58px; text-align: center; font-weight: 300; font-size: 24px; font-variant-numeric: tabular-nums; transition: color 300ms; }
-
-/* ------------------------------------------------------------------ launcher system cluster (dock centre) */
-.NavSlot { display: flex; align-items: center; gap: 10px; margin: 0 auto; }
-.Nocturne .LNav { position: static; gap: 4px; padding: 4px; border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--Edge); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.Nocturne .LNav button { width: 60px; height: 52px; border-radius: 14px; }
-.Nocturne .LNav button:hover { background: rgba(255, 255, 255, 0.08); }
-.NavSlot > .LTrayKey { height: 54px; padding: 0 18px; border-radius: 15px; display: flex; align-items: center; gap: 9px; background: rgba(var(--AccentRGB), 0.12); border: 1px solid rgba(var(--AccentRGB), 0.32); color: var(--Ink); font-size: 12px; letter-spacing: 0.06em; transition: background 220ms, transform 160ms; }
-.NavSlot > .LTrayKey:hover { background: rgba(var(--AccentRGB), 0.22); }
-.NavSlot > .LTrayKey:active { transform: scale(0.95); }
-.NavSlot > .LTrayKey .LTile { width: 22px; height: 22px; border: 0; background: none; box-shadow: none; }
-.NavSlot > .LTrayKey .LTile::before { display: none; }
-.NavSlot > .LTrayKey .LTile svg { stroke: var(--Accent); filter: none; }
+.DockMenu { position: relative; display: flex; gap: 4px; margin: 0 auto; padding: 4px; }
+.DockMenu button { position: relative; z-index: 1; width: 104px; height: 52px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--InkDim); transition: color 260ms; }
+.DockMenu button svg { width: 21px; height: 21px; transition: transform 300ms cubic-bezier(.3,1.6,.5,1); }
+.DockMenu button:hover svg { transform: translateY(-2px); }
+.DockMenu button.On { color: var(--Ink); }
+.DockMenu button.On svg { color: var(--Accent); }
+.DockGlide { position: absolute; top: 4px; height: 52px; width: 104px; border-radius: 15px; background: rgba(var(--AccentRGB), 0.14); border: 1px solid rgba(var(--AccentRGB), 0.35); box-shadow: 0 0 24px rgba(var(--AccentRGB), 0.18); transition: left 460ms cubic-bezier(.3,1.25,.5,1), background 400ms, border-color 400ms; }
+.DockGlide::after { content: ''; position: absolute; left: 36px; right: 36px; bottom: -5px; height: 2px; border-radius: 1px; background: var(--Accent); box-shadow: 0 0 10px var(--Accent); }
 
 /* ------------------------------------------------------------------ toast, loading */
 .Toast { position: absolute; left: 50%; top: 74px; translate: -50% -10px; opacity: 0; padding: 10px 18px; border-radius: 20px; background: rgba(14, 20, 36, 0.86); backdrop-filter: blur(14px); border: 1px solid var(--Edge); font-size: 13px; transition: opacity 260ms, translate 360ms cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
@@ -338,6 +333,8 @@ svg.Fill, .PlayGlyph, .PauseGlyph, .Bolt { fill: currentColor; stroke: none; }
 
 /* ------------------------------------------------------------------ lights accent, dock, tell-tales */
 .Nocturne[data-menu-now="Lights"]  { --Accent: #e8f0ff; --AccentRGB: 232, 240, 255; }
+.DockMenu button { width: 96px; }
+.DockGlide { width: 96px; }
 
 
 .TellRow { position: absolute; left: 50%; top: 18px; translate: -50% 16px; display: flex; gap: 14px; padding: 8px 16px; border-radius: 20px; background: var(--Glass); backdrop-filter: blur(16px); border: 1px solid var(--Edge); }
@@ -417,22 +414,3 @@ svg.Fill, .PlayGlyph, .PauseGlyph, .Bolt { fill: currentColor; stroke: none; }
 .AirTargets button svg { width: 19px; height: 19px; }
 .AirTargets button.On { color: var(--Ink); border-color: var(--Edge); background: rgba(170, 196, 255, 0.14); }
 
-
-/* ------------------------------------------------------------------ launcher layout (shared chrome in AppLauncher.css) */
-.Nocturne .LRoot { --LAccent: var(--Accent); --LAccentRGB: var(--AccentRGB); --LGlass: var(--Glass); --LEdge: var(--Edge); }
-.Nocturne .LHome { left: 0; right: 0; top: 84px; bottom: 96px; padding: 10px 60px 12px; z-index: 1; }
-.Nocturne .LWidgets { height: 130px; align-items: center; }
-.Nocturne .LWidgets .CardRow { position: static; width: 100%; display: grid; grid-template-columns: 1fr 1.25fr 1fr 1.25fr; gap: 16px; }
-.Nocturne .LDock { display: none; }
-.Nocturne .LScrim { z-index: 3; }
-.Nocturne .LTray { z-index: 4; --LTrayBg: rgba(10, 16, 32, 0.72); }
-.Nocturne .LRecents { z-index: 5; }
-.Nocturne .LHomeBar { bottom: 104px; }
-.Nocturne .LTile { --LTile: 60px; }
-
-/* shared app bodies arrive as VaWraps and sit as full-height glass panels on the right of their layer */
-.Layer > .VaWrap { position: absolute; right: 40px; top: 96px; bottom: 100px; width: 380px; padding: 26px; border-radius: 22px;
-                   background: var(--Glass); backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3);
-                   border: 1px solid var(--Edge); overflow-y: auto; scrollbar-width: none; }
-.Layer > .VaWrap::-webkit-scrollbar { display: none; }
-.Layer > .VaWrap h2 { font-weight: 400; font-size: 26px; letter-spacing: -0.01em; }

@@ -1,19 +1,15 @@
 // NOCTURNE — CABIN HMI PROTOTYPE C
-// 🧩 Night-lake display for the winged ControlVehicle as an Android-style launcher. A still mirror lake lies under stars,
-//    a low moon and layered mountains; a flat icon grid fills the home screen with the glass card row as widgets and
-//    back/home/recents plus the tray ride the dock. Apps: Drive (power current: the body turns to glass and the hybrid's
-//    energy flows through it), Charge (aurora sky, charge rig, flowing floor dashes), Comfort (the car fades and two 3D
-//    seats rise from the lake), Lights, Media (3D cover flow over the water) plus the shared Navigate, Tyres, Powertrain
-//    and Settings bodies.
+// 🧩 Night-lake display for the winged ControlVehicle. A still mirror lake lies under stars, a low moon and layered
+//    mountains. Menus: Home (glass card row), Drive (power current: the body turns to glass and the hybrid's energy flows
+//    through it), Charge (aurora sky,
+//    charge rig, flowing floor dashes), Comfort (the car fades and two 3D seats rise from the lake; each
+//    slides fore and aft and its ring dot sets the back angle; climate around them) and Media (3D cover flow over the water, beat rings on the lake).
 
 import { THREE, AssembleVehicle, DefaultFinish, PanelEnvironment, Family, MirrorTwin } from '../Shared/VehicleAssembly.js';
 import { FitDisplay, CameraOrbit, ProjectAnchor, RollNumber, BindRipples, ClockText, RunLoop } from '../Shared/DisplayKit.js';
-import { Powertrain, DriveStyles } from '../Shared/Powertrain.js';
+import { Powertrain } from '../Shared/Powertrain.js';
 import { MountLamps, BindLampControls } from '../Shared/LampRig.js';
 import { OpenLink } from '../Shared/CabinLink.js';
-import { MountLauncher } from '../Shared/AppLauncher.js';
-import { MountEdges } from '../Shared/EdgeRig.js';
-import { NavigateApp, TyresApp, PowertrainApp, SettingsApp } from '../Shared/VehicleApps.js';
 
 // Powertrain and cabin link (see POWERTRAIN AND CABIN LINK below): declared first so every section can read them.
 const Train = new Powertrain({ Ratios: [3.6, 2.4, 1.75, 1.32, 1.02, 0.8], Final: 3.4, Redline: 6200, Limit: 6900, PeakTorque: 520, Mass: 1580, Tank: 55 });
@@ -26,10 +22,9 @@ let Motion = Train, LampSent = 0;                                   // Motion: t
 //------------------------------------------------------------------------------------------------------------------------
 
 const DisplayWidth = 1600, DisplayHeight = 900;
-const MenuOrder    = ['Drive', 'Lights', 'Charge', 'Comfort', 'Media', 'Navigate', 'Tyres', 'Powertrain', 'Settings'];
-const HexTriplet   = (Hex) => { const Value = parseInt(Hex.slice(1), 16); return `${Value >> 16 & 255}, ${Value >> 8 & 255}, ${Value & 255}`; };
+const MenuOrder    = ['Home', 'Drive', 'Lights', 'Charge', 'Comfort', 'Media'];
 
-// 📝 One look per app (Home is the launcher itself); every colour and level eases towards the active look on wall-clock time.
+// 📝 One look per menu; every colour and level eases towards the active look on wall-clock time.
 const Looks = {
     Home:    { Horizon: '#2c4774', Zenith: '#03060e', Water: '#081222', Glow: '#a9c8ff', Under: '#6f9cff', AuroraA: '#3dffa0', AuroraB: '#3a6bff',
                Aurora: 0.06, Flow: 0, Ghost: 0, Stars: 1.0, UnderLevel: 0.35, CarFade: 1, SeatRise: 0, Covers: 0, ChargeRig: 0 },
@@ -43,14 +38,6 @@ const Looks = {
                Aurora: 0.0, Flow: 0, Ghost: 0, Stars: 0.95, UnderLevel: 0.05, CarFade: 1, SeatRise: 0, Covers: 0, ChargeRig: 0 },
     Media:   { Horizon: '#33285e', Zenith: '#040314', Water: '#0a0920', Glow: '#c9b6ff', Under: '#a98cff', AuroraA: '#b38cff', AuroraB: '#ff7ad0',
                Aurora: 0.35, Flow: 0, Ghost: 0, Stars: 0.9, UnderLevel: 0.45, CarFade: 1, SeatRise: 0, Covers: 1, ChargeRig: 0 },
-    Navigate: { Horizon: '#1d3a5e', Zenith: '#020509', Water: '#071120', Glow: '#8ad8ff', Under: '#4fa8e8', AuroraA: '#3dffa0', AuroraB: '#3a6bff',
-               Aurora: 0.1, Flow: 0, Ghost: 0, Stars: 0.9, UnderLevel: 0.4, CarFade: 1, SeatRise: 0, Covers: 0, ChargeRig: 0 },
-    Tyres:   { Horizon: '#20304a', Zenith: '#03060e', Water: '#081020', Glow: '#cfe0ff', Under: '#6f9cff', AuroraA: '#3dffa0', AuroraB: '#3a6bff',
-               Aurora: 0.0, Flow: 0, Ghost: 0, Stars: 0.8, UnderLevel: 0.5, CarFade: 1, SeatRise: 0, Covers: 0, ChargeRig: 0 },
-    Powertrain: { Horizon: '#3a2a1e', Zenith: '#060302', Water: '#0c0705', Glow: '#ffb08a', Under: '#ff8a4a', AuroraA: '#ffb46a', AuroraB: '#c25a2a',
-               Aurora: 0.0, Flow: 0, Ghost: 0, Stars: 0.4, UnderLevel: 0.55, CarFade: 1, SeatRise: 0, Covers: 0, ChargeRig: 0 },
-    Settings: { Horizon: '#2c3040', Zenith: '#04060c', Water: '#080b14', Glow: '#dfe6ff', Under: '#a9b8e8', AuroraA: '#3dffa0', AuroraB: '#3a6bff',
-               Aurora: 0.05, Flow: 0, Ghost: 0, Stars: 0.7, UnderLevel: 0.3, CarFade: 1, SeatRise: 0, Covers: 0, ChargeRig: 0 },
 };
 const ColourKeys = ['Horizon', 'Zenith', 'Water', 'Glow', 'Under', 'AuroraA', 'AuroraB'];
 const LevelKeys  = ['Aurora', 'Flow', 'Ghost', 'Stars', 'UnderLevel', 'CarFade', 'SeatRise', 'Covers', 'ChargeRig'];
@@ -79,10 +66,6 @@ const CameraPresets = {
     Comfort: { Target: [0.0, 1.5, 0],    Radius: 12.5, Yaw: 0.0,   Pitch: 0.05 },
     Media:   { Target: [0.0, 1.6, 0],    Radius: 15,   Yaw: 0.55,  Pitch: 0.08 },
     Lights:  { Target: [2.4, 1.1, -0.6], Radius: 14.5, Yaw: 2.15,  Pitch: 0.1 },
-    Navigate: { Target: [0, 1.1, 0],     Radius: 16.5, Yaw: 0.75,  Pitch: 0.78 },
-    Tyres:   { Target: [0, 0.55, 0],     Radius: 12.5, Yaw: -1.35, Pitch: 0.72 },
-    Powertrain: { Target: [0.9, 1.0, 0], Radius: 10.5, Yaw: -0.55, Pitch: 0.16 },
-    Settings: { Target: [0, 1.3, 0],     Radius: 12,   Yaw: 2.6,   Pitch: 0.12 },
 };
 // Media keeps the car left of the player panel: shift the target along the camera's right vector.
 {
@@ -124,12 +107,11 @@ function Toast(Text)
 //------------------------------------------------------------------------------------------------------------------------
 
 const Condition = {
-    Menu:      null,                 // the open app (null = the launcher home)
+    Menu:      'Home',
     Mode:      1,
     Cruising:  false,
     Cruise:    0,                    // [km/h] - eased cruise preview
     Speed:     0,                    // [km/h] - shown: cruise or powertrain, whichever is faster
-    Heading:   218,                  // [°]
     Charging:  false,
     Battery:   64,                   // [%]
     Limit:     90,                   // [%]
@@ -137,8 +119,6 @@ const Condition = {
     Temps:     [25, 19],             // [°C]
     SeatHeat:  2,                    // driver 0..3
     SeatVent:  1,                    // passenger 0..3
-    Pressures: [2.4, 2.4, 2.4, 2.4], // [bar]
-    Picked:    0,                    // wheel picked in the Tyres app
     Slide:     [20, -40],            // [mm] - fore (+) / aft (−) from the rail centre, driver and passenger
     Recline:   [14, 22],             // [°] - backrest lean from upright, driver and passenger
     Memory:    [0, -1],              // last recalled seat memory, -1 when moved by hand
@@ -150,8 +130,6 @@ const Condition = {
     TrackTime: 72,                   // [s]
     Playing:   false,
     Pulse:     true,
-    Bright:    1,
-    Accent:    -1,                   // -1 = per-app accents from the looks
 };
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -984,13 +962,20 @@ function SendRing(Level = 1, Start = 0.6)
 //                                                    MENUS
 //------------------------------------------------------------------------------------------------------------------------
 
-// The launcher (further down) owns app navigation; OpenMenu stays as the compatibility handle for the home cards
-// and the capture rig.
 function OpenMenu(Name)
 {
     if (!MenuOrder.includes(Name)) return;
-    Launcher.OpenApp(Name);
+    Condition.Menu = Name;
+    Display.dataset.menuNow = Name;
+    for (const Layer of All('.Layer')) Layer.classList.toggle('On', Layer.dataset.layer === Name);
+    for (const Button of All('[data-menu]')) Button.classList.toggle('On', Button.dataset.menu === Name);
+    const Active = Display.querySelector(`.DockMenu [data-menu="${Name}"]`);
+    Find('DockGlide').style.left = `${Active.offsetLeft}px`;
+    Orbit.Aim(CameraPresets[Name], 1500);
+    SendRing(0.8, 2.5);
+    if (Name === 'Lights') requestAnimationFrame(PlaceBeamGlide);
 }
+for (const Button of All('[data-menu]')) Button.addEventListener('click', () => OpenMenu(Button.dataset.menu));
 for (const Button of All('[data-open]')) Button.addEventListener('click', () => OpenMenu(Button.dataset.open));
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -1388,131 +1373,6 @@ Find('Progress').addEventListener('click', (Press) =>
 }
 
 //------------------------------------------------------------------------------------------------------------------------
-//                                                    LAUNCHER
-//------------------------------------------------------------------------------------------------------------------------
-
-const LayerBody = (Id) => ({ El: document.querySelector(`.Layer[data-layer="${Id}"]`) });
-const NavigateCtx = {
-    Speed: () => Condition.Speed,
-    Heading: () => Condition.Heading,
-    Announce: (Html) => Toast(Html.replace(/<[^>]+>/g, '')),
-    Legs: [
-        { Turn: 'right',      Road: 'Harbour Road',        Km: 3.5 },
-        { Turn: 'left',       Road: 'Lakeside promenade',  Km: 2.2 },
-        { Turn: 'sharp_left', Road: 'Marina gate',         Km: 0.4 },
-    ],
-};
-const TyresCtx = {
-    WheelNames: ['Front left', 'Front right', 'Rear left', 'Rear right'],
-    Pressure: (Wheel) => Condition.Pressures[Wheel],
-    Inflate: (Wheel, Bar) => { Condition.Pressures[Wheel] = Bar; },
-    Presets: [['Eco · 2.7 bar', 2.7], ['Comfort · 2.4 bar', 2.4]],
-    Range: [1.8, 3.2],
-    Picked: () => Condition.Picked,
-    Pick: (Wheel) => { Condition.Picked = Wheel; },
-};
-const PowertrainCtx = {
-    Train,
-    StyleNames: Object.keys(DriveStyles),
-    Style: () => Train.Style,
-    ChooseStyle: (Name) => { Train.SetStyle(Name); Toast(`Drive style ${Name}`); },
-    Demo: (On) => { Train.Demo = On; if (On) Toast('Demo drive · launch, bends, cruise, stop'); },
-    Demoing: () => Train.Demo,
-};
-const SettingsCtx = {
-    Brightness: () => Condition.Bright,
-    AdjustBrightness: (Level) => { Condition.Bright = Level; },
-    Accents: [
-        { Name: 'Ice',    A: '#a9c8ff', B: '#4a6ab4' },
-        { Name: 'Aurora', A: '#5dffa8', B: '#1f8a58' },
-        { Name: 'Dusk',   A: '#ffb48a', B: '#b45a3a' },
-        { Name: 'Bloom',  A: '#ff9fb4', B: '#8a3a5a' },
-    ],
-    Accent: () => Condition.Accent,
-    PickAccent: (Index) =>
-    {
-        Condition.Accent = Index;
-        const Tone = SettingsCtx.Accents[Index];
-        Display.style.setProperty('--Picked', Tone.A);
-        Display.style.setProperty('--PickedRGB', HexTriplet(Tone.A));
-        Toast(`Accent ${Tone.Name} · Drive, Charge and Media keep their own`);
-    },
-    Rows: [['Model', 'ControlVehicle · winged grand tourer'], ['Paint', 'Moonlit silver'], ['Battery', '64 % · 14 kWh'], ['Fuel', '25.9 L of 55 L'], ['Software', 'Nocturne 0.93']],
-};
-
-const Apps = [
-    { Id: 'Drive',      Name: 'Drive',      Glyph: 'Drive',      Tint: ['#ffb48a', '#a34a20'], Blurb: 'Power current through the hybrid',  Mount: () => LayerBody('Drive') },
-    { Id: 'Lights',     Name: 'Lights',     Glyph: 'Lights',     Tint: ['#e8f0ff', '#5a6a9a'], Blurb: 'Lamps, beams and the greeting',     Mount: () => LayerBody('Lights') },
-    { Id: 'Charge',     Name: 'Charge',     Glyph: 'Charge',     Tint: ['#5dffa8', '#1f7a58'], Blurb: 'Aurora charging under the stars',   Mount: () => LayerBody('Charge') },
-    { Id: 'Comfort',    Name: 'Comfort',    Glyph: 'Climate',    Tint: ['#dfe6ff', '#4f7dff'], Blurb: '3D seats and cabin climate',        Mount: () => LayerBody('Comfort') },
-    { Id: 'Media',      Name: 'Media',      Glyph: 'Media',      Tint: ['#c9b6ff', '#6a3a8a'], Blurb: 'Cover flow over the water',         Mount: () => LayerBody('Media') },
-    { Id: 'Navigate',   Name: 'Navigate',   Glyph: 'Navigate',   Tint: ['#8ad8ff', '#2a5a9a'], Blurb: 'Guidance to the marina',            Mount: () => NavigateApp(NavigateCtx) },
-    { Id: 'Tyres',      Name: 'Tyres',      Glyph: 'Tyres',      Tint: ['#cfe0ff', '#4a5a7a'], Blurb: 'Pressures and presets',             Mount: () => TyresApp(TyresCtx) },
-    { Id: 'Powertrain', Name: 'Powertrain', Glyph: 'Powertrain', Tint: ['#ffb08a', '#8a4a2a'], Blurb: 'Engine, gearbox and demo drive',    Mount: () => PowertrainApp(PowertrainCtx) },
-    { Id: 'Settings',   Name: 'Settings',   Glyph: 'Settings',   Tint: ['#e8ecff', '#4a5578'], Blurb: 'Brightness, accent and about',      Mount: () => SettingsApp(SettingsCtx) },
-];
-// Layers (bespoke or shared bodies) must live inside the display but outside the launcher root so the tray and
-// recents can dim them: shared bodies arrive as VaWraps, so re-home them into fresh layers next to the bespoke ones.
-const Bodies = new Map(Apps.map((App) => [App.Id, App.Mount()]));
-for (const App of Apps)
-{
-    const Body = Bodies.get(App.Id);
-    if (!Body.El.classList.contains('Layer'))
-    {
-        const Layer = document.createElement('section');
-        Layer.className = 'Layer';
-        Layer.dataset.layer = App.Id;
-        Body.El.style.setProperty('--Order', 0);
-        Layer.append(Body.El);
-        Body.El = Layer;
-    }
-    Find('NavSlot').closest('.Dock').before(Body.El);
-}
-
-let Edges = null;
-function Present(App, Icon, Open)
-{
-    if (Open)
-    {
-        Condition.Menu = App.Id;
-        Display.dataset.menuNow = App.Id;
-        for (const Layer of All('.Layer')) Layer.classList.toggle('On', Layer.dataset.layer === App.Id);
-        Display.classList.add('AppsOpen');
-        Edges?.EnableEdges(App.Id === 'Powertrain');
-        Orbit.Aim(CameraPresets[App.Id], 1500);
-        SendRing(0.8, 2.5);
-        if (App.Id === 'Lights') requestAnimationFrame(PlaceBeamGlide);
-        requestAnimationFrame(() => Bodies.get(App.Id)?.Sync?.());
-    }
-    else
-    {
-        Condition.Menu = null;
-        Display.dataset.menuNow = 'Home';
-        for (const Layer of All('.Layer')) Layer.classList.toggle('On', Layer.dataset.layer === 'Home');
-        Display.classList.remove('AppsOpen');
-        Edges?.EnableEdges(false);
-        Orbit.Aim(CameraPresets.Home, 1500);
-    }
-}
-
-const Launcher = MountLauncher(Display, {
-    Apps,
-    HomeIds: Apps.map((App) => App.Id),
-    DockIds: [],
-    Widgets: [Find('HomeCards')],
-    Variant: 'Flat',
-    Cols: 5,
-    PerPage: 10,
-    SearchPlaceholder: 'Search apps',
-    TrayFoot: 'Nocturne · 9 apps',
-    Present,
-    Announce: (Html) => Toast(Html.replace(/<[^>]+>/g, '')),
-});
-const NavSlot = Find('NavSlot');                             // system buttons ride the dock between the temps
-NavSlot.append(Launcher.Root.querySelector('.LNav'));
-NavSlot.append(Launcher.Root.querySelector('.LTrayKey'));
-
-//------------------------------------------------------------------------------------------------------------------------
 //                                                    CLOCKS
 //------------------------------------------------------------------------------------------------------------------------
 
@@ -1625,8 +1485,7 @@ function Step(Delta, Elapsed)
     const Wall = Math.min(0.25, (Now - WallLast) / 1000);              // wall-clock step, so transitions finish at any frame rate
     WallLast   = Now;
     const Ease = 1 - Math.exp(-Wall * 2.6);
-    const Look = Looks[Condition.Menu] ?? Looks.Home;
-    Renderer.toneMappingExposure = 1.05 * (0.45 + Condition.Bright * 0.65);
+    const Look = Looks[Condition.Menu];
 
     for (const Key of ColourKeys)
     {
@@ -1648,7 +1507,6 @@ function Step(Delta, Elapsed)
     const SpeedGoal = Condition.Cruising ? DriveModes[Condition.Mode].Speed : 0;
     Condition.Cruise += (SpeedGoal - Condition.Cruise) * (1 - Math.exp(-Wall * 0.9));
     if (Math.abs(SpeedGoal - Condition.Cruise) < 0.4) Condition.Cruise = SpeedGoal;
-    if (Condition.Cruising) Condition.Heading += Math.sin(Elapsed * 0.1) * Wall * 2;
     // The Tide dashboard cluster drives when it is open (cabin link); otherwise the HMI's own powertrain idles.
     Train.Step();
     Motion = Link.Fresh('Drive') || Train;
@@ -1837,8 +1695,6 @@ function Step(Delta, Elapsed)
     if (CoverTwin) CoverTwin.Group.visible = CoverGroup.visible;
 
     Orbit.Advance(Wall);
-    Edges?.Step(Wall);
-    if (Condition.Menu) Bodies.get(Condition.Menu)?.Step?.(Wall, Elapsed);
     Renderer.render(Scene, Camera);
 }
 let ChargeAccrual = 0;
@@ -1900,7 +1756,6 @@ async function Start()
     VehicleTwin = MirrorTwin(Vehicle.Root);
     Scene.add(VehicleTwin.Group);
     BuildCurrent(Vehicle);
-    Edges = MountEdges(Vehicle, { BodyTone: '#a9c8ff', WheelTone: '#dfe9ff', ShellTone: '#a9c8ff', ShellOpacity: 0.05 });
     Lamps = MountLamps(Vehicle, { Extras: { Wing: true, Rock: true }, Signature: '#eef3ff', PoolLift: 0.02 });
     LampLayer = BindLampControls(Find('LightsLayer'), Lamps, { OnChange: PlaceBeamGlide });
     SetLamps({ Beam: 'Low' });
@@ -1911,6 +1766,7 @@ async function Start()
     UpdateComfort();
     UpdateSeats();
     SelectMode(1);
+    OpenMenu('Home');
     Orbit.Transit = null;
     Object.assign(Orbit, { Yaw: CameraPresets.Home.Yaw - 0.35, Radius: CameraPresets.Home.Radius + 3 });
     Orbit.Aim(CameraPresets.Home, 2200);
@@ -1931,9 +1787,6 @@ window.HmiCondition = {
     SetLamps,
     PlayGreeting,
     OpenMenu,
-    OpenApp: OpenMenu,
-    GoHome: () => Launcher.GoHome(),
-    Launcher,
     SelectMode,
     SelectTrack,
     SetTemp,
