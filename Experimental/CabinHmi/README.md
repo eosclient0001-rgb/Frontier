@@ -1,15 +1,25 @@
 # Cabin HMI prototypes
 
-🧩 Three standalone 3D centre-display concepts for three different cars. All three use the Component Viewer's
+🧩 Three standalone 3D centre-display concepts for three different cars, each running an **Android-style launcher**: a home screen
+of app icons over the live 3D world, an app tray with search, a recents strip, and back / home / recents system keys (Escape = back).
+Apps open as windows or full layers, stay resident in the background, and can be closed from recents. All three use the Component Viewer's
 **ControlVehicle**: the same body, tyre and rim facets from `Experimental/Shared/Models/` and the same `VEHICLE_SHEET` axle mounts.
-🚩 Every name here is a **proposal awaiting approval**: the folder, the three HMI names and every menu label.
+🚩 Every name here is a **proposal awaiting approval**: the folder, the three HMI names and every app label.
 No integration into the Component Viewer or Asset Viewer has happened yet.
 
-| HMI | Car / mood | Menus | Signature 3D moments |
-|---|---|---|---|
-| **A · Contour** | Rugged off-roader. Amethyst violet (engaged), verdant green (measured), black glass. | Terrain · Tyres · Tilt · Sensors · Lights · Vehicle | Topographic terrain shader with a scan sweep. Spring-damped drive-mode dial that sets locks, ride height and pressures. Solid / X-ray skin with glowing axle bars. Tilt pad poses the body. Proximity fans. |
-| **B · Afterglow** | Ambient grand tourer. Dusk lilac and rose, frosted glass. | Horizon · Drive · Lights · Climate · Rest · Media | Dunes under a ringed planet. Wet mirror floor. Particle waves that follow the music. Three world presets. Glide preview with floor streaks. Cabin airflow coloured by each zone's temperature. Rest ring timer that dims the world. |
-| **C · Nocturne** | Winged saloon. Night-lake navy glass; each menu brings its own light. | Home · Drive · Lights · Charge · Comfort · Media | Mirror lake under stars, moon glitter and mountains. Glass card row (route, assistant, weather, track). **Power current** Drive: the body turns to glass, and tank, engine, P2 e-motor, battery and rear axle glow inside it, joined by currents that pulse the way energy flows (electric, engine charging, e-boost, regen) with live kW, fuel, battery and split range. Aurora sky, charge bollard, flowing cable and floor dashes. Comfort: the car fades and two 3D seats rise from the lake. Each cushion slides fore/aft on its rail and each backrest tilts. The ring dot is the back-angle handle (drag it, or use the card), plus three seat memories, A/C zones, fan and airflow targets. 3D cover flow over the water (click a cover), beat rings on the lake. |
+| HMI | Car / mood | Launcher | Apps | Signature 3D moments |
+|---|---|---|---|---|
+| **A · Contour** | Rugged off-roader. Amethyst violet (engaged), verdant green (measured), black glass. | **Line** variant: outlined tiles, window column on the right, system keys and tray in the drive strip. | Terrain · Suspension · Drivetrain · Powertrain · Navigate · Tyres · Tilt · Sensors · Lights · Climate · Media · Vehicle · Settings | Topographic terrain shader with a scan sweep. Spring-damped drive-mode dial that sets locks, ride height and pressures. Solid / X-ray skin with glowing axle bars. Tilt pad poses the body. Proximity fans. Wireframe skin blooms for the Powertrain app. |
+| **B · Afterglow** | Ambient grand tourer. Dusk lilac and rose, frosted glass. | **Gloss** variant: glossy tiles under the big clock, planet orbs as widgets, the frosted sheet as the app window, system keys and tray in the climate bar. | Horizon · Drive · Lights · Climate · Rest · Media · Navigate · Tyres · Powertrain · Settings | Dunes under a ringed planet. Wet mirror floor. Particle waves that follow the music. Three world presets. Glide preview with floor streaks. Cabin airflow coloured by each zone's temperature. Rest ring timer that dims the world. |
+| **C · Nocturne** | Winged saloon. Night-lake navy glass; each app brings its own light. | **Flat** variant: flat tiles, the glass card row (route, assistant, weather, track) as widgets, system keys and tray between the dock temps. Apps open as full layers. | Drive · Lights · Charge · Comfort · Media · Navigate · Tyres · Powertrain · Settings | Mirror lake under stars, moon glitter and mountains. **Power current** Drive: the body turns to glass, and tank, engine, P2 e-motor, battery and rear axle glow inside it, joined by currents that pulse the way energy flows (electric, engine charging, e-boost, regen) with live kW, fuel, battery and split range. Aurora sky, charge bollard, flowing cable and floor dashes. Comfort: the car fades and two 3D seats rise from the lake. Each cushion slides fore/aft on its rail and each backrest tilts. The ring dot is the back-angle handle (drag it, or use the card), plus three seat memories, A/C zones, fan and airflow targets. 3D cover flow over the water (click a cover), beat rings on the lake. |
+
+## Shared launcher kit
+`Shared/AppLauncher.js` / `.css` mounts the home grid, tray (with search), recents and system keys onto any display; each HMI picks a
+variant (Line / Gloss / Flat), the columns, the widgets (home-screen cards that survive app switches) and a `Present` hook that owns
+how windows open (zoom-from-icon into a sheet, a window column, or full layers). `Shared/VehicleApps.js` / `.css` holds the eight
+reusable app bodies (Suspension, Drivetrain, Powertrain, Navigate, Tyres, Climate, Media, Settings), skinned entirely off the host's
+own CSS variables so one implementation reads native in all three; `Shared/EdgeRig.js` draws the feature-edge wireframe skin
+(`EnableEdges`, `TintAxles`, `GlowAxles`) and `Shared/AppGlyphs.js` the launcher icon set.
 
 ## Dashboard clusters (separate from the HMIs)
 The instrument clusters sit on the dashboard, not in the centre display. Each is its own 1920 × 720 page in `Clusters/`,
@@ -220,8 +230,9 @@ Each HMI has its own **Lights** menu on the shared `LampRig`. These are real lam
 - `/Experimental/CabinHmi/Filament/Filament.html` (full window)
 - `/Experimental/CabinHmi/Acoustics/Acoustics.html` (sound bench; click once to wake the sound)
 
-Each display is a fixed 1600 × 900 panel, scaled to fit the window. Drag to orbit and scroll to zoom.
-`window.HmiCondition` (HMIs) and `window.ClusterCondition` (clusters: `SetMode`, `SetDemo`) expose state and actions for tests.
+Each display is a fixed 1600 × 900 panel, scaled to fit the window. Drag to orbit and scroll to zoom. The HMIs behave like Android
+launchers: click an icon to open an app, the grid key (or a swipe up) opens the tray, the square key shows recents, and Escape backs out.
+`window.HmiCondition` (HMIs: `OpenMenu` / `OpenApp`, `GoHome`, `Launcher`) and `window.ClusterCondition` (clusters: `SetMode`, `SetDemo`) expose state and actions for tests.
 
 ## Layout
 | Path | Holds |
@@ -231,6 +242,10 @@ Each display is a fixed 1600 × 900 panel, scaled to fit the window. Drag to orb
 | `Shared/Powertrain.js` | Gear ratios, torque, drag, auto shifts, boost, fuel/charge, G forces, demo drive, ignition sweep; `BindPowertrainKeys`, `BindHold`. |
 | `Shared/LampRig.js` | Real lamps on the car (beams with cones and pools, fogs, indicators, brake, reverse, extras); `LampGlyphs`, `BindLampControls`, `SyncTelltales`, `LampEcho` (lamp state without a car, for the clusters). |
 | `Shared/CabinLink.js` | `OpenLink(Car)`: Send / Fresh / On over a BroadcastChannel between a cluster and its HMI. |
+| `Shared/AppLauncher.js` / `.css` | Android-style chrome: home pages with widgets, dock, app tray with search, recents, back / home / recents keys, zoom-from-icon. |
+| `Shared/VehicleApps.js` / `.css` | Reusable app bodies (suspension, drivetrain, powertrain, navigate, tyres, climate, media, settings) skinned by the host's variables. |
+| `Shared/EdgeRig.js` | `MountEdges`: feature-edge wireframe skin with axle tint and glow for the powertrain views. |
+| `Shared/AppGlyphs.js` | The launcher icon set (one stroked SVG per app). |
 | `Clusters/ClusterDeck.js` / `.css` | Shared cluster runtime and the 1920 × 720 dash frame; `Ridge/`, `Halo/`, `Tide/` hold each page and its gauge. |
 | `Contour/`, `Afterglow/`, `Nocturne/` | One HTML + CSS + JS per HMI. |
 | `Visor/Visor.js` | HUD demo: cockpit, head look, driving and autopilot, event script, glass projection and composition. |

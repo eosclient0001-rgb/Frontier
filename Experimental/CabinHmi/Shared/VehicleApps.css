@@ -1,0 +1,162 @@
+/* VEHICLE APPS
+   🧩 Shared app bodies for the cabin launchers (suspension, drivetrain, powertrain, navigate, tyres, climate,
+      media, settings). Everything skins off the host HMI's own variables so one implementation reads as native
+      in Contour's technical glass, Afterglow's frost and Nocturne's navy alike. */
+
+.VaWrap { display: flex; flex-direction: column; gap: 14px; color: var(--Ink, #eef2f6); }
+.VaLead { margin: 0; color: var(--InkDim, rgba(235, 240, 248, 0.55)); font-size: 13px; min-height: 18px; }
+.VaSub { margin: 8px 0 0; font-weight: 500; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--InkDim, rgba(235, 240, 248, 0.55)); }
+.VaWrap h2 { margin: 0; font-weight: 300; font-size: 30px; letter-spacing: -0.01em; }
+
+.VaEdge { border: 1px solid var(--PanelEdge, var(--Edge, rgba(255, 255, 255, 0.1))); }
+.VaSoft { background: rgba(255, 255, 255, 0.05); }
+
+/* slider */
+.VaSlider { position: relative; height: 30px; cursor: pointer; touch-action: none; flex: 1; }
+.VaSlider::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
+.VaSlider .VaFill { position: absolute; left: 0; top: 13px; height: 4px; border-radius: 2px; background: var(--Accent, #8ab4ff); box-shadow: 0 0 8px rgba(var(--AccentRGB, 138, 180, 255), 0.5); }
+.VaSlider .VaKnob { position: absolute; top: 4px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); transition: transform 160ms; }
+.VaSlider:active .VaKnob { transform: scale(1.18); }
+
+/* segment row */
+.VaSeg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--PanelEdge, var(--Edge, rgba(255,255,255,0.1))); }
+.VaSeg button { flex: 1; padding: 9px 4px; border-radius: 9px; font-size: 12.5px; color: var(--InkDim, rgba(235,240,248,0.55)); transition: color 200ms, background 240ms; white-space: nowrap; }
+.VaSeg button.On { background: var(--Accent, #8ab4ff); color: #0a0d14; font-weight: 500; }
+
+/* keys */
+.VaKey { padding: 12px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--PanelEdge, var(--Edge, rgba(255,255,255,0.1))); color: var(--Ink, #eef2f6); font-size: 13px; letter-spacing: 0.02em; transition: transform 140ms, background 220ms, border-color 220ms; }
+.VaKey:hover { border-color: rgba(var(--AccentRGB, 138, 180, 255), 0.5); }
+.VaKey:active { transform: scale(0.96); }
+.VaKey.Accent { background: var(--Accent, #8ab4ff); border-color: transparent; color: #0a0d14; font-weight: 500; }
+.VaKey.Running { background: transparent; border-color: var(--Accent, #8ab4ff); color: var(--Accent, #8ab4ff); }
+.VaGrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* readout rows */
+.VaRows { display: grid; grid-template-columns: 1fr auto; row-gap: 9px; font-size: 13px; }
+.VaRows span { color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaRows b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* bar meter */
+.VaMeter { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaMeter .VaBar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.VaMeter .VaBar i { display: block; height: 100%; border-radius: 3px; background: var(--Accent, #8ab4ff); transition: width 300ms cubic-bezier(.3,1,.5,1); }
+.VaMeter b { text-align: right; font-weight: 500; color: var(--Ink, #eef2f6); font-variant-numeric: tabular-nums; }
+
+/* suspension */
+.VaCorners { display: grid; gap: 6px; }
+.VaCorner { display: grid; grid-template-columns: 84px 1fr 58px; align-items: center; gap: 10px; }
+.VaCorner small { font-size: 11.5px; color: var(--InkDim, rgba(235,240,248,0.55)); letter-spacing: 0.04em; }
+.VaCorner b { text-align: right; font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+.VaTravel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.VaTCell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.VaTBar { position: relative; width: 100%; height: 54px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.VaTBar i { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: linear-gradient(180deg, var(--Accent, #8ab4ff), transparent 160%); opacity: 0.85; }
+.VaTBar::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255, 255, 255, 0.25); }
+.VaTCell small { font-size: 10px; letter-spacing: 0.12em; color: var(--InkDim, rgba(235,240,248,0.55)); }
+
+/* drivetrain */
+.VaSplitOut { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--InkDim, rgba(235,240,248,0.55)); margin-bottom: 2px; }
+.VaSplitOut b { font-weight: 500; font-size: 20px; color: var(--Ink, #eef2f6); font-variant-numeric: tabular-nums; }
+.VaAxles { display: grid; gap: 8px; }
+.VaAxle { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--PanelEdge, var(--Edge, rgba(255,255,255,0.1))); background: rgba(255,255,255,0.04); color: var(--InkDim, rgba(235,240,248,0.55)); text-align: left; transition: border-color 220ms, background 220ms, color 220ms; }
+.VaAxle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.VaAxle b { display: block; font-weight: 500; font-size: 13.5px; color: var(--Ink, #eef2f6); }
+.VaAxle small { font-size: 11px; }
+.VaAxle .VaPill { padding: 5px 12px; border-radius: 12px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255,255,255,0.07); transition: background 240ms, color 240ms; }
+.VaAxle.On { border-color: rgba(var(--AccentRGB, 138,180,255), 0.6); background: rgba(var(--AccentRGB, 138,180,255), 0.1); color: var(--Accent, #8ab4ff); }
+.VaAxle.On b { color: var(--Ink, #eef2f6); }
+.VaAxle.On .VaPill { background: var(--Accent, #8ab4ff); color: #0a0d14; }
+.VaNote { font-size: 12px; line-height: 1.5; color: var(--InkDim, rgba(235,240,248,0.55)); }
+
+/* powertrain */
+.VaArcWrap { position: relative; height: 148px; }
+.VaArcWrap svg { display: block; width: 240px; margin: 0 auto; overflow: visible; }
+.VaArcTrack, .VaArcLive { fill: none; stroke-width: 9; stroke-linecap: round; }
+.VaArcTrack { stroke: rgba(255, 255, 255, 0.1); }
+.VaArcLive { stroke: var(--Accent, #8ab4ff); filter: drop-shadow(0 0 6px rgba(var(--AccentRGB, 138,180,255), 0.7)); transition: stroke 400ms; }
+.VaArcText { position: absolute; left: 0; right: 0; top: 52px; text-align: center; }
+.VaArcText b { display: block; font-weight: 300; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; }
+.VaArcText small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaGear { position: absolute; right: 18px; top: 34px; text-align: center; }
+.VaGear b { display: block; font-weight: 500; font-size: 26px; }
+.VaGear small { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaMeters { display: grid; gap: 9px; }
+
+/* navigate */
+.VaNavHero { display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--PanelEdge, var(--Edge, rgba(255,255,255,0.1))); }
+.VaArrow { flex: none; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: var(--Accent, #8ab4ff); box-shadow: 0 10px 26px rgba(var(--AccentRGB, 138,180,255), 0.4); transition: transform 500ms cubic-bezier(.3,1.4,.5,1); }
+.VaArrow svg { width: 40px; height: 40px; fill: none; stroke: #0a0d14; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.VaNavHero b { display: block; font-weight: 300; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
+.VaNavHero small { display: block; margin-top: 5px; font-size: 13px; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaLegs { display: grid; gap: 6px; }
+.VaLeg { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; color: var(--InkDim, rgba(235,240,248,0.55)); background: rgba(255,255,255,0.04); }
+.VaLeg svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.VaLeg b { margin-left: auto; font-weight: 500; color: var(--Ink, #eef2f6); font-variant-numeric: tabular-nums; }
+.VaEta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.VaEta > div { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); text-align: center; }
+.VaEta b { display: block; font-weight: 400; font-size: 19px; font-variant-numeric: tabular-nums; }
+.VaEta small { display: block; margin-top: 3px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--InkDim, rgba(235,240,248,0.55)); }
+
+/* tyres */
+.VaTyres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.VaTyre { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--PanelEdge, var(--Edge, rgba(255,255,255,0.1))); background: rgba(255,255,255,0.04); text-align: left; transition: border-color 200ms, background 200ms; }
+.VaTyre small { display: block; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaTyre b { font-weight: 300; font-size: 30px; font-variant-numeric: tabular-nums; }
+.VaTyre em { font-style: normal; font-size: 12px; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaTyre.Picked { border-color: rgba(var(--AccentRGB, 138,180,255), 0.65); background: rgba(var(--AccentRGB, 138,180,255), 0.08); }
+.VaTyre.Low b { color: #ffb04a; }
+.VaStepper { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; border-radius: 10px; border: 1px solid var(--PanelEdge, var(--Edge, rgba(255,255,255,0.1))); overflow: hidden; }
+.VaStepper button { height: 52px; font-size: 24px; font-weight: 300; color: var(--Ink, #eef2f6); }
+.VaStepper button:hover { color: var(--Accent, #8ab4ff); background: rgba(255,255,255,0.05); }
+.VaStepper div { text-align: center; }
+.VaStepper b { display: block; font-weight: 300; font-size: 24px; font-variant-numeric: tabular-nums; }
+.VaStepper small { font-size: 10.5px; color: var(--InkDim, rgba(235,240,248,0.55)); letter-spacing: 0.06em; }
+
+/* climate (compact) */
+.VaZones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.VaZone { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.05); }
+.VaZone b { font-weight: 300; font-size: 26px; font-variant-numeric: tabular-nums; }
+.VaZone small { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--InkDim, rgba(235,240,248,0.55)); }
+.VaZone button { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.07); font-size: 20px; font-weight: 300; color: var(--Ink, #eef2f6); }
+.VaZone button:active { transform: scale(0.9); }
+.VaToggleRows { display: grid; gap: 4px; }
+.VaToggleRow { display: flex; align-items: center; justify-content: space-between; min-height: 40px; font-size: 13.5px; color: var(--InkSoft, rgba(235,240,248,0.75)); }
+.VaToggle { position: relative; width: 48px; height: 27px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); transition: background 240ms; flex: none; }
+.VaToggle i { position: absolute; left: 3px; top: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform 300ms cubic-bezier(.3,1.5,.5,1); }
+.VaToggle.On { background: rgba(var(--AccentRGB, 138,180,255), 0.85); }
+.VaToggle.On i { transform: translateX(21px); }
+
+/* media (compact) */
+.VaCover { position: relative; height: 120px; border-radius: 14px; overflow: hidden; background: conic-gradient(from 210deg at 40% 60%, hsl(var(--HueA, 260) 65% 55%), hsl(var(--HueB, 200) 70% 42%), hsl(var(--HueA, 260) 60% 30%)); transition: filter 400ms; }
+.VaCover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 75%, rgba(255,255,255,0.4), transparent 45%), linear-gradient(0deg, rgba(0,0,0,0.35), transparent 55%); }
+.VaCover i { position: absolute; left: 16px; bottom: 12px; right: 16px; height: 26px; display: flex; align-items: flex-end; gap: 3px; }
+.VaCover i b { flex: 1; background: rgba(255, 255, 255, 0.85); border-radius: 2px; height: 20%; transition: height 140ms; }
+.VaTrack { display: flex; flex-direction: column; gap: 2px; }
+.VaTrack b { font-weight: 500; font-size: 17px; }
+.VaTrack small { color: var(--InkDim, rgba(235,240,248,0.55)); font-size: 12px; }
+.VaScrub { position: relative; height: 22px; cursor: pointer; touch-action: none; }
+.VaScrub::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.14); }
+.VaScrub i { position: absolute; left: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--Accent, #8ab4ff); }
+.VaScrub u { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; text-decoration: none; }
+.VaTimes { display: flex; justify-content: space-between; font-size: 11px; color: var(--InkDim, rgba(235,240,248,0.55)); font-variant-numeric: tabular-nums; }
+.VaTransport { display: flex; justify-content: center; align-items: center; gap: 22px; }
+.VaTransport button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: transform 140ms, background 200ms; }
+.VaTransport button:hover { background: rgba(255,255,255,0.07); }
+.VaTransport button:active { transform: scale(0.88); }
+.VaTransport svg { width: 22px; height: 22px; fill: var(--Ink, #eef2f6); }
+.VaTransport .VaMain { width: 58px; height: 58px; background: var(--Ink, #eef2f6); }
+.VaTransport .VaMain svg { fill: #10131c; width: 24px; height: 24px; }
+.VaQueue { display: grid; gap: 2px; }
+.VaQueueRow { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; text-align: left; font-size: 12.5px; transition: background 200ms; }
+.VaQueueRow:hover { background: rgba(255,255,255,0.06); }
+.VaQueueRow.On { background: rgba(var(--AccentRGB, 138,180,255), 0.12); }
+.VaQueueRow i { width: 26px; height: 26px; border-radius: 6px; flex: none; background: conic-gradient(from 210deg, hsl(var(--HueA) 65% 55%), hsl(var(--HueB) 70% 40%)); }
+.VaQueueRow b { font-weight: 500; font-size: 12.5px; display: block; }
+.VaQueueRow small { color: var(--InkDim, rgba(235,240,248,0.55)); font-size: 11px; }
+.VaQueueRow em { margin-left: auto; font-style: normal; font-size: 11px; color: var(--InkDim, rgba(235,240,248,0.55)); font-variant-numeric: tabular-nums; }
+
+/* settings */
+.VaSwatches { display: flex; gap: 10px; }
+.VaSwatch { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(140deg, var(--TintA), var(--TintB)); border: 2px solid transparent; transition: transform 200ms cubic-bezier(.3,1.5,.5,1), border-color 200ms; }
+.VaSwatch:hover { transform: scale(1.1); }
+.VaSwatch.On { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.25); }

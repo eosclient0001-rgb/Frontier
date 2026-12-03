@@ -1,13 +1,16 @@
 // AFTERGLOW — CABIN HMI PROTOTYPE B
-// 🧩 Ambient panoramic display: the ControlVehicle parked on a wet mirror flat among dusk dunes under a planet,
-//    ringed by flowing particle waves. Menus: Horizon (world presets), Drive (mood, regen, glide preview),
-//    Climate (fan dial with cabin airflow), Rest (ring timer that dims the world) and Media (player + spectrum).
+// 🧩 Ambient panoramic display as an Android-style launcher: the ControlVehicle parked on a wet mirror flat among
+//    dusk dunes under a planet. The home grid of glossy icons sits under the big clock with the planet orbs as
+//    widgets; apps open in the frosted sheet on the right; back/home/recents and the tray live in the climate bar.
 
 import { THREE, AssembleVehicle, DefaultFinish, PanelEnvironment, Family, MirrorTwin } from '../Shared/VehicleAssembly.js';
 import { FitDisplay, CameraOrbit, RollNumber, BindRipples, ClockText, RunLoop } from '../Shared/DisplayKit.js';
-import { Powertrain } from '../Shared/Powertrain.js';
+import { Powertrain, DriveStyles } from '../Shared/Powertrain.js';
 import { MountLamps, BindLampControls } from '../Shared/LampRig.js';
 import { OpenLink } from '../Shared/CabinLink.js';
+import { MountLauncher, ZoomFromIcon } from '../Shared/AppLauncher.js';
+import { MountEdges } from '../Shared/EdgeRig.js';
+import { NavigateApp, TyresApp, PowertrainApp, SettingsApp } from '../Shared/VehicleApps.js';
 
 // Powertrain and cabin link (see POWERTRAIN AND CABIN LINK below): declared first so every section can read them.
 const Train = new Powertrain({ Ratios: [4.7, 3.1, 2.1, 1.67, 1.29, 1.0, 0.84, 0.67], Final: 3.15, Redline: 6500, Limit: 7000, Mass: 1850, PeakTorque: 500, Tank: 70, Style: 'Comfort' });
@@ -58,8 +61,13 @@ const CameraPresets = {
     Rest:    { Target: [0, 3.0, 0],    Radius: 24,   Yaw: 0.8,   Pitch: 0.02 },
     Media:   { Target: [0.4, 1.7, 0],  Radius: 13,   Yaw: 1.3,   Pitch: 0.08 },
     Lights:  { Target: [2.2, 1.0, -0.8], Radius: 13, Yaw: 2.1,   Pitch: 0.12 },
+    Navigate: { Target: [0, 1.2, 0],   Radius: 17,   Yaw: 0.9,   Pitch: 0.75 },
+    Tyres:   { Target: [0, 0.6, 0],    Radius: 13.5, Yaw: -1.3,  Pitch: 0.75 },
+    Powertrain: { Target: [0.8, 1.1, 0], Radius: 10.5, Yaw: -0.5, Pitch: 0.14 },
+    Settings: { Target: [0, 1.4, 0],   Radius: 12,   Yaw: 2.6,   Pitch: 0.12 },
 };
-const MenuOrder = ['Horizon', 'Drive', 'Lights', 'Climate', 'Rest', 'Media'];
+const HomePreset = CameraPresets.Horizon;
+const HexTriplet = (Hex) => { const Value = parseInt(Hex.slice(1), 16); return `${Value >> 16 & 255}, ${Value >> 8 & 255}, ${Value & 255}`; };
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                    DOCUMENT
@@ -75,7 +83,7 @@ BindRipples(Display);
 //------------------------------------------------------------------------------------------------------------------------
 
 const Condition = {
-    Menu:       'Horizon',
+    Menu:       null,               // the app in the sheet (null = home)
     Scene:      0,
     Haze:       0.45,
     Waves:      true,
@@ -84,6 +92,7 @@ const Condition = {
     Gliding:    false,
     Glide:      0,                  // [km/h] - eased glide preview speed
     Speed:      0,                  // [km/h] - shown: glide or powertrain, whichever is faster
+    Heading:    204,                // [°]
     Ribbon:     true,
     Fan:        3,                  // 0..7
     Air:        'face',
@@ -91,6 +100,8 @@ const Condition = {
     Recirculate: false,
     Temps:      [22.0, 22.0],
     Seats:      [1, 0],
+    Pressures:  [2.3, 2.3, 2.3, 2.3],
+    Picked:     0,
     Resting:    false,
     RestTotal:  330,                // [s]
     RestLeft:   330,                // [s]
@@ -98,6 +109,8 @@ const Condition = {
     Track:      0,
     TrackTime:  72,                 // [s]
     MusicSync:  true,
+    Bright:     1,
+    Accent:     -1,                 // -1 = follow the drive mood
 };
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -387,6 +400,9 @@ function ShadeSprite(Width, Depth, Strength)
 }
 Scene.add(ShadeSprite(7.6, 3.8, 0.85));
 
+// Edge wireframe skin (shared rig): a line drawing that blooms over the pearl paint for the Powertrain app.
+const Edges = MountEdges(Vehicle, { BodyTone: '#ffd9ec', WheelTone: '#ffffff', ShellTone: '#ffd9ec', ShellOpacity: 0.06 });
+
 //------------------------------------------------------------------------------------------------------------------------
 //                                                    PARTICLE WAVES
 //------------------------------------------------------------------------------------------------------------------------
@@ -536,23 +552,10 @@ function Announce(Html)
 //                                                    MENUS
 //------------------------------------------------------------------------------------------------------------------------
 
-function OpenMenu(Menu)
-{
-    if (!MenuOrder.includes(Menu)) return;
-    Condition.Menu = Menu;
-    const Dock = Find('Dock');
-    Dock.querySelectorAll('[data-menu]').forEach((Button) => Button.classList.toggle('On', Button.dataset.menu === Menu));
-    const Active = Dock.querySelector(`[data-menu="${Menu}"]`);
-    Find('DockPill').style.transform = `translateX(${Active.offsetLeft - 6}px)`;
-    document.querySelectorAll('.Page').forEach((Page) => Page.classList.toggle('On', Page.dataset.page === Menu));
-    Display.classList.toggle('Driving', Menu === 'Drive');
-    Display.classList.toggle('LightsOn', Menu === 'Lights');
-    Find('MiniPlayer').classList.toggle('Away', Menu === 'Media');
-    Orbit.Aim(CameraPresets[Menu], 1400);
-    Orbit.Drift = Menu === 'Rest' ? 0.025 : Menu === 'Media' ? 0.035 : 0;
-}
+// The launcher (further down) owns app navigation; OpenMenu stays as the compatibility handle for the orbs and
+// the capture rig.
+function OpenMenu(Menu) { Launcher.OpenApp(Menu); }
 
-Find('Dock').addEventListener('click', (Press) => { const Button = Press.target.closest('[data-menu]'); if (Button) OpenMenu(Button.dataset.menu); });
 Find('Orbs').addEventListener('click', (Press) =>
 {
     const Orb = Press.target.closest('.Orb');
@@ -751,6 +754,124 @@ function RefreshPlayer()
 }
 
 //------------------------------------------------------------------------------------------------------------------------
+//                                                    LAUNCHER
+//------------------------------------------------------------------------------------------------------------------------
+
+const Sheet = Find('Sheet');
+const WrapPage = (Body) => { Body.El.classList.add('Page', 'VaPage'); Sheet.append(Body.El); return Body; };
+
+const NavigateCtx = {
+    Speed: () => Condition.Speed,
+    Heading: () => Condition.Heading,
+    Announce,
+    Legs: [
+        { Turn: 'straight',    Road: 'Salt Pan Road',    Km: 3.1 },
+        { Turn: 'right',       Road: 'Dune Ridge drive', Km: 4.6 },
+        { Turn: 'sharp_right', Road: 'Lookout trail',    Km: 0.9 },
+    ],
+};
+const TyresCtx = {
+    WheelNames: ['Front left', 'Front right', 'Rear left', 'Rear right'],
+    Pressure: (Wheel) => Condition.Pressures[Wheel],
+    Inflate: (Wheel, Bar) => { Condition.Pressures[Wheel] = Bar; },
+    Presets: [['Eco · 2.6 bar', 2.6], ['Comfort · 2.3 bar', 2.3]],
+    Range: [1.8, 3.2],
+    Picked: () => Condition.Picked,
+    Pick: (Wheel) => { Condition.Picked = Wheel; },
+};
+const PowertrainCtx = {
+    Train,
+    StyleNames: Object.keys(DriveStyles),
+    Style: () => Train.Style,
+    ChooseStyle: (Name) => { Train.SetStyle(Name); Announce(`Drive style <b>${Name}</b>`); },
+    Demo: (On) => { Train.Demo = On; if (On) Announce('Demo drive · <b>launch, bends, cruise, stop</b>'); },
+    Demoing: () => Train.Demo,
+};
+const SettingsCtx = {
+    Brightness: () => Condition.Bright,
+    AdjustBrightness: (Level) => { Condition.Bright = Level; },
+    Accents: [
+        { Name: 'Dusk',  A: '#ffc9a8', B: '#e87a8f' },
+        { Name: 'Calm',  A: '#9ff0d4', B: '#3f9c7c' },
+        { Name: 'Flow',  A: '#c8b4ff', B: '#6a5ae0' },
+        { Name: 'Surge', A: '#ff9aa8', B: '#c23a50' },
+    ],
+    Accent: () => Condition.Accent,
+    PickAccent: (Index) =>
+    {
+        Condition.Accent = Index;
+        const Tone = SettingsCtx.Accents[Index];
+        Display.style.setProperty('--Accent', Tone.A);
+        Display.style.setProperty('--AccentRGB', HexTriplet(Tone.A));
+        Announce(`Accent <b>${Tone.Name}</b> · moods still recolour the drive`);
+    },
+    Rows: [['Model', 'ControlVehicle · grand tourer'], ['Paint', 'Pearl dusk'], ['Battery', '78 % · 84 kWh'], ['Range', '457 km'], ['Software', 'Afterglow 0.93']],
+};
+
+const PageBody = (Id) => ({ El: document.querySelector(`.Page[data-page="${Id}"]`) });
+const Apps = [
+    { Id: 'Horizon',    Name: 'Horizon',    Glyph: 'Horizon',    Tint: ['#ffd2a8', '#b45a8a'], Blurb: 'World presets, haze and waves',    Mount: () => PageBody('Horizon') },
+    { Id: 'Drive',      Name: 'Drive',      Glyph: 'Drive',      Tint: ['#9ff0d4', '#2e8a6c'], Blurb: 'Mood, regen and the glide preview', Mount: () => PageBody('Drive') },
+    { Id: 'Lights',     Name: 'Lights',     Glyph: 'Lights',     Tint: ['#fff0b8', '#c27a2a'], Blurb: 'Beams, fog lamps and signals',      Mount: () => PageBody('Lights') },
+    { Id: 'Climate',    Name: 'Climate',    Glyph: 'Climate',    Tint: ['#a8e4ff', '#3a6ab4'], Blurb: 'Fan dial, airflow and zones',       Mount: () => PageBody('Climate') },
+    { Id: 'Rest',       Name: 'Rest',       Glyph: 'Rest',       Tint: ['#c9c0ea', '#4a3a78'], Blurb: 'Ring timer in a dimmed world',      Mount: () => PageBody('Rest') },
+    { Id: 'Media',      Name: 'Media',      Glyph: 'Media',      Tint: ['#ff9fb4', '#8a3a6a'], Blurb: 'Player with a live spectrum',       Mount: () => PageBody('Media') },
+    { Id: 'Navigate',   Name: 'Navigate',   Glyph: 'Navigate',   Tint: ['#8ad8ff', '#2a5a9a'], Blurb: 'Guidance to the lookout',           Mount: () => WrapPage(NavigateApp(NavigateCtx)) },
+    { Id: 'Tyres',      Name: 'Tyres',      Glyph: 'Tyres',      Tint: ['#d6f29a', '#5c7a12'], Blurb: 'Pressures and presets',             Mount: () => WrapPage(TyresApp(TyresCtx)) },
+    { Id: 'Powertrain', Name: 'Powertrain', Glyph: 'Powertrain', Tint: ['#ffb08a', '#a34a20'], Blurb: 'Engine, gearbox and demo drive',    Mount: () => WrapPage(PowertrainApp(PowertrainCtx)) },
+    { Id: 'Settings',   Name: 'Settings',   Glyph: 'Settings',   Tint: ['#e8dcff', '#5a4a8a'], Blurb: 'Brightness, accent and about',      Mount: () => WrapPage(SettingsApp(SettingsCtx)) },
+];
+const Bodies = new Map(Apps.map((App) => [App.Id, App.Mount()]));
+
+function Present(App, Icon, Open)
+{
+    const Body = Bodies.get(App.Id);
+    if (Open)
+    {
+        Sheet.querySelectorAll('.Page').forEach((Page) => Page.classList.toggle('On', Page === Body.El));
+        Sheet.classList.add('On');
+        ZoomFromIcon(Sheet, Icon, true);
+        Condition.Menu = App.Id;
+        Display.classList.toggle('Driving', App.Id === 'Drive');
+        Display.classList.toggle('LightsOn', App.Id === 'Lights');
+        Find('MiniPlayer').classList.toggle('Away', App.Id === 'Media');
+        Edges.EnableEdges(App.Id === 'Powertrain');
+        Orbit.Aim(CameraPresets[App.Id], 1400);
+        Orbit.Drift = App.Id === 'Rest' ? 0.025 : App.Id === 'Media' ? 0.035 : 0;
+        requestAnimationFrame(() => Body.Sync?.());
+    }
+    else
+    {
+        Condition.Menu = null;
+        Sheet.classList.remove('On');
+        if (Icon) ZoomFromIcon(Sheet, Icon, false);
+        Display.classList.remove('Driving', 'LightsOn');
+        Find('MiniPlayer').classList.remove('Away');
+        Edges.EnableEdges(false);
+        Orbit.Aim(HomePreset, 1400);
+        Orbit.Drift = 0.03;
+    }
+}
+
+const Launcher = MountLauncher(Display, {
+    Apps,
+    HomeIds: Apps.map((App) => App.Id),
+    DockIds: [],
+    Widgets: [Find('Orbs')],
+    Variant: 'Gloss',
+    Cols: 5,
+    PerPage: 10,
+    SearchPlaceholder: 'Search apps',
+    TrayFoot: 'Afterglow · 10 apps',
+    Present,
+    Announce,
+});
+Launcher.Root.querySelector('.LHome').after(Sheet);          // the sheet layers above the home grid, under tray and recents
+const NavSlot = Find('NavSlot');                             // system buttons live in the climate bar
+NavSlot.append(Launcher.Root.querySelector('.LNav'));
+NavSlot.append(Launcher.Root.querySelector('.LTrayKey'));
+
+//------------------------------------------------------------------------------------------------------------------------
 //                                                    STATUS
 //------------------------------------------------------------------------------------------------------------------------
 
@@ -803,7 +924,7 @@ RunLoop((Delta, Elapsed) =>
     RestUniforms.Level.value += (RestGoal - RestUniforms.Level.value) * Follow(2.5, Delta);
     const Rest = RestUniforms.Level.value;
     StarUniforms.Level.value = THREE.MathUtils.lerp(Live.Stars, Math.max(Live.Stars, 0.9), Rest);
-    Renderer.toneMappingExposure = Live.Exposure * (1 - Rest * 0.32);
+    Renderer.toneMappingExposure = Live.Exposure * (1 - Rest * 0.32) * (0.45 + Condition.Bright * 0.65);
     Finish[Family.Glass].color.setRGB(0.004 + Rest * 0.03, 0.002 + Rest * 0.012, 0.01 + Rest * 0.02);
     if (Condition.Resting)
     {
@@ -841,6 +962,7 @@ RunLoop((Delta, Elapsed) =>
     const Mood = Moods[Condition.Mood];
     const SpeedGoal = Condition.Gliding ? [62, 86, 118][Condition.Mood] : 0;
     Condition.Glide += (SpeedGoal - Condition.Glide) * Follow(Condition.Gliding ? 0.7 : 0.35 + Condition.Regen * 0.25, Delta);
+    if (Condition.Gliding) Condition.Heading += Math.sin(Elapsed * 0.12) * Delta * 2.4;
     if (Math.abs(Condition.Glide) < 0.2 && !Condition.Gliding) Condition.Glide = 0;
     // The Halo dashboard cluster drives when it is open (cabin link); otherwise the HMI's own powertrain idles.
     Train.Step();
@@ -899,6 +1021,8 @@ RunLoop((Delta, Elapsed) =>
     Blades.style.transform = `rotate(${(Elapsed * Condition.Fan * 120) % 360}deg)`;
 
     Orbit.Advance(Delta);
+    Edges.Step(Delta);
+    if (Condition.Menu) Bodies.get(Condition.Menu)?.Step?.(Delta, Elapsed);
     Mirror.Sync();
     Renderer.render(Scene, Camera);
 });
@@ -934,10 +1058,9 @@ SetMood(0);
 SetRegen(2);
 SetFan(3);
 SlideSegment(Find('AirMode'), Find('AirMode').querySelector('.On'));
-OpenMenu('Horizon');
 SetLamps({ Beam: 'Low' });
 ShowTrack(0);
 Condition.TrackTime = 72;
 Find('Toast').classList.remove('Show');
 
-window.HmiCondition = { Condition, OpenMenu, SetScene, SetMood, SetRegen, SetFan, SetTemperature, BeginRest, TogglePlay, ShowTrack, Orbit, Train, Link, Lamps, SetLamps };
+window.HmiCondition = { Condition, OpenMenu, OpenApp: OpenMenu, GoHome: Launcher.GoHome, Launcher, SetScene, SetMood, SetRegen, SetFan, SetTemperature, BeginRest, TogglePlay, ShowTrack, Orbit, Train, Link, Lamps, SetLamps };

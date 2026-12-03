@@ -88,8 +88,10 @@
 .Driving .Orbs, .Driving .MiniPlayer:not(.Away) { opacity: 0; pointer-events: none; transform: translateY(12px); }
 .Orbs { transition: opacity 400ms, transform 400ms; }
 
-/* ------------------------------------------------------------------ menu sheet */
-.Sheet { position: absolute; right: 40px; top: 100px; width: 404px; height: 640px; border-radius: 32px; padding: 30px 30px; overflow: hidden; background: var(--Glass); backdrop-filter: blur(26px) saturate(1.35); -webkit-backdrop-filter: blur(26px) saturate(1.35); border: 1px solid var(--Edge); box-shadow: 0 30px 80px rgba(10, 2, 26, 0.35); }
+/* ------------------------------------------------------------------ app window (the sheet) */
+.Sheet { position: absolute; right: 40px; top: 100px; width: 404px; height: 640px; border-radius: 32px; padding: 30px 30px; overflow: hidden; background: var(--Glass); backdrop-filter: blur(26px) saturate(1.35); -webkit-backdrop-filter: blur(26px) saturate(1.35); border: 1px solid var(--Edge); box-shadow: 0 30px 80px rgba(10, 2, 26, 0.35);
+         opacity: 0; pointer-events: none; transform: translateY(14px) scale(0.985); }
+.Sheet.On { opacity: 1; pointer-events: auto; transform: none; }
 .Sheet::before { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,0.12), transparent 40%); pointer-events: none; }
 .Page { position: absolute; inset: 30px; display: flex; flex-direction: column; gap: 18px; opacity: 0; transform: translateY(18px); pointer-events: none; transition: opacity 360ms, transform 480ms cubic-bezier(.2,.9,.3,1); }
 .Page.On { opacity: 1; transform: none; pointer-events: auto; transition-delay: 120ms; }
@@ -206,8 +208,8 @@
 .Transport .Main svg { fill: #2a1838; width: 28px; height: 28px; }
 
 /* ------------------------------------------------------------------ climate bar */
-.ClimateBar { position: absolute; left: 24px; right: 24px; bottom: 20px; height: 92px; border-radius: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; background: rgba(28, 18, 44, 0.42); backdrop-filter: blur(26px) saturate(1.3); -webkit-backdrop-filter: blur(26px) saturate(1.3); border: 1px solid var(--Edge); }
-.Zone { display: flex; align-items: center; gap: 8px; width: 420px; }
+.ClimateBar { position: absolute; left: 24px; right: 24px; bottom: 20px; height: 92px; border-radius: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; background: rgba(28, 18, 44, 0.42); backdrop-filter: blur(26px) saturate(1.3); -webkit-backdrop-filter: blur(26px) saturate(1.3); border: 1px solid var(--Edge); z-index: 40; }
+.Zone { display: flex; align-items: center; gap: 8px; width: 360px; }
 .Zone.Right { justify-content: flex-end; }
 .Chevron { width: 46px; height: 46px; border-radius: 50%; font-size: 30px; line-height: 1; color: var(--InkSoft); transition: background 200ms, transform 160ms, color 200ms; }
 .Chevron:hover { background: rgba(255,255,255,0.08); color: var(--Ink); }
@@ -224,13 +226,18 @@
 .SeatHeat[data-level="1"] span i:nth-child(1), .SeatHeat[data-level="2"] span i:nth-child(-n+2), .SeatHeat[data-level="3"] span i { background: #ffb07a; box-shadow: 0 0 6px #ff9a5a; }
 .SeatHeat:not([data-level="0"]) { background: rgba(255, 150, 90, 0.14); }
 
-.Dock { position: relative; display: flex; gap: 6px; padding: 6px; border-radius: 36px; background: rgba(255,255,255,0.06); }
-.Dock button { width: 98px; height: 60px; border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; z-index: 1; color: var(--InkSoft); transition: color 300ms; }
-.Dock button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 380ms cubic-bezier(.3,1.7,.5,1); }
-.Dock button span { font-size: 11.5px; letter-spacing: 0.04em; }
-.Dock button.On { color: #2a1838; }
-.Dock button.On svg { transform: translateY(-1px) scale(1.12); }
-.DockPill { position: absolute; top: 6px; left: 6px; width: 98px; height: 60px; border-radius: 30px; background: var(--Ink); box-shadow: 0 6px 24px rgba(255,255,255,0.25); transition: transform 520ms cubic-bezier(.3,1.35,.45,1); }
+/* ------------------------------------------------------------------ launcher system cluster (climate bar centre) */
+.NavSlot { display: flex; align-items: center; gap: 8px; }
+.Afterglow .LNav { position: static; background: rgba(255, 255, 255, 0.06); border: 0; border-radius: 30px; padding: 5px; gap: 3px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.Afterglow .LNav button { width: 54px; height: 60px; border-radius: 26px; }
+.Afterglow .LNav button:hover { background: rgba(255, 255, 255, 0.1); }
+.NavSlot > .LTrayKey { width: 74px; height: 62px; border-radius: 30px; justify-content: center; gap: 3px; background: rgba(255, 255, 255, 0.06); transition: background 220ms, transform 160ms; }
+.NavSlot > .LTrayKey:hover { background: rgba(255, 255, 255, 0.12); }
+.NavSlot > .LTrayKey:active { transform: scale(0.94); }
+.NavSlot > .LTrayKey .LTile { width: 22px; height: 22px; border: 0; background: none; box-shadow: none; }
+.NavSlot > .LTrayKey .LTile::before { display: none; }
+.NavSlot > .LTrayKey .LTile svg { stroke: var(--InkSoft); filter: none; }
+.NavSlot > .LTrayKey > span { font-size: 11.5px; letter-spacing: 0.04em; color: var(--InkSoft); }
 
 .Toast { position: absolute; left: 50%; top: 40px; transform: translate(-50%, -20px); padding: 12px 22px; border-radius: 24px; background: rgba(28, 18, 44, 0.6); backdrop-filter: blur(20px); border: 1px solid var(--Edge); font-size: 14px; opacity: 0; transition: opacity 300ms, transform 400ms cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
 .Toast.Show { opacity: 1; transform: translate(-50%, 0); }
@@ -239,10 +246,6 @@
 .Resting .ClockBlock { transform: scale(1.06); transform-origin: left top; }
 .Resting .Orbs, .Resting .MiniPlayer, .Resting .StatusChips { opacity: 0.25; }
 .StatusChips, .MiniPlayer { transition: opacity 600ms, transform 420ms cubic-bezier(.3,1.3,.5,1); }
-
-/* ------------------------------------------------------------------ dock (7 menus) */
-.Dock button { width: 88px; }
-.DockPill { width: 88px; }
 
 /* ------------------------------------------------------------------ lamp tell-tales */
 .Sheet { transition: opacity 420ms, transform 600ms cubic-bezier(.2,.9,.3,1); }
@@ -284,3 +287,20 @@
 .Signals .HazardKey.On { background: rgba(255, 111, 125, 0.35); color: #fff; }
 @keyframes GlowBlink { 50% { opacity: 0.2; } }
 .Signals button:active { transform: scale(0.95); }
+
+/* ------------------------------------------------------------------ launcher layout (shared chrome in AppLauncher.css) */
+.Afterglow .LRoot { --LAccent: var(--Accent); --LAccentRGB: var(--AccentRGB); --LGlass: rgba(38, 26, 58, 0.5); --LEdge: var(--Edge); }
+.Afterglow .LHome { left: 0; right: 0; top: 186px; bottom: 118px; padding: 6px 56px 10px; z-index: 1; }
+.Afterglow .LWidgets { height: 128px; align-items: center; padding-left: 34px; }
+.Afterglow .LWidgets .Orbs { position: static; }
+.Afterglow .LDock { display: none; }
+.Afterglow .Sheet { z-index: 2; }
+.Afterglow .LScrim { z-index: 3; }
+.Afterglow .LTray { z-index: 4; --LTrayBg: rgba(30, 18, 48, 0.62); }
+.Afterglow .LRecents { z-index: 5; }
+.Afterglow .LHomeBar { bottom: 122px; }
+.Afterglow .LTile { --LTile: 64px; }
+
+/* shared app bodies drop into the sheet as pages */
+.Sheet .Page.VaPage { overflow-y: auto; scrollbar-width: none; }
+.Sheet .Page.VaPage::-webkit-scrollbar { display: none; }
