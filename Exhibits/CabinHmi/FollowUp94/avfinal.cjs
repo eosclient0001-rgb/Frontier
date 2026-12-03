@@ -1,0 +1,20 @@
+const { chromium } = require('/tmp/pzshim/node_modules/playwright');
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message.slice(0,200)));
+  page.on('console', m => { if (m.type() === 'error') errors.push('CONSOLE: ' + m.text().slice(0,200)); });
+  await page.goto('http://localhost:8097/Experimental/CabinHmi/Avenue/Avenue.html', { waitUntil: 'load', timeout: 60000 });
+  await page.waitForTimeout(4000);
+  await page.evaluate(() => HmiCondition.Unlock());
+  await page.waitForTimeout(800);
+  await page.evaluate(() => HmiCondition.Saver());
+  await page.waitForTimeout(1600);
+  await page.screenshot({ path: '/tmp/avsaver2.png' });
+  await page.evaluate(() => { HmiCondition.GoHome(); });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: '/tmp/avhome2.png' });
+  console.log('ERRORS(' + errors.length + ')'); errors.forEach(e => console.log('  ' + e));
+  await browser.close();
+})();

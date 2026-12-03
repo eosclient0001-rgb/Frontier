@@ -153,6 +153,7 @@ function FinishedMesh(Built, Finish)
     const Mesh = new THREE.Mesh(Built.Surface, Built.Families.map((FamilyId) => Finish[FamilyId] || Finish[Family.Default]));
     Mesh.castShadow    = true;
     Mesh.receiveShadow = true;
+    Mesh.userData.Families = Built.Families;                    // material-slot → family id, for per-group remaps
     return Mesh;
 }
 

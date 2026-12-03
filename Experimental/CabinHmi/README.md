@@ -1,6 +1,7 @@
 # Cabin HMI prototypes
 
-🧩 Three standalone 3D centre-display concepts for three different cars. All three use the Component Viewer's
+🧩 Three standalone 3D centre-display concepts for three different cars, plus **Avenue** (D) — an Android-for-vehicles
+launcher shell. All four use the Component Viewer's
 **ControlVehicle**: the same body, tyre and rim facets from `Experimental/Shared/Models/` and the same `VEHICLE_SHEET` axle mounts.
 🚩 Every name here is a **proposal awaiting approval**: the folder, the three HMI names and every menu label.
 No integration into the Component Viewer or Asset Viewer has happened yet.
@@ -10,6 +11,7 @@ No integration into the Component Viewer or Asset Viewer has happened yet.
 | **A · Contour** | Rugged off-roader. Amethyst violet (engaged), verdant green (measured), black glass. | Terrain · Tyres · Tilt · Sensors · Lights · Vehicle | Topographic terrain shader with a scan sweep. Spring-damped drive-mode dial that sets locks, ride height and pressures. Solid / X-ray skin with glowing axle bars. Tilt pad poses the body. Proximity fans. |
 | **B · Afterglow** | Ambient grand tourer. Dusk lilac and rose, frosted glass. | Horizon · Drive · Lights · Climate · Rest · Media | Dunes under a ringed planet. Wet mirror floor. Particle waves that follow the music. Three world presets. Glide preview with floor streaks. Cabin airflow coloured by each zone's temperature. Rest ring timer that dims the world. |
 | **C · Nocturne** | Winged saloon. Night-lake navy glass; each menu brings its own light. | Home · Drive · Lights · Charge · Comfort · Media | Mirror lake under stars, moon glitter and mountains. Glass card row (route, assistant, weather, track). **Power current** Drive: the body turns to glass, and tank, engine, P2 e-motor, battery and rear axle glow inside it, joined by currents that pulse the way energy flows (electric, engine charging, e-boost, regen) with live kW, fuel, battery and split range. Aurora sky, charge bollard, flowing cable and floor dashes. Comfort: the car fades and two 3D seats rise from the lake. Each cushion slides fore/aft on its rail and each backrest tilts. The ring dot is the back-angle handle (drag it, or use the card), plus three seat memories, A/C zones, fan and airflow targets. 3D cover flow over the water (click a cover), beat rings on the lake. |
+| **D · Avenue** | Android-for-vehicles shell. Teal x-ray studio on black, frosted glass, springy motion. | Lock · Home · Drawer · Control centre · Recents · Apps | Swipe-up lock screen with a giant stacked clock and lamp/climate corner keys. Home with live widgets (charge, range, weather, music), DriveAI voice bar, icon grid and dock. App drawer with search. Pull-down control centre (quick tiles, brightness, media, notifications). Recents shelf with zoom-from-icon transitions. Daydream screensaver. **Configurator app** bundles every car function: pitch/roll inclinometer that poses the body, x-ray hologram drivetrain (teal edges, green engine, amber rear hardware) on a levelled turntable, ride height, drive modes with a demo drive, lamp beams, climate, seats, per-corner tyre pressures. Plus Paint studio (12 tones × 3 finishes on the live stage), Navigation night map with live route, Feed magazine, Messages with replies, Play Store that really installs apps onto the home grid, Game Centre with a playable Valet, and HMI Settings (dark/light theme, six accents, font size, wallpapers, screensaver). |
 
 ## Dashboard clusters (separate from the HMIs)
 The instrument clusters sit on the dashboard, not in the centre display. Each is its own 1920 × 720 page in `Clusters/`,
@@ -205,6 +207,7 @@ Each HMI has its own **Lights** menu on the shared `LampRig`. These are real lam
 | Contour | Off/Auto/Park/Low/High, front fog, rear fog, auto high, roof light bar, underbody, hazard, indicators |
 | Afterglow | Beams, fogs, auto high, welcome light, tail ribbon, hazard, indicators |
 | Nocturne | Beams, fogs, auto high, wing blade, ground halo, hazard, indicators, Moonrise greeting sequence |
+| Avenue | Beams, front/rear fog, welcome (Configurator › Lights), lamp flash from the lock screen, brake/reverse follow the demo drive |
 
 📝 `Lucent/` is the first HMI C attempt, which the owner rejected. It stays on disk for reference only and is not on the launcher.
 
@@ -214,6 +217,7 @@ Each HMI has its own **Lights** menu on the shared `LampRig`. These are real lam
 - `/Experimental/CabinHmi/Contour/Contour.html`
 - `/Experimental/CabinHmi/Afterglow/Afterglow.html`
 - `/Experimental/CabinHmi/Nocturne/Nocturne.html`
+- `/Experimental/CabinHmi/Avenue/Avenue.html`
 - `/Experimental/CabinHmi/Clusters/{Ridge/Ridge.html, Halo/Halo.html, Tide/Tide.html}`
 - `/Experimental/CabinHmi/Visor/Visor.html` (full window, not a fixed panel)
 - `/Experimental/CabinHmi/Lobby/Lobby.html` (full window)

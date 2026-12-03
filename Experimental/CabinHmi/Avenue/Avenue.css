@@ -1,0 +1,440 @@
+/* AVENUE — CABIN HMI PROTOTYPE D
+   🧩 An Android-for-vehicles shell over a dark configurator studio: lock screen, home widgets, drawer, control
+      centre, recents, daydream screensaver and full-screen apps. Teal x-ray line work and amber accents on black,
+      frosted glass sheets, springy motion. Fixed 1600 × 900. References: SourceImages/Avenue-Ref-1…4. */
+
+.Avenue {
+    --Ink:      #f2f7f6;
+    --InkSoft:  rgba(232, 244, 240, 0.72);
+    --InkDim:   rgba(214, 230, 226, 0.48);
+    --Glass:    rgba(16, 22, 24, 0.62);
+    --GlassHi:  rgba(255, 255, 255, 0.07);
+    --Edge:     rgba(190, 255, 240, 0.13);
+    --Accent:   #35f2d8;
+    --AccentRGB: 53, 242, 216;
+    --Amber:    #ff7a1a;
+    --Go:       #4dff88;
+    width: 1600px; height: 900px;
+    background: #04060a;
+    color: var(--Ink);
+    font-size: 14px;
+}
+.Avenue.Light {
+    --Ink:      #12241f;
+    --InkSoft:  rgba(18, 36, 31, 0.72);
+    --InkDim:   rgba(18, 36, 31, 0.5);
+    --Glass:    rgba(240, 248, 246, 0.66);
+    --GlassHi:  rgba(255, 255, 255, 0.65);
+    --Edge:     rgba(10, 60, 50, 0.16);
+    background: #cfdeda;
+}
+.Avenue [hidden] { display: none !important; }
+.Avenue svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.Avenue button { color: inherit; }
+.Avenue input { color: inherit; }
+
+.Scene { position: absolute; inset: 0; width: 1600px; height: 900px; display: block; }
+.SceneVeil { position: absolute; inset: 0; pointer-events: none; transition: opacity 500ms; opacity: 0.25;
+             background: radial-gradient(120% 90% at 50% 20%, transparent 50%, rgba(2, 4, 8, 0.66)), linear-gradient(0deg, rgba(2, 5, 8, 0.7), transparent 40%); }
+.Avenue[data-screen="Lock"] .SceneVeil, .Avenue.SaverOn .SceneVeil { opacity: 0.75; }
+.Avenue[data-screen="App"] .SceneVeil { opacity: 0.55; }
+.Avenue.Light .SceneVeil { opacity: 0.12; }
+
+/* ------------------------------------------------------------------ status bar */
+.StatusBar { position: absolute; left: 0; right: 0; top: 0; height: 46px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; z-index: 60; cursor: pointer; user-select: none; }
+.StatusLeft { display: flex; align-items: baseline; gap: 10px; }
+.StatusLeft b { font-weight: 500; font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.StatusNet { font-size: 12px; color: var(--InkSoft); letter-spacing: 0.04em; }
+.StatusRight { display: flex; align-items: center; gap: 12px; }
+.StatusRight .Stat { width: 17px; height: 17px; color: var(--InkSoft); }
+.StatusBatt { position: relative; width: 26px; height: 13px; border: 1.5px solid var(--InkSoft); border-radius: 4px; padding: 1.5px; display: block; }
+.StatusBatt::after { content: ''; position: absolute; right: -4.5px; top: 3.5px; width: 2.5px; height: 5px; border-radius: 0 2px 2px 0; background: var(--InkSoft); }
+.StatusBatt i { display: block; height: 100%; width: 78%; border-radius: 2px; background: var(--Go); transition: width 600ms; }
+.StatusRight b { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.PowerKey { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--InkSoft); transition: background 200ms; }
+.PowerKey:hover { background: var(--GlassHi); }
+.PowerKey svg { width: 16px; height: 16px; }
+
+/* ------------------------------------------------------------------ lock screen (ref 2, left) */
+.LockScreen { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; padding-top: 118px;
+              background: linear-gradient(180deg, rgba(3, 5, 8, 0.25), transparent 40%, rgba(3, 5, 8, 0.55)); transition: translate 640ms cubic-bezier(.32,.9,.25,1), opacity 540ms; touch-action: none; }
+.Avenue:not([data-screen="Lock"]) .LockScreen { translate: 0 -104%; opacity: 0; pointer-events: none; }
+.LockGlyph { width: 26px; height: 26px; color: var(--InkSoft); margin-bottom: 26px; }
+.LockClock { display: flex; flex-direction: column; align-items: center; font-weight: 200; font-size: 150px; line-height: 0.94; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.6); }
+.LockDate { margin-top: 18px; font-size: 19px; color: var(--InkSoft); letter-spacing: 0.02em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0, 0, 0, 0.9); }
+.LockCar { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 22px; border-radius: 20px; background: var(--Glass); backdrop-filter: blur(18px); border: 1px solid var(--Edge); }
+.LockCar b { font-weight: 500; font-size: 15px; }
+.LockCar span { font-size: 12.5px; color: var(--InkDim); font-variant-numeric: tabular-nums; }
+.LockKeys { position: absolute; bottom: 92px; display: flex; gap: 26px; }
+.LockKey { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--Glass); backdrop-filter: blur(18px); border: 1px solid var(--Edge); color: var(--Ink); transition: transform 200ms cubic-bezier(.3,1.5,.5,1), border-color 240ms, box-shadow 240ms; }
+.LockKey:hover { transform: scale(1.08); border-color: rgba(var(--AccentRGB), 0.5); }
+.LockKey:active { transform: scale(0.92); }
+.LockKey.On { border-color: var(--Accent); box-shadow: 0 0 26px rgba(var(--AccentRGB), 0.4); color: var(--Accent); }
+.LockKey svg { width: 24px; height: 24px; }
+.LockHint { position: absolute; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; color: var(--InkSoft); letter-spacing: 0.06em; }
+.LockHint i { width: 96px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); animation: HintUp 1.8s ease-in-out infinite; }
+@keyframes HintUp { 50% { transform: translateY(-6px); opacity: 0.6; } }
+
+/* ------------------------------------------------------------------ home screen (ref 2 right, ref 3 left) */
+.HomeScreen { position: absolute; inset: 0; padding: 62px 42px 44px; display: flex; flex-direction: column; z-index: 10; transition: opacity 380ms, scale 480ms cubic-bezier(.3,1.1,.4,1); }
+.Avenue:not([data-screen="Home"]):not([data-screen="Drawer"]) .HomeScreen { opacity: 0; pointer-events: none; scale: 1.06; }
+.Avenue[data-screen="Drawer"] .HomeScreen { opacity: 0.25; scale: 0.94; pointer-events: none; }
+.WidgetGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 700px; }
+.Widget { position: relative; height: 108px; border-radius: 26px; padding: 16px 20px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; text-align: left; overflow: hidden;
+          border: 1px solid var(--Edge); backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25); transition: transform 260ms cubic-bezier(.3,1.4,.5,1), box-shadow 260ms, border-color 260ms; }
+.Widget:hover { transform: translateY(-3px); border-color: rgba(var(--AccentRGB), 0.4); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); }
+.Widget:active { transform: scale(0.97); }
+.Widget b { font-weight: 500; font-size: 25px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.Widget b em { font-style: normal; font-size: 15px; font-weight: 400; color: inherit; opacity: 0.75; }
+.Widget small { font-size: 12px; color: inherit; opacity: 0.72; letter-spacing: 0.01em; }
+.Widget.Charge { background: linear-gradient(150deg, #233a6e, #101a34); color: #dfe8ff; }
+.Widget.Charge .WidgetIcon { position: absolute; left: 18px; top: 16px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); }
+.Widget.Charge .WidgetIcon svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+.Widget.Charge b, .Widget.Charge small { margin-left: 46px; }
+.Widget.Range { background: rgba(245, 248, 247, 0.92); color: #14201c; }
+.Widget.Range small { opacity: 0.6; }
+.WidgetBar { margin-top: 8px; width: 100%; height: 6px; border-radius: 3px; background: rgba(20, 32, 28, 0.14); overflow: hidden; }
+.WidgetBar i { display: block; height: 100%; width: 78%; border-radius: 3px; background: linear-gradient(90deg, var(--Accent), var(--Go)); transition: width 700ms cubic-bezier(.3,.9,.3,1); }
+.Widget.Sky { background: linear-gradient(160deg, #28446e, #101d30); color: #e6efff; }
+.Widget.Sky .WidgetIcon { position: absolute; right: 18px; top: 14px; color: #fff; }
+.Widget.Sky .WidgetIcon svg { width: 40px; height: 40px; fill: #fff; stroke: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
+.Widget.Tune { flex-direction: row; align-items: center; gap: 14px; background: linear-gradient(150deg, #2c5438, #10241a); color: #eafff2; }
+.TuneArt { width: 62px; height: 62px; border-radius: 14px; flex: none; background: linear-gradient(135deg, #b38cff, #ff7ad0); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4); }
+.TuneText { flex: 1; min-width: 0; }
+.TuneText b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.TuneText small { display: block; opacity: 0.7; }
+.WidgetBar.Tune { background: rgba(255, 255, 255, 0.18); height: 4px; }
+.TunePlay { width: 26px; height: 26px; fill: currentColor; stroke: none; flex: none; }
+
+.SearchPill { margin: 18px 0 6px; width: 700px; height: 56px; border-radius: 28px; display: flex; align-items: center; gap: 14px; padding: 0 22px;
+              background: var(--Glass); backdrop-filter: blur(20px); border: 1px solid var(--Edge); color: var(--InkSoft); font-size: 14.5px; letter-spacing: 0.01em; transition: border-color 260ms, box-shadow 260ms; }
+.SearchPill:hover { border-color: rgba(var(--AccentRGB), 0.45); box-shadow: 0 0 0 1px rgba(var(--AccentRGB), 0.15); }
+.SearchPill .Spark { color: var(--Accent); fill: currentColor; stroke: none; }
+.SearchPill span { flex: 1; text-align: left; }
+.SearchPill svg { width: 20px; height: 20px; }
+
+.IconGrid { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-auto-rows: min-content; gap: 18px 10px; align-content: start; padding: 14px 6px 0; }
+.AppIcon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 2px; border-radius: 18px; transition: transform 200ms cubic-bezier(.3,1.5,.5,1); }
+.AppIcon:hover { transform: translateY(-3px); }
+.AppIcon:active { transform: scale(0.9); }
+.AppIcon .Tile { width: 62px; height: 62px; border-radius: 19px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--TintA), var(--TintB)); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22); position: relative; overflow: hidden; transition: box-shadow 260ms; }
+.AppIcon .Tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 62%); translate: -110% 0; transition: translate 700ms ease; }
+.AppIcon:hover .Tile::after { translate: 110% 0; }
+.AppIcon .Tile svg { width: 29px; height: 29px; stroke-width: 1.8; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); }
+.AppIcon span { font-size: 12.5px; color: var(--Ink); letter-spacing: 0.01em; padding: 3px 9px; border-radius: 9px; background: rgba(5, 8, 10, 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.Avenue.Light .AppIcon span { text-shadow: none; }
+.AppIcon .Badge { position: absolute; top: 2px; right: calc(50% - 38px); min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #ff3b4e; color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 3px 8px rgba(255, 59, 78, 0.5); }
+.AppIcon .RunDot { position: absolute; bottom: 22px; right: calc(50% - 38px); width: 6px; height: 6px; border-radius: 50%; background: var(--Accent); box-shadow: 0 0 8px var(--Accent); }
+
+.DockRow { margin: 6px auto 0; display: flex; gap: 12px; padding: 10px 14px; border-radius: 30px; background: var(--Glass); backdrop-filter: blur(22px) saturate(1.3); border: 1px solid var(--Edge); }
+.DockRow .AppIcon > span:not(.Tile) { display: none; }
+.DockRow .AppIcon .Tile { width: 58px; height: 58px; border-radius: 18px; }
+.DockRow .AppIcon .RunDot { bottom: 8px; }
+.DockKey .Tile { background: linear-gradient(145deg, #3c4a48, #16211e); }
+
+/* ------------------------------------------------------------------ drawer (ref 3, right) */
+.Drawer { position: absolute; inset: 0; z-index: 30; padding: 64px 90px 60px; display: flex; flex-direction: column; gap: 26px;
+          background: rgba(4, 6, 9, 0.55); backdrop-filter: blur(34px) saturate(1.2); -webkit-backdrop-filter: blur(34px) saturate(1.2);
+          transition: translate 520ms cubic-bezier(.3,1.05,.35,1), opacity 400ms; }
+.Avenue.Light .Drawer { background: rgba(226, 236, 232, 0.62); }
+.Avenue:not([data-screen="Drawer"]) .Drawer { translate: 0 104%; opacity: 0; pointer-events: none; }
+.DrawerSearch { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 20px; border-radius: 26px; background: var(--GlassHi); border: 1px solid var(--Edge); }
+.DrawerSearch svg { width: 19px; height: 19px; color: var(--InkDim); flex: none; }
+.DrawerSearch input { flex: 1; background: none; border: 0; outline: 0; font-size: 15px; letter-spacing: 0.01em; }
+.DrawerSearch input::placeholder { color: var(--InkDim); }
+.DrawerGrid { flex: 1; overflow-y: auto; scrollbar-width: none; display: grid; grid-template-columns: repeat(8, 1fr); grid-auto-rows: min-content; gap: 22px 10px; align-content: start; padding: 6px; }
+.DrawerGrid::-webkit-scrollbar { display: none; }
+.DrawerNone { display: none; text-align: center; color: var(--InkDim); font-size: 14px; padding: 40px; }
+.Drawer.Empty .DrawerNone { display: block; }
+
+/* ------------------------------------------------------------------ control centre shade */
+.Shade { position: absolute; left: 0; right: 0; top: 0; z-index: 55; padding: 56px 42px 26px; border-radius: 0 0 34px 34px;
+         background: rgba(10, 14, 17, 0.78); backdrop-filter: blur(36px) saturate(1.25); -webkit-backdrop-filter: blur(36px) saturate(1.25); border-bottom: 1px solid var(--Edge);
+         transition: translate 460ms cubic-bezier(.3,1.05,.35,1); }
+.Avenue.Light .Shade { background: rgba(238, 246, 243, 0.85); }
+.Avenue:not(.ShadeOpen) .Shade { translate: 0 -106%; pointer-events: none; }
+.ShadeTiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.ShadeTile { position: relative; height: 74px; border-radius: 22px; display: flex; align-items: center; gap: 12px; padding: 0 18px; background: var(--GlassHi); border: 1px solid var(--Edge); color: var(--InkSoft); transition: background 260ms, color 260ms, border-color 260ms; }
+.ShadeTile svg { width: 22px; height: 22px; flex: none; }
+.ShadeTile div { text-align: left; min-width: 0; }
+.ShadeTile b { display: block; font-weight: 500; font-size: 13.5px; white-space: nowrap; }
+.ShadeTile small { display: block; font-size: 11px; opacity: 0.65; white-space: nowrap; }
+.ShadeTile.On { background: var(--Accent); border-color: transparent; color: #06231c; }
+.ShadeTile.On small { opacity: 0.7; }
+.ShadeSlider { margin-top: 14px; display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-radius: 22px; background: var(--GlassHi); border: 1px solid var(--Edge); }
+.ShadeSlider svg { width: 20px; height: 20px; color: var(--InkSoft); flex: none; }
+.Slider { position: relative; flex: 1; height: 30px; cursor: pointer; touch-action: none; }
+.Slider::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 5px; border-radius: 3px; background: rgba(140, 160, 155, 0.25); }
+.Slider .Fill { position: absolute; left: 0; top: 13px; height: 5px; border-radius: 3px; background: var(--Accent); box-shadow: 0 0 10px rgba(var(--AccentRGB), 0.5); }
+.Slider .Knob { position: absolute; top: 5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); transition: scale 160ms; }
+.Slider:active .Knob { scale: 1.2; }
+.ShadeMedia { margin-top: 12px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 22px; background: var(--GlassHi); border: 1px solid var(--Edge); }
+.ShadeMedia .TuneArt { width: 46px; height: 46px; border-radius: 12px; }
+.ShadeMedia button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--Accent); color: #06231c; }
+.ShadeMedia button svg { fill: currentColor; stroke: none; width: 20px; height: 20px; }
+.ShadeNotes { margin-top: 12px; display: grid; gap: 8px; max-height: 180px; overflow: hidden; }
+.ShadeNote { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: var(--GlassHi); border: 1px solid var(--Edge); }
+.ShadeNote .From { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; color: #fff; background: linear-gradient(145deg, var(--TintA), var(--TintB)); flex: none; }
+.ShadeNote div { flex: 1; min-width: 0; }
+.ShadeNote b { display: block; font-weight: 500; font-size: 13.5px; }
+.ShadeNote small { display: block; font-size: 12px; color: var(--InkDim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ShadeNote button { flex: none; padding: 8px 14px; border-radius: 14px; background: rgba(var(--AccentRGB), 0.16); color: var(--Accent); font-size: 12.5px; font-weight: 500; }
+
+/* ------------------------------------------------------------------ recents */
+.Recents { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+           background: rgba(4, 6, 9, 0.45); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); transition: opacity 320ms; }
+.Avenue.Light .Recents { background: rgba(226, 236, 232, 0.5); }
+.Avenue:not(.RecentsOpen) .Recents { opacity: 0; pointer-events: none; }
+.RecentsRow { display: flex; gap: 18px; max-width: 1500px; overflow-x: auto; scrollbar-width: none; padding: 12px 24px; }
+.RecentsRow::-webkit-scrollbar { display: none; }
+.Recent { position: relative; width: 218px; height: 300px; border-radius: 26px; overflow: hidden; border: 1px solid var(--Edge); background: linear-gradient(165deg, var(--TintA), var(--TintB)); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); transition: transform 260ms cubic-bezier(.3,1.4,.5,1); }
+.Recent:hover { transform: translateY(-8px); }
+.Recent .Glyph { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.9); }
+.Recent .Glyph svg { width: 64px; height: 64px; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.4)); }
+.Recent .Tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: rgba(8, 10, 14, 0.55); backdrop-filter: blur(12px); color: #fff; }
+.Recent .Tag .Mini { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(145deg, var(--TintA), var(--TintB)); }
+.Recent .Tag .Mini svg { width: 16px; height: 16px; }
+.Recent .Tag b { font-size: 13.5px; font-weight: 500; }
+.Recent .Shut { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(8, 10, 14, 0.55); color: #fff; opacity: 0; transition: opacity 200ms; }
+.Recent:hover .Shut { opacity: 1; }
+.Recent .Shut svg { width: 14px; height: 14px; }
+.RecentsEmpty { color: var(--InkDim); font-size: 15px; letter-spacing: 0.02em; }
+.RecentsClear { padding: 12px 26px; border-radius: 22px; background: var(--Glass); border: 1px solid var(--Edge); color: var(--Ink); font-size: 13.5px; letter-spacing: 0.02em; }
+
+/* ------------------------------------------------------------------ app windows */
+.AppHost { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.App { position: absolute; inset: 46px 0 34px; display: none; flex-direction: column; background: rgba(7, 10, 13, 0.66); backdrop-filter: blur(30px) saturate(1.2); -webkit-backdrop-filter: blur(30px) saturate(1.2); }
+.Avenue.Light .App { background: rgba(240, 247, 244, 0.78); }
+.App.On { display: flex; pointer-events: auto; }
+.App.Zoom { border-radius: 28px; }
+.AppBar { display: flex; align-items: center; gap: 14px; padding: 16px 26px 10px; flex: none; }
+.AppBar .Mini { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--TintA), var(--TintB)); flex: none; }
+.AppBar .Mini svg { width: 20px; height: 20px; }
+.AppBar h1 { margin: 0; font-weight: 500; font-size: 21px; letter-spacing: -0.01em; flex: 1; }
+.AppBar .About { font-size: 12.5px; color: var(--InkDim); }
+.AppBody { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 8px 26px 26px; }
+.AppBody::-webkit-scrollbar { display: none; }
+.AppBody h3 { margin: 22px 0 10px; font-weight: 500; font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--InkDim); }
+.AppBody h3:first-child { margin-top: 4px; }
+
+.Sheet { border-radius: 22px; background: var(--Glass); border: 1px solid var(--Edge); padding: 20px 22px; }
+.Sheet + .Sheet { margin-top: 14px; }
+.Rows { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; font-size: 13.5px; }
+.Rows span { color: var(--InkDim); }
+.Rows b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.Pills { display: flex; gap: 6px; padding: 4px; border-radius: 16px; background: rgba(140, 160, 155, 0.14); }
+.Pills button { flex: 1; height: 40px; border-radius: 12px; font-size: 13px; color: var(--InkSoft); transition: background 240ms, color 240ms; white-space: nowrap; }
+.Pills button.On { background: var(--Accent); color: #06231c; font-weight: 600; }
+.Key { padding: 13px 18px; border-radius: 16px; background: var(--GlassHi); border: 1px solid var(--Edge); font-size: 13.5px; letter-spacing: 0.02em; transition: transform 150ms, border-color 220ms, background 220ms; }
+.Key:hover { border-color: rgba(var(--AccentRGB), 0.5); }
+.Key:active { transform: scale(0.96); }
+.Key.Accent { background: var(--Accent); border-color: transparent; color: #06231c; font-weight: 600; }
+.KeyRow { display: flex; gap: 10px; flex-wrap: wrap; }
+.ToggleRow { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.ToggleRow small { display: block; font-size: 12px; color: var(--InkDim); margin-top: 2px; }
+.Toggle { position: relative; width: 50px; height: 29px; border-radius: 15px; background: rgba(140, 160, 155, 0.3); transition: background 240ms; flex: none; }
+.Toggle i { position: absolute; left: 3px; top: 3px; width: 23px; height: 23px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.4); transition: translate 260ms cubic-bezier(.3,1.4,.5,1); }
+.Toggle.On { background: var(--Accent); }
+.Toggle.On i { translate: 21px 0; }
+
+/* configurator */
+.App.Stage { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+.App.Stage .AppBar { pointer-events: none; }
+.App.Stage .AppBar h1, .App.Stage .AppBar .About { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); }
+.Avenue.Light .App.Stage .AppBar h1, .Avenue.Light .App.Stage .AppBar .About { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.8); }
+.App.Stage .AppBody { overflow: visible; }
+.App.Stage .CfgRail, .App.Stage .CfgPage, .App.Stage .PaintWrap > div { pointer-events: auto; }
+.App.Stage .CfgGrid { grid-template-columns: 200px 606px; }
+.App.Stage .Sheet, .App.Stage .Spec, .App.Stage .IncCell, .App.Stage .IncDial, .App.Stage .TyreCell, .App.Stage .PaintWrap .Swatch { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.App.Stage .Sheet, .App.Stage .Spec, .App.Stage .IncCell, .App.Stage .IncDial, .App.Stage .TyreCell { background: rgba(9, 13, 16, 0.74); }
+.Avenue.Light .App.Stage .Sheet, .Avenue.Light .App.Stage .Spec, .Avenue.Light .App.Stage .IncCell, .Avenue.Light .App.Stage .IncDial, .Avenue.Light .App.Stage .TyreCell { background: rgba(238, 246, 242, 0.8); }
+.App.Stage .Pills, .App.Stage .Key, .App.Stage .CfgRail button, .App.Stage .LampKey { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.App.Stage .CfgRail button { background: rgba(9, 13, 16, 0.45); }
+.App.Stage .CfgRail button.On { background: rgba(var(--AccentRGB), 0.22); }
+.App.Stage .Stepper button, .App.Stage .Swatch { backdrop-filter: none; }
+.App.Stage h2, .App.Stage .Lead { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); }
+.Avenue.Light .App.Stage h2, .Avenue.Light .App.Stage .Lead { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.8); }
+.Avenue.StageApp .SceneVeil { opacity: 1; background: linear-gradient(90deg, rgba(4, 6, 9, 0.92), rgba(4, 6, 9, 0.6) 36%, rgba(4, 6, 9, 0.14) 56%, transparent 74%), linear-gradient(0deg, rgba(2, 5, 8, 0.5), transparent 26%); }
+.Avenue.Light.StageApp .SceneVeil { background: linear-gradient(90deg, rgba(228, 238, 233, 0.92), rgba(228, 238, 233, 0.5) 38%, transparent 70%); }
+.CfgGrid { display: grid; grid-template-columns: 210px 1fr; gap: 18px; height: 100%; }
+.CfgRail { display: flex; flex-direction: column; gap: 6px; }
+.CfgRail button { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 16px; text-align: left; font-size: 14px; color: var(--InkSoft); transition: background 220ms, color 220ms; }
+.CfgRail button svg { width: 19px; height: 19px; }
+.CfgRail button.On { background: rgba(var(--AccentRGB), 0.16); color: var(--Accent); font-weight: 500; }
+.CfgPage { min-width: 0; }
+.CfgPage h2 { margin: 2px 0 4px; font-weight: 300; font-size: 30px; letter-spacing: -0.015em; }
+.CfgPage .Lead { margin: 0 0 14px; font-size: 13px; color: var(--InkDim); }
+.SpecGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.Spec { padding: 14px 16px; border-radius: 18px; background: var(--Glass); border: 1px solid var(--Edge); }
+.Spec b { display: block; font-weight: 300; font-size: 30px; font-variant-numeric: tabular-nums; }
+.Spec b em { font-style: normal; font-size: 14px; color: var(--InkDim); }
+.Spec small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--InkDim); letter-spacing: 0.04em; }
+.Inclino { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: stretch; }
+.IncCell { padding: 16px 18px; border-radius: 18px; background: var(--Glass); border: 1px solid var(--Edge); text-align: center; }
+.IncCell b { font-weight: 300; font-size: 42px; font-variant-numeric: tabular-nums; }
+.IncCell b em { font-style: normal; font-size: 22px; color: var(--InkDim); }
+.IncCell small { display: block; font-size: 11px; letter-spacing: 0.14em; color: var(--InkDim); text-transform: uppercase; margin-bottom: 4px; }
+.IncDial { position: relative; height: 88px; border-radius: 18px; background: var(--Glass); border: 1px solid var(--Edge); overflow: hidden; }
+.IncDial .HorizonLine { position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: var(--Accent); box-shadow: 0 0 12px var(--Accent); transform-origin: 50% 50%; transition: transform 300ms, translate 300ms; }
+.IncDial .Axis { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 1px; background: rgba(140, 160, 155, 0.35); }
+.TyreGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 520px; }
+.TyreCell { padding: 16px; border-radius: 18px; background: var(--Glass); border: 1px solid var(--Edge); text-align: center; transition: border-color 220ms; cursor: pointer; }
+.TyreCell.Picked { border-color: var(--Accent); box-shadow: 0 0 0 1px rgba(var(--AccentRGB), 0.4); }
+.TyreCell b { font-weight: 300; font-size: 30px; font-variant-numeric: tabular-nums; }
+.TyreCell b em { font-style: normal; font-size: 13px; color: var(--InkDim); }
+.TyreCell small { display: block; font-size: 11.5px; color: var(--InkDim); margin-top: 3px; }
+.Stepper { display: flex; align-items: center; gap: 12px; }
+.Stepper button { width: 44px; height: 44px; border-radius: 14px; background: var(--GlassHi); border: 1px solid var(--Edge); font-size: 20px; }
+.Stepper button:active { transform: scale(0.92); }
+.Stepper b { min-width: 76px; text-align: center; font-weight: 300; font-size: 30px; font-variant-numeric: tabular-nums; }
+.Stepper b em { font-style: normal; font-size: 14px; color: var(--InkDim); }
+.LampGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 560px; }
+.LampKey { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 12px; border-radius: 16px; background: var(--GlassHi); border: 1px solid var(--Edge); color: var(--InkSoft); font-size: 12px; transition: border-color 220ms, color 220ms, background 220ms; }
+.LampKey svg { width: 24px; height: 24px; }
+.LampKey.On { border-color: var(--Accent); color: var(--Accent); background: rgba(var(--AccentRGB), 0.12); }
+
+/* paint */
+.PaintWrap { display: grid; grid-template-columns: 1fr 340px; gap: 18px; height: 100%; }
+.App.Stage .PaintWrap { grid-template-columns: 420px 1fr; }
+.PaintHint { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px; color: var(--InkDim); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.SwatchGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.Swatch { position: relative; height: 64px; border-radius: 16px; border: 2px solid transparent; transition: transform 180ms, border-color 220ms; }
+.Swatch:hover { transform: scale(1.04); }
+.Swatch.On { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.4); }
+.Swatch small { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: rgba(255,255,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+
+/* navigation */
+.NavWrap { display: grid; grid-template-columns: 380px 1fr; gap: 18px; height: 100%; }
+.NavSide { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.NavSearch { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-radius: 16px; background: var(--Glass); border: 1px solid var(--Edge); }
+.NavSearch svg { width: 18px; height: 18px; color: var(--InkDim); }
+.NavSearch input { flex: 1; background: none; border: 0; outline: 0; font-size: 14px; }
+.NavCard { border-radius: 18px; background: var(--Glass); border: 1px solid var(--Edge); padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; transition: border-color 220ms; }
+.NavCard:hover { border-color: rgba(var(--AccentRGB), 0.45); }
+.NavCard.On { border-color: var(--Accent); }
+.NavCard .Turn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(var(--AccentRGB), 0.14); color: var(--Accent); flex: none; }
+.NavCard .Turn svg { width: 24px; height: 24px; }
+.NavCard b { display: block; font-weight: 500; font-size: 15px; }
+.NavCard small { display: block; font-size: 12px; color: var(--InkDim); margin-top: 2px; }
+.NavCard em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--InkSoft); font-variant-numeric: tabular-nums; }
+.NavMap { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--Edge); background: #070b0f; }
+.NavMap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.NavEta { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 14px; padding: 12px 18px; border-radius: 18px; background: rgba(8, 12, 15, 0.8); backdrop-filter: blur(14px); border: 1px solid var(--Edge); }
+.NavEta b { font-weight: 500; font-size: 19px; color: var(--Go); font-variant-numeric: tabular-nums; }
+.NavEta small { display: block; font-size: 11px; color: var(--InkDim); }
+
+/* feed */
+.FeedGrid { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 14px; }
+.FeedCard { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--Edge); min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; transition: transform 260ms cubic-bezier(.3,1.3,.5,1); }
+.FeedCard:hover { transform: translateY(-4px); }
+.FeedCard.Hero { grid-row: span 2; min-height: 436px; }
+.FeedCard canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.FeedCard .Cap { position: relative; padding: 16px 18px; background: linear-gradient(transparent, rgba(4, 6, 9, 0.88)); color: #fff; }
+.FeedCard .Cap small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--Accent); }
+.FeedCard .Cap b { display: block; margin-top: 4px; font-weight: 500; font-size: 18px; line-height: 1.3; }
+.FeedCard .Cap span { display: block; margin-top: 4px; font-size: 12.5px; color: rgba(235, 245, 242, 0.7); }
+.Reader { position: absolute; inset: 0; padding: 10px 60px 30px; overflow-y: auto; scrollbar-width: none; background: rgba(7, 10, 13, 0.92); backdrop-filter: blur(20px); z-index: 2; }
+.Reader::-webkit-scrollbar { display: none; }
+.Reader h2 { font-weight: 400; font-size: 34px; letter-spacing: -0.015em; margin: 18px 0 4px; }
+.Reader .Meta { font-size: 12.5px; color: var(--Accent); letter-spacing: 0.1em; text-transform: uppercase; }
+.Reader p { max-width: 760px; font-size: 15.5px; line-height: 1.75; color: var(--InkSoft); }
+.Reader .CloseReader { position: sticky; top: 8px; float: right; width: 42px; height: 42px; border-radius: 50%; background: var(--GlassHi); border: 1px solid var(--Edge); display: grid; place-items: center; }
+
+/* messages */
+.MsgWrap { display: grid; grid-template-columns: 340px 1fr; gap: 0; height: 100%; border-radius: 22px; overflow: hidden; border: 1px solid var(--Edge); background: var(--Glass); }
+.Threads { border-right: 1px solid var(--Edge); overflow-y: auto; scrollbar-width: none; }
+.Threads::-webkit-scrollbar { display: none; }
+.Thread { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; border-bottom: 1px solid rgba(140,160,155,0.1); transition: background 200ms; width: 100%; }
+.Thread:hover { background: var(--GlassHi); }
+.Thread.On { background: rgba(var(--AccentRGB), 0.12); }
+.Thread .Face { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 17px; color: #fff; background: linear-gradient(145deg, var(--TintA), var(--TintB)); flex: none; }
+.Thread div { flex: 1; min-width: 0; }
+.Thread b { display: block; font-weight: 500; font-size: 14px; }
+.Thread small { display: block; font-size: 12.5px; color: var(--InkDim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Thread .Unread { width: 9px; height: 9px; border-radius: 50%; background: var(--Accent); flex: none; }
+.Convo { display: flex; flex-direction: column; min-height: 0; }
+.ConvoHead { padding: 14px 20px; border-bottom: 1px solid var(--Edge); display: flex; align-items: center; gap: 12px; }
+.ConvoHead b { font-weight: 500; font-size: 15px; }
+.ConvoHead small { display: block; font-size: 11.5px; color: var(--Go); }
+.Bubbles { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.Bubbles::-webkit-scrollbar { display: none; }
+.Bubble { max-width: 62%; padding: 11px 15px; border-radius: 19px; font-size: 14px; line-height: 1.45; animation: BubbleIn 300ms cubic-bezier(.3,1.3,.5,1); }
+@keyframes BubbleIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.Bubble.Them { align-self: flex-start; background: var(--GlassHi); border: 1px solid var(--Edge); border-bottom-left-radius: 6px; }
+.Bubble.Me { align-self: flex-end; background: var(--Accent); color: #06231c; border-bottom-right-radius: 6px; }
+.Bubble time { display: block; margin-top: 4px; font-size: 10.5px; opacity: 0.6; }
+.Composer { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--Edge); }
+.Composer input { flex: 1; height: 46px; border-radius: 23px; background: var(--GlassHi); border: 1px solid var(--Edge); padding: 0 18px; outline: 0; font-size: 14px; }
+.Composer button { width: 46px; height: 46px; border-radius: 50%; background: var(--Accent); color: #06231c; display: grid; place-items: center; flex: none; }
+.Composer button svg { width: 19px; height: 19px; }
+
+/* store */
+.StoreHero { position: relative; height: 190px; border-radius: 24px; overflow: hidden; border: 1px solid var(--Edge); margin-bottom: 18px; }
+.StoreHero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.StoreHero .Cap { position: absolute; left: 22px; bottom: 18px; color: #fff; }
+.StoreHero .Cap small { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--Accent); }
+.StoreHero .Cap b { display: block; font-weight: 500; font-size: 26px; margin-top: 4px; }
+.StoreRow { display: flex; align-items: center; gap: 14px; padding: 13px 6px; border-bottom: 1px solid rgba(140,160,155,0.1); }
+.StoreRow .Tile { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--TintA), var(--TintB)); flex: none; }
+.StoreRow .Tile svg { width: 26px; height: 26px; }
+.StoreRow div { flex: 1; min-width: 0; }
+.StoreRow b { display: block; font-weight: 500; font-size: 14.5px; }
+.StoreRow small { display: block; font-size: 12px; color: var(--InkDim); margin-top: 2px; }
+.StoreRow .Star { color: var(--Amber); font-size: 12px; letter-spacing: 0.04em; }
+.Install { min-width: 96px; height: 38px; border-radius: 19px; background: var(--Accent); color: #06231c; font-weight: 600; font-size: 13px; transition: transform 150ms, background 260ms; position: relative; overflow: hidden; }
+.Install:active { transform: scale(0.94); }
+.Install.Done { background: var(--GlassHi); color: var(--Ink); border: 1px solid var(--Edge); }
+.Install i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,0.35); width: 0; }
+
+/* game centre */
+.GameGrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
+.GameCard { position: relative; height: 180px; border-radius: 22px; overflow: hidden; border: 1px solid var(--Edge); text-align: left; transition: transform 240ms; }
+.GameCard:hover { transform: translateY(-3px); }
+.GameCard.Big { height: 374px; grid-row: span 2; }
+.GameCard canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.GameCard .Cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px; background: linear-gradient(transparent, rgba(4, 6, 9, 0.9)); color: #fff; display: flex; align-items: flex-end; justify-content: space-between; }
+.GameCard .Cap b { display: block; font-weight: 500; font-size: 19px; }
+.GameCard .Cap small { font-size: 12px; color: rgba(235,245,242,0.7); }
+.GameCard .Play { padding: 10px 18px; border-radius: 16px; background: var(--Accent); color: #06231c; font-weight: 600; font-size: 13px; flex: none; }
+.ValetStage { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--Edge); background: #0a0e12; }
+.ValetStage canvas { display: block; width: 100%; }
+.ValetHud { position: absolute; left: 14px; top: 12px; display: flex; gap: 16px; padding: 8px 16px; border-radius: 14px; background: rgba(8, 12, 15, 0.78); border: 1px solid var(--Edge); font-size: 12.5px; color: var(--InkSoft); font-variant-numeric: tabular-nums; }
+.ValetHud b { color: var(--Ink); }
+
+/* settings */
+.SetGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.AccentRow { display: flex; gap: 10px; }
+.AccentDot { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; transition: transform 160ms, border-color 200ms; }
+.AccentDot:hover { transform: scale(1.1); }
+.AccentDot.On { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.2); }
+.FontDemo { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--GlassHi); border: 1px solid var(--Edge); }
+.AboutTap { user-select: none; }
+
+.Avenue.SaverOn .HomeScreen { opacity: 0 !important; pointer-events: none; }
+
+/* ------------------------------------------------------------------ gesture bar, toast, saver */
+.GestureBar { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 220px; height: 26px; display: grid; place-items: center; z-index: 70; cursor: pointer; touch-action: none; }
+.GestureBar i { width: 130px; height: 4.5px; border-radius: 3px; background: rgba(240, 250, 246, 0.85); transition: width 240ms cubic-bezier(.3,1.3,.5,1), background 240ms; pointer-events: none; }
+.Avenue.Light .GestureBar i { background: rgba(18, 36, 31, 0.8); }
+.GestureBar:hover i { width: 160px; }
+.GestureBar.Held i { width: 190px; background: var(--Accent); }
+.Toast { position: absolute; left: 50%; bottom: 48px; translate: -50% 14px; z-index: 80; padding: 12px 22px; border-radius: 20px; background: rgba(10, 14, 17, 0.88); border: 1px solid var(--Edge); backdrop-filter: blur(16px); font-size: 13.5px; color: #f2f7f6; opacity: 0; transition: opacity 260ms, translate 380ms cubic-bezier(.3,1.3,.5,1); pointer-events: none; }
+.Toast.On { opacity: 1; translate: -50% 0; }
+.Saver { position: absolute; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; opacity: 0; pointer-events: none; transition: opacity 1200ms; }
+.Avenue.SaverOn .Saver { opacity: 1; pointer-events: auto; }
+.SaverClock { display: flex; flex-direction: column; align-items: center; font-weight: 200; font-size: 128px; line-height: 0.95; font-variant-numeric: tabular-nums; text-shadow: 0 10px 60px rgba(0,0,0,0.7); animation: SaverDrift 26s ease-in-out infinite alternate; }
+@keyframes SaverDrift { from { transform: translate(-90px, -40px); } to { transform: translate(90px, 50px); } }
+.SaverDate { font-size: 17px; color: var(--InkSoft); animation: SaverDrift 26s ease-in-out infinite alternate; }
+.Saver small { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--InkDim); animation: SaverDrift 26s ease-in-out infinite alternate; }
+
+/* x-ray mode HUD (ref 1, ref 4): brackets over the scene while the configurator x-rays the car */
+.XrayHud { position: absolute; inset: 46px 0 34px; pointer-events: none; z-index: 15; opacity: 0; transition: opacity 500ms; }
+.Avenue.XrayOn .XrayHud { opacity: 1; }
+.XrayHud .Corner { position: absolute; width: 34px; height: 34px; border: 1.5px solid rgba(var(--AccentRGB), 0.7); }
+.XrayHud .Corner.TL { left: 30px; top: 22px; border-right: 0; border-bottom: 0; }
+.XrayHud .Corner.TR { right: 30px; top: 22px; border-left: 0; border-bottom: 0; }
+.XrayHud .Corner.BL { left: 30px; bottom: 22px; border-right: 0; border-top: 0; }
+.XrayHud .Corner.BR { right: 30px; bottom: 22px; border-left: 0; border-top: 0; }
+.XrayHud .Tag { position: absolute; padding: 5px 10px; border-radius: 8px; background: rgba(6, 10, 12, 0.72); border: 1px solid rgba(var(--AccentRGB), 0.4); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--Accent); }
+.XrayHud .Tag b { display: block; font-size: 15px; letter-spacing: 0.02em; color: #fff; font-variant-numeric: tabular-nums; }
+.XrayHud .Tag.TL { left: 236px; top: 12px; }
