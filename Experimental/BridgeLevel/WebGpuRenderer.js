@@ -65,18 +65,19 @@ fn ShadowAt(World : vec3f) -> f32 {
     let Clip = G.LightViewProj * vec4f(World, 1.0);
     let Ndc = Clip.xyz / Clip.w;
     let Uv = vec2f(Ndc.x * 0.5 + 0.5, 0.5 - Ndc.y * 0.5);
-    if (Uv.x <= 0.001 || Uv.x >= 0.999 || Uv.y <= 0.001 || Uv.y >= 0.999 || Ndc.z <= 0.0 || Ndc.z >= 1.0) {
-        return 1.0;
-    }
+    // 📝 textureSampleCompare requires uniform control flow: no early-out on the frustum bounds.
+    //    UV clamps to the sampler edge, the depth ref clamps into [0,1], and the outside case folds
+    //    back to fully-lit arithmetically through the Inside factor.
     var Sum = 0.0;
     let Texel = 1.0 / 2048.0;
-    let Depth = Ndc.z - 0.0008;
+    let Depth = clamp(Ndc.z - 0.0008, 0.0, 1.0);
     for (var Dy = -1; Dy <= 1; Dy++) {
         for (var Dx = -1; Dx <= 1; Dx++) {
             Sum += textureSampleCompare(ShadowTex, ShadowCmp, Uv + vec2f(f32(Dx), f32(Dy)) * Texel, Depth);
         }
     }
-    return Sum / 9.0;
+    let Inside = step(abs(Ndc.x), 0.999) * step(abs(Ndc.y), 0.999) * step(0.001, Ndc.z) * step(Ndc.z, 0.999);
+    return mix(1.0, Sum / 9.0, Inside);
 }
 
 fn Shade(World : vec3f, N : vec3f, Albedo : vec3f, Emissive : f32) -> vec3f {
@@ -174,14 +175,18 @@ struct WaterOut {
 export async function CreateWebGpuRenderer(Canvas)
 {
     if (!navigator.gpu) throw new Error('WebGPU API missing');
-    const Adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    const Adapter = await navigator.gpu.requestAdapter();
     if (!Adapter) throw new Error('WebGPU adapter unavailable');
     const Device = await Adapter.requestDevice();
-    const Context = Canvas.getContext('webgpu');
     const Format = navigator.gpu.getPreferredCanvasFormat();
-    Context.configure({ device: Device, format: Format, alphaMode: 'opaque' });
 
+    // 📝 Validate the WGSL before configuring the canvas: a canvas that has a 'webgpu' context can never hand
+    //    out a 'webgl2' one, so every fallible step must run before getContext — the WebGL2 fallback depends on it.
     const Module = Device.createShaderModule({ code: Wgsl });
+    const Compiled = await Module.getCompilationInfo();
+    const Broken = Compiled.messages.filter((Note) => Note.type === 'error');
+    if (Broken.length)
+        throw new Error('WGSL ' + Broken.map((N) => `${N.lineNum}:${N.linePos} ${N.message}`).join(' · '));
 
     const InstanceAttribs = [2, 3, 4, 5, 6, 7, 8, 9].map((Location, I) => ({
         shaderLocation: Location, offset: I * 16, format: 'float32x4',
@@ -223,6 +228,7 @@ export async function CreateWebGpuRenderer(Canvas)
     const PlainPipelineLayout = Device.createPipelineLayout({ bindGroupLayouts: [PlainLayout] });
 
     const DepthStencil = { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' };
+    Device.pushErrorScope('validation');
     const SolidPipeline = Device.createRenderPipeline({
         layout: SolidPipelineLayout,
         vertex: { module: Module, entryPoint: 'VsSolid', buffers: BufferLayouts },
@@ -255,6 +261,11 @@ export async function CreateWebGpuRenderer(Canvas)
         depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'less-equal' },
         multisample: { count: 4 },
     });
+    const Invalid = await Device.popErrorScope();
+    if (Invalid) throw new Error('WebGPU pipeline validation: ' + Invalid.message);
+
+    const Context = Canvas.getContext('webgpu');
+    Context.configure({ device: Device, format: Format, alphaMode: 'opaque' });
 
     let ColorTexture = null, DepthTexture = null, Width = 0, Height = 0;
 
