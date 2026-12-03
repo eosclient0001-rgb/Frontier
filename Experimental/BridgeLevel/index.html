@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 1 · Giant Bridge — Procedural Suspension Span</title>
+  <link rel="stylesheet" href="./BridgeLevel.css" />
+</head>
+<body>
+  <canvas id="BridgeCanvas"></canvas>
+
+  <header class="Hud TopBar">
+    <div class="Brand">
+      <span class="Tag">LEVEL 1 · PROCEDURAL</span>
+      <h1>Giant Bridge</h1>
+      <p>Suspension span over the bay · live traffic · golden hour</p>
+    </div>
+    <div class="Pills">
+      <span class="Pill" id="BackendPill">starting…</span>
+      <span class="Pill" id="StatFps">— fps</span>
+      <span class="Pill" id="StatInstances">— parts</span>
+      <span class="Pill" id="StatSpan"></span>
+    </div>
+  </header>
+
+  <footer class="Hud BottomBar">
+    <div class="PresetRow" id="PresetRow"></div>
+    <div class="Hint">drag&nbsp;· orbit&nbsp;&nbsp;│&nbsp;&nbsp;wheel&nbsp;· zoom&nbsp;&nbsp;│&nbsp;&nbsp;shift-drag&nbsp;· pan</div>
+    <div class="Hint Dim">Mechanics — seismic sway, deck buckling, collapse &amp; kamikaze runs — land in step 2.</div>
+  </footer>
+
+  <div class="BootError" id="BootError" hidden></div>
+
+  <script type="module" src="./Main.js"></script>
+</body>
+</html>
