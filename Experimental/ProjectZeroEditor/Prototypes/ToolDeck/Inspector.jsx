@@ -1,76 +1,199 @@
 //============================================================================================================================================
 //                                                               INSPECTOR.JSX
 //============================================================================================================================================
-// 🧩 The Inspector for whatever is selected in the workspace's Outliner, laid out like the Project Zero editor's: breadcrumb, name,
-// one-line summary, a hero picture, tally tiles, then titled sections of fields. The workspace decides the content
-// (WorkspaceDocks.js): Texture paint shows the selected layer, Foliage the procedural plant parameters with a live preview, Physics
-// the body or joint, and so on. Reset puts the selection's numbers back to where they started.
+// 🧩 The Inspector for whatever is selected in the workspace's Outliner, ported from Alloy's layer inspector (TextureLayerInspector and
+// TextureHistoryPanel) as is. Inspector tab: trail, identity (type icon, eyebrow, large name, position line),
+// Visible / Unlocked chips, the section caption, then rounded blocks with a small accent bar: the editable name, a preview block
+// (render, swatch, sphere or the live plant), readouts and the workspace's own sections of fields; a closing note and the footer.
+// History tab: Alloy's document timeline — undo, redo, the last edit, All edits / This row, and Return to this point.
+// The workspace decides the contents: Texture paint shows the selected layer, Foliage the procedural plant parameters, Physics the
+// body or joint, and so on. Locked rows show their numbers read-only.
 
-import React from "react";
-import { RotateCcw, MousePointerClick } from "lucide-react";
-import { Fields } from "./Fields.jsx";
+import React, { useEffect, useState } from "react";
+import {
+  SlidersHorizontal, History, Eye, EyeOff, LockKeyhole, LockKeyholeOpen, RotateCcw, CircleHelp, Undo2, Redo2, ArrowUpRight, MousePointerClick,
+  Gauge, PenLine,
+} from "lucide-react";
+import { Fields, Shown } from "./Fields.jsx";
 import { Thumb } from "./Outliner.jsx";
 import { PlantPreview } from "./PlantPreview.jsx";
-import "./Inspector.css";
 
-function Hero({ Spec, Chosen, Read })
+const Clock = (Time) => new Date(Time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function Preview({ Spec, Chosen, Read, Warm })
 {
-  if (!Spec) return null;
-  if (Spec.Plant)
-    return (
-      <div className="in-hero plant">
-        <PlantPreview Form={Spec.Plant} Read={Read} Start={Chosen.Start} />
-        <span className="in-hero-caption"><strong>{Chosen.Name}</strong><small>Live preview · drag any growth number</small></span>
-      </div>
-    );
+  if (!Spec || (!Spec.Plant && !Spec.Swatch && !Spec.Sphere && !(Spec.Picture && !Spec.Small))) return null;
   return (
-    <div className={"in-hero" + (Spec.Swatch ? " swatch" : "") + (Spec.Sphere ? " sphere" : "") + (Spec.Small ? " small" : "")}>
-      <Thumb Look={Spec} Read={Read} Start={Chosen.Start} Size={Spec.Swatch ? 420 : Spec.Sphere ? 118 : Spec.Small ? 72 : 150} />
-      {(Spec.Caption || Spec.Swatch) && <span className="in-hero-caption"><strong>{Spec.Caption || Chosen.Name}</strong></span>}
-    </div>
+    <section className="tp-property-block in-preview">
+      <h2><i className={Warm ? "warm" : ""} />Preview <small>{Spec.Plant ? "Live · drag any growth number" : Spec.Caption || "Selection"}</small></h2>
+      <div className={"in-plate" + (Spec.Plant ? " plant" : "") + (Spec.Sphere ? " sphere" : "")}>
+        {Spec.Plant ? <PlantPreview Form={Spec.Plant} Read={Read} Start={Chosen.Start} /> : <Thumb Look={Spec} Read={Read} Start={Chosen.Start} Size={Spec.Sphere ? 132 : 268} />}
+      </div>
+    </section>
   );
 }
 
-export function Inspector({ Workspace, Dock, Chosen, Read, Write, Reset })
+function Timeline({ Journal, Chosen, NameOf, Undo, Redo, Restore })
 {
-  if (!Chosen)
-    return (
-      <div className="in in-empty">
-        <MousePointerClick size={26} strokeWidth={1.3} />
-        <strong>Nothing selected</strong>
-        <small>Pick something in the {Dock.Title} list to inspect it</small>
-      </div>
-    );
-  const Type = Dock.Types[Chosen.Type] || { Label: Chosen.Type, Sections: [] };
-  const Sections = Type.SectionsOf ? Type.SectionsOf(Chosen) : Type.Sections;
-  const Tallies = Type.Tallies ? Type.Tallies(Chosen, Read) : [];
+  const [Only, AssignOnly] = useState(false);
+  const [Picked, AssignPicked] = useState(null);
+  const Entries = Journal.Entries;
+  const Last = Entries[Journal.Cursor - 1];
+  const Listed = [...Entries.map((Entry, At) => ({ ...Entry, At: At + 1 })), { At: 0, Text: "Opened the workspace", Row: "Starting numbers", Time: Journal.Opened }]
+    .filter((Entry) => !Only || !Chosen || Entry.At === 0 || Entry.RowId === Chosen.Id)
+    .sort((First, Second) => Second.At - First.At);
+  const Target = Picked ?? Journal.Cursor;
   return (
-    <div className="in">
-      <div className="in-scroll">
-        <header className="in-heading">
-          <div className="in-breadcrumb"><span>Inspector / {Workspace.Label}</span><button type="button" onClick={Reset} title="Back to the starting numbers"><RotateCcw size={11} />Reset</button></div>
-          <h1>{Chosen.Name}</h1>
-          <p>{Type.Label}{Chosen.Meta ? " · " + Chosen.Meta : ""}</p>
-        </header>
-        <Hero Spec={Type.Hero ? Type.Hero(Chosen, Read) : null} Chosen={Chosen} Read={Read} />
-        {Tallies.length > 0 && (
-          <div className="in-tallies">
-            {Tallies.map((Tally) => (
-              <div key={Tally.Label} className="in-tally">
-                <strong>{Tally.Text}{Tally.Unit && <em>{Tally.Unit}</em>}</strong>
-                <small>{Tally.Label}</small>
+    <>
+      <div className="tp-history-scroll">
+        <div className="tp-history-heading">
+          <div><small>DOCUMENT TIMELINE</small><h1>History</h1></div>
+          <span>{Entries.length + 1} points</span>
+        </div>
+        <div className="tp-history-commands" role="toolbar" aria-label="Undo and redo">
+          <button type="button" disabled={!Journal.Cursor} onClick={Undo}><Undo2 size={13} /> Undo</button>
+          <button type="button" disabled={Journal.Cursor >= Entries.length} onClick={Redo}><Redo2 size={13} /> Redo</button>
+        </div>
+        <section className="tp-property-block tp-history-preview">
+          <h2><i />Last edit <small>{Last ? Clock(Last.Time) : "None yet"}</small></h2>
+          {Last
+            ? <div className="tp-history-stroke-empty"><PenLine size={21} /><strong>{Last.Text}</strong><span>{Last.Row}</span></div>
+            : <div className="tp-history-stroke-empty"><PenLine size={21} /><strong>No recorded edit</strong><span>Change any number, name, eye or lock in this workspace and it lands here.</span></div>}
+        </section>
+        <div className="tp-history-filter" role="group" aria-label="Filter history">
+          <button type="button" aria-pressed={!Only} onClick={() => AssignOnly(false)}>All edits</button>
+          <button type="button" aria-pressed={Only} onClick={() => AssignOnly(true)} disabled={!Chosen}>This row</button>
+        </div>
+        <div className="tp-history-timeline" role="list">
+          {Listed.map((Entry) => (
+            <div key={Entry.At} role="listitem" className={"tp-history-entry " + (Entry.At === Journal.Cursor ? "current " : "") + (Entry.At === Target ? " selected" : "") + (Entry.At > Journal.Cursor ? " muted" : "")}>
+              <button type="button" onClick={() => AssignPicked(Entry.At)}>
+                <span className="tp-history-entry-icon"><History size={14} /></span>
+                <span className="tp-history-entry-label">
+                  <strong>{Entry.Text}</strong>
+                  <small>{Entry.Row}</small>
+                  <span>{Entry.At === Journal.Cursor ? "Current · " : Entry.At > Journal.Cursor ? "Undone · " : ""}{Clock(Entry.Time)}</span>
+                </span>
+                <b>{String(Entry.At).padStart(2, "0")}</b>
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <footer className="tp-history-footer">
+        <small>Session history · {Entries.length} of 80 undo steps</small>
+        <button type="button" disabled={Target === Journal.Cursor} onClick={() => { Restore(Target); AssignPicked(null); }}><ArrowUpRight size={12} /> Return to this point</button>
+      </footer>
+    </>
+  );
+}
+
+export function Inspector({ Workspace, Dock, Ctx, Chosen, Rows, Read, Write, Reset, NameOf, Hidden, ToggleHidden, Locked, ToggleLocked, Journal, Undo, Redo, Restore, Width, AssignWidth })
+{
+  const [Tab, AssignTab] = useState("inspector");
+  const Type = Chosen ? Dock.Types[Chosen.Type] || { Label: Chosen.Type, Sections: [] } : null;
+  const Sections = Type ? (Type.SectionsOf ? Type.SectionsOf(Chosen) : Type.Sections) : [];
+  const Labels = Object.fromEntries(Sections.flatMap((Section) => Section.Fields.map((Field) => [Field.Key, Field])));
+  const Keep = (Key, Next) =>
+  {
+    const Field = Labels[Key];
+    const Text = Key === "name" ? `Renamed to ${Next}` : `${Field?.Label || Key} → ${Field?.Type === "Slider" ? Shown(Field, Next) : Field?.Type === "Switch" ? (Next ? "on" : "off") : String(Next)}`;
+    Write(Key, Next, Text);
+  };
+  const Spec = Chosen && Type.Hero ? Type.Hero(Chosen, Read) : null;
+  const Tallies = Chosen && Type.Tallies ? Type.Tallies(Chosen, Read) : [];
+  const Leaves = Rows.filter((Each) => !Each.Folder);
+  const Off = Chosen && !!Hidden[Chosen.Id];
+  const Shut = Chosen && !!Locked[Chosen.Id];
+  const Name = Chosen ? NameOf(Chosen) : "";
+  const [Typed, AssignTyped] = useState(null);
+  useEffect(() => { AssignTyped(null); }, [Chosen?.Id]);
+  const Resize = (Event) =>
+  {
+    Event.preventDefault();
+    const Bar = Event.currentTarget, From = Event.clientX, Start = Width;
+    Bar.setPointerCapture(Event.pointerId);
+    const Follow = (Next) => AssignWidth(Math.max(280, Math.min(420, Start - (Next.clientX - From))));
+    const Stop = () => { Bar.removeEventListener("pointermove", Follow); Bar.removeEventListener("pointerup", Stop); Bar.removeEventListener("lostpointercapture", Stop); };
+    Bar.addEventListener("pointermove", Follow);
+    Bar.addEventListener("pointerup", Stop);
+    Bar.addEventListener("lostpointercapture", Stop);
+  };
+  const WorkspaceSymbol = Workspace.Symbol;
+  let Tick = 0;
+  const Accent = () => (Tick++ % 2 ? "warm" : "");
+  return (
+    <aside className="tp-dock tp-inspector-dock" aria-label="Inspector">
+      <div className="tp-tab-strip tp-inspector-tabs" role="tablist">
+        <button type="button" className={"tp-document-tab " + (Tab === "inspector" ? "active" : "")} role="tab" aria-selected={Tab === "inspector"} onClick={() => AssignTab("inspector")}><SlidersHorizontal size={12} /><span>Inspector</span></button>
+        <button type="button" className={"tp-document-tab " + (Tab === "history" ? "active" : "")} role="tab" aria-selected={Tab === "history"} onClick={() => AssignTab("history")}><History size={12} /><span>History</span></button>
+      </div>
+      <div className="tp-inspector-content" role="tabpanel" hidden={Tab !== "inspector"}>
+        {!Chosen ? (
+          <div className="tp-inspector-scroll">
+            <section className="tp-property-block tp-history-preview in-nothing">
+              <h2><i />Nothing selected <small>{Workspace.Label}</small></h2>
+              <div className="tp-history-stroke-empty"><MousePointerClick size={21} /><strong>Pick a row</strong><span>Choose something in the {Dock.Title} list to inspect it.</span></div>
+            </section>
+          </div>
+        ) : (
+          <div className="tp-inspector-scroll" key={Chosen.Id}>
+            <div className="tp-inspector-trail"><WorkspaceSymbol size={11} /><span>{Ctx.Selection && Workspace.Key !== "Scene" ? Ctx.Selection.Name : Workspace.Label}</span><span>/</span><span>{Type.Label}</span></div>
+            <div className="tp-inspector-identity">
+              <div className="tp-identity-icon"><Thumb Look={Spec?.Small || Spec?.Picture ? { ...Chosen, Picture: Spec.Picture || Chosen.Picture } : Chosen} Read={Read} Start={Chosen.Start} Size={42} /></div>
+              <div>
+                <small>{Type.Label.toUpperCase()}</small>
+                <h1>{Name}</h1>
+                <p>{Dock.Reorder ? `Position ${Leaves.indexOf(Chosen) + 1} of ${Leaves.length} · top to bottom` : Chosen.Meta}</p>
               </div>
+            </div>
+            <div className="tp-inspector-status">
+              {!Chosen.Folder && <button type="button" className="tp-visibility-chip " onClick={() => ToggleHidden(Chosen.Id)}>{Off ? <EyeOff size={12} /> : <Eye size={12} />} {Off ? "Hidden" : "Visible"}</button>}
+              {!Chosen.Folder && <button type="button" className="tp-lock-chip" onClick={() => ToggleLocked(Chosen.Id)}>{Shut ? <LockKeyhole size={12} /> : <LockKeyholeOpen size={12} />} {Shut ? "Locked" : "Unlocked"}</button>}
+              <button type="button" className="tp-lock-chip in-reset" onClick={Reset} disabled={Shut} title="Back to the starting numbers"><RotateCcw size={12} /> Reset</button>
+            </div>
+            <div className="tp-section-label"><span>{Type.Label.toUpperCase()} PROPERTIES</span><small>{Workspace.Label}</small></div>
+            <section className="tp-property-block">
+              <h2><i className={Accent()} />Identity <small>{Chosen.Meta}</small></h2>
+              <label className="tp-name-field">
+                <span>Name</span>
+                <input aria-label="Name" maxLength={80} value={Typed ?? Name} disabled={Shut}
+                  onChange={(Event) => AssignTyped(Event.target.value)}
+                  onBlur={() => { if (Typed !== null && Typed.trim() && Typed.trim() !== Name) Keep("name", Typed.trim()); AssignTyped(null); }}
+                  onKeyDown={(Event) => { if (Event.key === "Enter") Event.currentTarget.blur(); if (Event.key === "Escape") { AssignTyped(null); Event.currentTarget.blur(); } }} />
+              </label>
+              {Shut && <p className="tp-block-note">Locked in the {Dock.Title} list. Unlock it to change its numbers.</p>}
+            </section>
+            <Preview Spec={Spec} Chosen={Chosen} Read={Read} Warm={Accent() === "warm"} />
+            {Tallies.length > 0 && (
+              <section className="tp-property-block">
+                <h2><i className={Accent()} />Readouts <small>Live</small></h2>
+                <div className="in-readouts">
+                  {Tallies.map((Tally) => (
+                    <div key={Tally.Label} className="bk-geometry-stat">
+                      <Gauge size={22} />
+                      <div><strong>{Tally.Text}{Tally.Unit ? " " + Tally.Unit : ""}</strong><small>{Tally.Label.toLowerCase()}</small></div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            {Sections.map((Section) => (
+              <section key={Section.Label} className="tp-property-block">
+                <h2><i className={Accent()} />{Section.Label} <small>{Section.Note || `${Section.Fields.length} setting${Section.Fields.length === 1 ? "" : "s"}`}</small></h2>
+                <Fields List={Section.Fields} Read={Read} Write={Keep} Locked={Shut} />
+              </section>
             ))}
+            <div className="tp-closing-note"><CircleHelp size={13} /><p>{Workspace.Note}. Right-click the viewport for the active tool's own settings; every change here is kept per workspace and listed under History.</p></div>
           </div>
         )}
-        {Sections.map((Section) => (
-          <section key={Section.Label} className="in-section">
-            <h2><span>{Section.Label}</span>{Section.Note && <small>{Section.Note}</small>}</h2>
-            <Fields List={Section.Fields} Read={Read} Write={Write} />
-          </section>
-        ))}
+        <footer className="tp-inspector-footer"><span><span className="tp-little-dot" /> {Type ? Type.Label : Workspace.Label}</span><small>{!Chosen ? "Idle" : Shut ? "Locked" : "Editable"}</small></footer>
       </div>
-      <footer className="in-footer"><span>{Type.Label}</span><span>{Workspace.Label} workspace</span></footer>
-    </div>
+      <div className="tp-inspector-content" role="tabpanel" hidden={Tab !== "history"}>
+        {Tab === "history" && <Timeline Journal={Journal} Chosen={Chosen} NameOf={NameOf} Undo={Undo} Redo={Redo} Restore={Restore} />}
+      </div>
+      <div className="tp-dock-divider" role="separator" aria-label="Resize inspector" aria-orientation="vertical" tabIndex={0} onPointerDown={Resize}
+        onKeyDown={(Event) => { if (Event.key === "ArrowLeft") AssignWidth(Math.min(420, Width + 8)); if (Event.key === "ArrowRight") AssignWidth(Math.max(280, Width - 8)); }} />
+    </aside>
   );
 }

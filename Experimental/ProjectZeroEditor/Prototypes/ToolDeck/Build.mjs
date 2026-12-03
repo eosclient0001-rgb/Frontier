@@ -19,7 +19,7 @@ const Output = await build({
   alias: { react: Shared("react"), "react-dom": Shared("react-dom"), "lucide-react": Shared("lucide-react") },
   entryPoints: [path.join(Folder, "Preview.jsx")],
   bundle: true,
-  loader: { ".png": "dataurl", ".webp": "dataurl", ".svg": "dataurl" },
+  loader: { ".png": "dataurl", ".webp": "dataurl", ".svg": "dataurl", ".woff2": "dataurl" },
   write: false,
   minify: true,
   format: "iife",

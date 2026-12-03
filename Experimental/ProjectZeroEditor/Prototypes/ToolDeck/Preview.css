@@ -48,11 +48,11 @@ button {
   position: relative;
 }
 .pv-left {
-  width: 330px;
+  width: 278px;
   flex: none;
 }
 .pv-right {
-  width: 390px;
+  width: 338px;
   flex: none;
 }
 .pv-centre {

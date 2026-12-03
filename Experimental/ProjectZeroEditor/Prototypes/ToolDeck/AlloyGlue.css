@@ -1,0 +1,202 @@
+/*==========================================================================================================================================
+                                                               ALLOYGLUE.CSS
+============================================================================================================================================
+  🧩 The few lines the ported Alloy docks need around them in the tool deck: the dock wrappers' sizing (Alloy places its docks in a grid of
+  its own), and pieces Alloy has no exact counterpart for — sphere thumbnails, the preview plate, two-up readouts, labelled segmented
+  switches, read-only rows and the right-click tool panel. Everything uses Alloy's own colours, radii and type sizes. */
+
+.pv-alloy {
+  flex: none;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  background: #121212;
+}
+.pv-alloy > .tp-dock {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.pv-alloy .tp-dock-divider {
+  touch-action: none;
+}
+.pv-left .tp-dock-divider {
+  right: -3px;
+}
+.pv-right .tp-dock-divider {
+  left: -3px;
+}
+
+/* Sphere thumbnails (material slots) inside Alloy's rounded thumbnail. */
+.alloy-themed .ol-sphere {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0d0d;
+}
+.alloy-themed .ol-sphere i {
+  display: block;
+  flex: none;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+}
+.alloy-themed .ol-none {
+  display: block;
+  margin: 14px 12px;
+  text-align: center;
+}
+.alloy-themed .ol-fallback-note {
+  margin: 6px 6px 2px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #81817f;
+}
+
+/* Inspector: preview plate, readouts, reset chip. */
+.alloy-themed .in-plate {
+  display: grid;
+  place-items: center;
+  margin-top: 4px;
+  border-radius: 17px;
+  background: #0d0d0d;
+  border: 1px solid #ffffff0d;
+  overflow: hidden;
+  aspect-ratio: 1.45;
+}
+.alloy-themed .in-plate .tp-layer-thumbnail {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0;
+  border: 0;
+}
+.alloy-themed .in-plate .tp-layer-thumbnail img {
+  object-fit: cover;
+}
+.alloy-themed .in-plate.sphere .tp-layer-thumbnail {
+  width: 132px !important;
+  height: 132px !important;
+  background: transparent;
+}
+.alloy-themed .in-plate.plant {
+  aspect-ratio: auto;
+  padding: 8px 0 0;
+}
+.alloy-themed .in-plate.plant > * {
+  width: 100%;
+}
+.alloy-themed .in-readouts .bk-geometry-stat strong {
+  white-space: nowrap;
+}
+.alloy-themed .in-reset {
+  margin-left: auto;
+}
+.alloy-themed .tp-identity-icon .tp-layer-thumbnail img {
+  object-fit: cover;
+}
+
+/* Fields: a labelled Alloy segmented switch, read-only rows, locked numbers. */
+.alloy-themed .fd-choice {
+  margin-bottom: 18px;
+}
+.alloy-themed .fd-choice .bk-mode-switch {
+  margin: 8px 0 0;
+}
+/* Alloy's bake dock sets its own buttons as plain blocks; the segmented switch keeps that shape here. */
+.alloy-themed .bk-mode-switch button {
+  display: block;
+  height: 24px;
+  min-height: 24px;
+}
+.alloy-themed .fd-readout output {
+  font-size: 11px;
+  color: #deded5;
+  font-variant-numeric: tabular-nums;
+}
+.alloy-themed .fd-list .tp-shared-controls + .bk-target-list,
+.alloy-themed .fd-list .tp-field-row + .bk-target-list {
+  margin-top: -4px;
+}
+.alloy-themed .fd-locked {
+  opacity: 0.55;
+}
+.alloy-themed .fd-locked input,
+.alloy-themed .fd-locked select,
+.alloy-themed .fd-locked button {
+  cursor: not-allowed;
+}
+
+/* Right-click tool panel: an Alloy property block floating at the pointer. */
+.to {
+  position: fixed;
+  z-index: 60;
+  width: 300px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 18px 17px 14px;
+  border-radius: 23px;
+  border: 1px solid #ffffff12;
+  background: linear-gradient(135deg, #242424, #1f1f1f);
+  box-shadow: 0 24px 60px #000000b3;
+  opacity: 0;
+}
+.to.ready {
+  opacity: 1;
+}
+.to .tp-inspector-identity {
+  margin: 0 0 10px;
+}
+.to .tp-inspector-identity h1 {
+  font-size: 22px;
+}
+.to-hint {
+  margin: 0 0 16px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #81817f;
+}
+.to-none {
+  margin: 0;
+  font-size: 11px;
+  color: #a3a395;
+}
+.to .tp-section-label {
+  margin-top: 6px;
+}
+.to .tp-layer-commands {
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.to .tp-layer-commands button[aria-pressed="true"] {
+  border-color: #d9b281;
+  color: #d9b281;
+}
+.to .tp-history-commands {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.to .tp-history-commands button {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 12px;
+}
+.to .tp-history-commands kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 9px;
+  color: #81817f;
+}
+.alloy-themed .in-plate.plant .pp {
+  display: block;
+  width: 100%;
+  height: 210px;
+}
+/* Generated renders (cut-out vehicles, props) sit on Alloy's dark plate instead of the transparency checker Alloy shows for textures. */
+.alloy-themed .ol-picture {
+  background: radial-gradient(90% 80% at 50% 90%, #2a2a2a, #141414);
+}

@@ -3,8 +3,9 @@
 //============================================================================================================================================
 // 🧩 Standalone preview of the editor around the tool deck. Left dock: the open workspace's own Outliner. Centre: the level switcher
 // (Edit · Sim · Play beside it), the Construct row, the heading naming the selected piece, the deck, then the viewport; right-click
-// in the viewport opens the current tool's panel. Right dock: the Inspector for the Outliner's selection. Each workspace keeps its
-// own selection, numbers, hidden rows and layer order; the strip at the bottom narrows the dock to show how the deck folds.
+// in the viewport opens the current tool's panel. Right dock: the Inspector for the Outliner's selection. Both docks are Alloy's
+// (AlloyDocks.css), each inside an .alloy-themed wrapper. Each workspace keeps its own selection, numbers, names, hidden and locked
+// rows, copies, layer order and history; the strip at the bottom narrows the dock to show how the deck folds.
 
 import React, { useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,9 +19,12 @@ import { Inspector } from "./Inspector.jsx";
 import { ToolOptions } from "./ToolOptions.jsx";
 import "./TyrePlugin.js";
 import "./Preview.css";
+import "./AlloyFonts.css";
+import "./AlloyDocks.css";
+import "./AlloyGlue.css";
 
 const Widths = [
-  { Key: "editor", Label: "Editor · side docks", Note: "Outliner 330 · Inspector 390" },
+  { Key: "editor", Label: "Editor · side docks", Note: "Outliner 278 · Inspector 338, as in Alloy (drag the dividers)" },
   { Key: "full", Label: "Full width", Note: "Viewport only" },
   { Key: "compact", Label: "Compact", Note: "Narrow dock, 620 px" },
 ];
@@ -70,6 +74,8 @@ function Viewport({ Echo, Workspace, Debug, Piece, Picked, Open })
   );
 }
 
+const Began = Date.now();
+
 function Preview()
 {
   const Deck = useRef(null);
@@ -84,25 +90,36 @@ function Preview()
   const [Numbers, AssignNumbers] = useState({});
   const [ToolNumbers, AssignToolNumbers] = useState({});
   const [Hidden, AssignHidden] = useState({});
+  const [Locked, AssignLocked] = useState({});
   const [Orders, AssignOrders] = useState({});
+  const [Copies, AssignCopies] = useState({});
+  const [Removed, AssignRemoved] = useState({});
+  const [Journals, AssignJournals] = useState({});
+  const [LeftWidth, AssignLeftWidth] = useState(278);
+  const [RightWidth, AssignRightWidth] = useState(338);
   const [Switching, AssignSwitching] = useState(false);
   const [Panel, AssignPanel] = useState(null);
   const Workspace = Workspaces.find((Each) => Each.Key === Current) || Workspaces[0];
   const Level = Levels.find((Each) => Each.Key === LevelKey);
   const PieceId = ScenePicks[LevelKey];
-  const Piece = PieceId?.startsWith("piece:") ? Level.Pieces.find((Each) => "piece:" + Each.Name === PieceId) : null;
+  const Found = PieceId?.startsWith("piece:") ? Level.Pieces.find((Each) => "piece:" + Each.Name === PieceId) : null;
+  const Piece = Found && { ...Found, Name: Numbers[`Scene|${LevelKey}/${PieceId}|name`] ?? Found.Name };
   const Ctx = { Level, Selection: Piece };
   const Dock = DockOf(Workspace);
-  // Rows in their saved order (layer stacks can be dragged); a moved row takes the depth of the row it was dropped on.
+  const Scope = (RowId) => (Workspace.Key === "Scene" ? LevelKey + "/" : "") + RowId;
+  const Stack = Workspace.Key + (Workspace.Key === "Scene" ? "/" + LevelKey : "");
+  // Rows: the dock's own, copies placed under their source, removed ones dropped, then the saved order (layer stacks can be dragged);
+  // a moved row takes the depth of the row it was dropped on.
   const Rows = useMemo(() =>
   {
-    const Fresh = Dock.Rows(Ctx);
-    const Order = Orders[Workspace.Key];
+    const Gone = Removed[Stack] || [];
+    const Fresh = Dock.Rows(Ctx).flatMap((Each) => [Each, ...(Copies[Stack] || []).filter((Copy) => Copy.From === Each.Id).map((Copy) => ({ ...Each, Id: Copy.Id, Name: Copy.Name, Start: { ...Each.Start } }))])
+      .filter((Each) => !Gone.includes(Each.Id));
+    const Order = Orders[Stack];
     if (!Order) return Fresh;
     const Placed = Order.map((Saved) => { const Each = Fresh.find((Row) => Row.Id === Saved.Id); return Each && { ...Each, Depth: Saved.Depth }; }).filter(Boolean);
     return [...Placed, ...Fresh.filter((Row) => !Order.some((Saved) => Saved.Id === Row.Id))];
-  }, [Dock, LevelKey, Orders, Workspace.Key, Piece?.Name]);
-  const Scope = (RowId) => (Workspace.Key === "Scene" ? LevelKey + "/" : "") + RowId;
+  }, [Dock, LevelKey, Orders, Copies, Removed, Stack, Piece?.Name]);
   const SelectedId = Workspace.Key === "Scene" ? PieceId ?? null : Picks[Workspace.Key] ?? Rows.find((Each) => !Each.Folder)?.Id;
   const Selected = Rows.find((Each) => Each.Id === SelectedId) || null;
   const Select = (RowId) =>
@@ -110,17 +127,52 @@ function Preview()
     if (Workspace.Key === "Scene") AssignScenePicks((Previous) => ({ ...Previous, [LevelKey]: RowId }));
     else AssignPicks((Previous) => ({ ...Previous, [Workspace.Key]: RowId }));
   };
+  const NumberKey = (RowId, Key) => `${Workspace.Key}|${Scope(RowId)}|${Key}`;
+  const RowKey = (RowId) => `${Workspace.Key}|${Scope(RowId)}`;
   const ReadRow = (RowId, Key, Start) =>
   {
-    const Saved = Numbers[`${Workspace.Key}|${Scope(RowId)}|${Key}`];
+    const Saved = Numbers[NumberKey(RowId, Key)];
     if (Saved !== undefined) return Saved;
     const Each = Rows.find((Row) => Row.Id === RowId);
     return Each?.Start?.[Key] ?? Start;
   };
-  const WriteRow = (RowId, Key, Next) => AssignNumbers((Previous) => ({ ...Previous, [`${Workspace.Key}|${Scope(RowId)}|${Key}`]: Next }));
-  const ResetRow = (RowId) => AssignNumbers((Previous) => Object.fromEntries(Object.entries(Previous).filter(([Key]) => !Key.startsWith(`${Workspace.Key}|${Scope(RowId)}|`))));
-  const HiddenHere = useMemo(() => Object.fromEntries(Rows.map((Each) => [Each.Id, !!Hidden[`${Workspace.Key}|${Scope(Each.Id)}`]])), [Rows, Hidden, Workspace.Key, LevelKey]);
-  const ToggleHidden = (RowId) => AssignHidden((Previous) => ({ ...Previous, [`${Workspace.Key}|${Scope(RowId)}`]: !Previous[`${Workspace.Key}|${Scope(RowId)}`] }));
+  const NameOf = (Each) => ReadRow(Each.Id, "name", Each.Name);
+  // History (Alloy's document timeline): every change to a number, name, eye or lock is one entry per workspace; dragging a slider
+  // keeps folding into the same entry. Undo, redo and restore write the remembered numbers back.
+  const Books = { Numbers: AssignNumbers, Hidden: AssignHidden, Locked: AssignLocked };
+  const Journal = Journals[Stack] || { Entries: [], Cursor: 0, Opened: Began };
+  const Put = (Book, Key, Next) => Books[Book]((Previous) => { const Out = { ...Previous }; if (Next === undefined) delete Out[Key]; else Out[Key] = Next; return Out; });
+  const Log = (Entry) => AssignJournals((Previous) =>
+  {
+    const Was = Previous[Stack] || Journal;
+    const Kept = Was.Entries.slice(0, Was.Cursor);
+    const Last = Kept[Kept.length - 1];
+    if (Last && Last.Book === Entry.Book && Last.Key === Entry.Key && Entry.Time - Last.Time < 1500 && Entry.Book === "Numbers")
+      Kept[Kept.length - 1] = { ...Last, After: Entry.After, Text: Entry.Text, Time: Entry.Time };
+    else Kept.push(Entry);
+    const Trimmed = Kept.slice(-80);
+    return { ...Previous, [Stack]: { ...Was, Entries: Trimmed, Cursor: Trimmed.length } };
+  });
+  const Change = (Book, Key, Next, Text, RowId) =>
+  {
+    const Before = { Numbers, Hidden, Locked }[Book][Key];
+    Put(Book, Key, Next);
+    const Each = Rows.find((Row) => Row.Id === RowId);
+    Log({ Book, Key, Before, After: Next, Text, RowId, Row: Each ? NameOf(Each) : RowId, Time: Date.now() });
+  };
+  const Travel = (Target) =>
+  {
+    const { Entries, Cursor } = Journal;
+    for (let At = Cursor; At > Target; At--) Put(Entries[At - 1].Book, Entries[At - 1].Key, Entries[At - 1].Before);
+    for (let At = Cursor; At < Target; At++) Put(Entries[At].Book, Entries[At].Key, Entries[At].After);
+    AssignJournals((Previous) => ({ ...Previous, [Stack]: { ...Journal, Cursor: Target } }));
+  };
+  const WriteRow = (RowId, Key, Next, Text) => Change("Numbers", NumberKey(RowId, Key), Next, Text || `${Key} → ${Next}`, RowId);
+  const ResetRow = (RowId) => AssignNumbers((Previous) => Object.fromEntries(Object.entries(Previous).filter(([Key]) => !Key.startsWith(RowKey(RowId) + "|") || Key.endsWith("|name"))));
+  const HiddenHere = useMemo(() => Object.fromEntries(Rows.map((Each) => [Each.Id, !!Hidden[RowKey(Each.Id)]])), [Rows, Hidden, Workspace.Key, LevelKey]);
+  const LockedHere = useMemo(() => Object.fromEntries(Rows.map((Each) => [Each.Id, !!Locked[RowKey(Each.Id)]])), [Rows, Locked, Workspace.Key, LevelKey]);
+  const ToggleHidden = (RowId) => { const Each = Rows.find((Row) => Row.Id === RowId); Change("Hidden", RowKey(RowId), !HiddenHere[RowId], `${HiddenHere[RowId] ? "Showed" : "Hid"} ${Each ? NameOf(Each) : RowId}`, RowId); };
+  const ToggleLocked = (RowId) => { const Each = Rows.find((Row) => Row.Id === RowId); Change("Locked", RowKey(RowId), !LockedHere[RowId], `${LockedHere[RowId] ? "Unlocked" : "Locked"} ${Each ? NameOf(Each) : RowId}`, RowId); };
   const Move = (Dragged, Target) =>
   {
     const List = Rows.map((Each) => ({ Id: Each.Id, Depth: Each.Depth }));
@@ -128,7 +180,46 @@ function Preview()
     const [Taken] = List.splice(From, 1);
     const To = List.findIndex((Each) => Each.Id === Target);
     List.splice(To, 0, { ...Taken, Depth: List[To].Depth });
-    AssignOrders((Previous) => ({ ...Previous, [Workspace.Key]: List }));
+    AssignOrders((Previous) => ({ ...Previous, [Stack]: List }));
+  };
+  // One step up or down among the stack's layers (the command strip's arrows).
+  const Shift = (RowId, Step) =>
+  {
+    const Leaves = Rows.filter((Each) => !Each.Folder);
+    const At = Leaves.findIndex((Each) => Each.Id === RowId);
+    const Next = Leaves[At + Step];
+    if (!Next) return;
+    const List = Rows.map((Each) => ({ Id: Each.Id, Depth: Each.Depth }));
+    const From = List.findIndex((Each) => Each.Id === RowId);
+    const To = List.findIndex((Each) => Each.Id === Next.Id);
+    [List[From], List[To]] = [List[To], List[From]];
+    AssignOrders((Previous) => ({ ...Previous, [Stack]: List }));
+  };
+  // A copy sits under its source and starts from the source's current numbers.
+  const CopyRow = (RowId) =>
+  {
+    const Source = Rows.find((Each) => Each.Id === RowId);
+    if (!Source || Source.Folder) return;
+    const Root = Source.Id.split("~")[0];
+    const Count = (Copies[Stack] || []).filter((Copy) => Copy.From === Root).length + 2;
+    const Id = `${Root}~${Count}`;
+    AssignCopies((Previous) => ({ ...Previous, [Stack]: [...(Previous[Stack] || []), { Id, From: Root, Name: `${NameOf(Source)} ${Count}` }] }));
+    AssignNumbers((Previous) =>
+    {
+      const Out = { ...Previous };
+      for (const [Key, Saved] of Object.entries(Previous)) if (Key.startsWith(RowKey(RowId) + "|") && !Key.endsWith("|name")) Out[RowKey(Id) + Key.slice(RowKey(RowId).length)] = Saved;
+      return Out;
+    });
+    if (Orders[Stack]) AssignOrders((Previous) => { const List = [...Previous[Stack]]; const At = List.findIndex((Each) => Each.Id === RowId); List.splice(At + 1, 0, { Id, Depth: Source.Depth }); return { ...Previous, [Stack]: List }; });
+    Select(Id);
+  };
+  const Remove = (RowId) =>
+  {
+    const Leaves = Rows.filter((Each) => !Each.Folder);
+    const At = Leaves.findIndex((Each) => Each.Id === RowId);
+    const Next = Leaves[At + 1] || Leaves[At - 1];
+    AssignRemoved((Previous) => ({ ...Previous, [Stack]: [...(Previous[Stack] || []), RowId] }));
+    if (RowId === SelectedId) Select(Next ? Next.Id : null);
   };
   // Tool settings for the right-click panel, kept per workspace and tool.
   const [ActiveTool, AssignActiveTool] = useState(null);
@@ -152,10 +243,11 @@ function Preview()
     <div className={"pv-page pv-" + Width}>
       <div className="pv-editor">
         {Docked && (
-          <aside className="pv-dock pv-left">
-            <div className="pv-tab">Outliner</div>
-            <Outliner key={Workspace.Key + LevelKey} Dock={Dock} Ctx={Ctx} Rows={Rows} Selected={SelectedId} Select={Select} ReadRow={ReadRow} Hidden={HiddenHere} ToggleHidden={ToggleHidden} Move={Move} />
-          </aside>
+          <div className="app alloy-themed alloy-material tp-alloy pv-alloy pv-left" style={{ width: LeftWidth }}>
+            <Outliner key={Stack} Workspace={Workspace} Dock={Dock} Ctx={Ctx} Rows={Rows} Selected={SelectedId} Select={Select} ReadRow={ReadRow} NameOf={NameOf}
+              Hidden={HiddenHere} ToggleHidden={ToggleHidden} Locked={LockedHere} ToggleLocked={ToggleLocked} Move={Move} Shift={Shift} Copy={CopyRow} Remove={Remove}
+              Width={LeftWidth} AssignWidth={AssignLeftWidth} />
+          </div>
         )}
         <section className="pv-dock pv-centre">
           <div className="pv-tab">Viewport</div>
@@ -186,13 +278,16 @@ function Preview()
             <strong>{Piece ? Piece.Name : Level.Name}</strong>
           </div>
           <ToolDeck ref={Deck} Report={Report} />
-          <Viewport Echo={Echo && Echo.Workspace === Workspace.Key ? Echo : null} Workspace={Workspace} Debug={Debug} Piece={Piece} Picked={Selected && !Selected.Folder ? Selected : null} Open={OpenPanel} />
+          <Viewport Echo={Echo && Echo.Workspace === Workspace.Key ? Echo : null} Workspace={Workspace} Debug={Debug} Piece={Piece} Picked={Selected && !Selected.Folder ? { ...Selected, Name: NameOf(Selected) } : null} Open={OpenPanel} />
         </section>
         {Docked && (
-          <aside className="pv-dock pv-right">
-            <div className="pv-tab">Inspector</div>
-            <Inspector Workspace={Workspace} Dock={Dock} Chosen={Selected} Read={(Key, Start) => ReadRow(Selected.Id, Key, Start)} Write={(Key, Next) => WriteRow(Selected.Id, Key, Next)} Reset={() => ResetRow(Selected.Id)} />
-          </aside>
+          <div className="app alloy-themed alloy-material tp-alloy pv-alloy pv-right" style={{ width: RightWidth }}>
+            <Inspector Workspace={Workspace} Dock={Dock} Ctx={Ctx} Chosen={Selected} Rows={Rows} NameOf={NameOf}
+              Read={(Key, Start) => ReadRow(Selected.Id, Key, Start)} Write={(Key, Next, Text) => WriteRow(Selected.Id, Key, Next, Text)} Reset={() => ResetRow(Selected.Id)}
+              Hidden={HiddenHere} ToggleHidden={ToggleHidden} Locked={LockedHere} ToggleLocked={ToggleLocked}
+              Journal={Journal} Undo={() => Travel(Journal.Cursor - 1)} Redo={() => Travel(Journal.Cursor + 1)} Restore={Travel}
+              Width={RightWidth} AssignWidth={AssignRightWidth} />
+          </div>
         )}
       </div>
       {Panel && (

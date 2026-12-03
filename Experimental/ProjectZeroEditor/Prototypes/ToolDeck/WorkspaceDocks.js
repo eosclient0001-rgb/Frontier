@@ -4,7 +4,7 @@
 // 🧩 What the Outliner and Inspector show in each workspace. Every workspace brings its own list and its own inspectors:
 //   Scene → the level's pieces · Texture paint → the layer stack, inspector = the selected layer · Foliage → plant species,
 //   inspector = the procedural plant parameters · Physics → bodies and constraints · and so on for every workspace.
-// A dock is { Title, Subtitle(Ctx), Rows(Ctx), Tallies?, Footer, Types }. A row is
+// A dock is { Title, Tab, Find, Subtitle(Ctx), Rows(Ctx), Reorder?, Fallback?, Footer, Types }. A row is
 //   { Id, Name, Meta, Type, Depth, Folder?, Picture? | Swatch? | Sphere? | Symbol?, Start? }
 // and Types[row.Type] is its inspector: { Label, Hero?(Row, Read), Tallies?(Row, Read), Sections: [{ Label, Note?, Fields }] }.
 // Ctx carries the open level and the piece selected in the Scene outliner, so Texture paint can say which piece it paints.
@@ -419,6 +419,16 @@ const Tyre = {
 };
 
 export const Docks = { Scene, UV, Material, Paint, Bake, Physics, Audio, Forces, Fluid, Foliage, Hair, Landscape, Spline, LOD: Lod, Tyre };
+
+// Alloy's document tab and search placeholder for each dock, and the locked "Layer 0" row Alloy keeps under a layer stack.
+const Tabs = {
+  Scene: ["Scene outliner", "Find a piece…"], UV: ["UV sets", "Find a channel or island…"], Material: ["Material slots", "Find a slot…"], Paint: ["Layer stack", "Find a layer…"],
+  Bake: ["Bake project", "Find an output…"], Physics: ["Simulation set", "Find a body…"], Audio: ["Sound sources", "Find a source…"], Forces: ["Force fields", "Find a field…"],
+  Fluid: ["Fluid setup", "Find a domain…"], Foliage: ["Plant library", "Find a plant…"], Hair: ["Grooms", "Find a groom…"], Landscape: ["Terrain", "Find a layer…"],
+  Spline: ["Splines", "Find a spline…"], LOD: ["Levels of detail", "Find a level…"], Tyre: ["Tyre specs", "Find a spec…"],
+};
+for (const [Key, [Tab, Find]] of Object.entries(Tabs)) Object.assign(Docks[Key], { Tab, Find });
+Paint.Fallback = { Label: "Layer 0 · Surface fallback", Note: "Locked white fallback under every layer: it fills whatever the stack leaves uncovered and carries the baked occlusion and normal support." };
 
 // Plugin workspaces without their own dock receive a plain one from their tool groups.
 export function DockOf(Workspace)
