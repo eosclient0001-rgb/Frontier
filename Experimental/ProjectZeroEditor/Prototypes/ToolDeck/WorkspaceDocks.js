@@ -15,7 +15,8 @@ import {
   Gauge, ScanLine, Mountain, Droplets, Sun, Moon, Cloud, Eye, Lock, Magnet, Waves, Shield, Repeat, Zap, Footprints, Gem,
 } from "lucide-react";
 import { Slide, Flip, Pick, Tint, Line } from "./Fields.jsx";
-import { Levels, Folders } from "./Levels.js";
+import { Levels, Folders, Collections, InCollection } from "./Levels.js";
+import { Cards } from "./Channels.jsx";
 
 const Row = (Id, Name, Meta, Type, Look = {}, Depth = 1, Start = {}) => ({ Id, Name, Meta, Type, Depth, Start, ...Look });
 const FolderRow = (Id, Name, Meta) => ({ Id, Name, Meta, Type: "Folder", Depth: 0, Folder: true });
@@ -25,21 +26,38 @@ const Transform = Section("Transform", [Slide("x", "Position X", -500, 500, 0, "
 
 // ---------------------------------------------------------------------------------------------------- Scene
 
+// The scene's own Collections folder group: one row per assignable layer, so the folder inspector can open on them.
+const CollectionRows = (Ctx, Counts) => [
+  FolderRow("folder:collections", "Collections", `${Collections.length} layers · assign via a piece`),
+  ...Collections.map((Col) => Row("collection:" + Col.Key, Col.Name, `${Col.Workspace} layer · ${Counts[Col.Key] || 0} piece${Counts[Col.Key] === 1 ? "" : "s"}`, "Collection", { Tint: Col.Tint, Symbol: Layers }, 1)),
+];
 const Scene = {
   Title: "Outliner",
-  Subtitle: (Ctx) => `${Ctx.Level.Name} · ${Ctx.Level.Pieces.length} pieces`,
-  Rows: (Ctx) => Folders.flatMap((Each) =>
+  Subtitle: (Ctx) => Ctx.Collection ? `${Ctx.Collection.Name} · ${Ctx.Collection.Members.length} pieces` : `${Ctx.Level.Name} · ${Ctx.Level.Pieces.length} pieces`,
+  Members: (Chosen, Rows, Ctx) => Chosen.Type === "Collection"
+    ? Rows.filter((Each) => !Each.Folder && Each.Id.startsWith("piece:") && Ctx.CollectionMembers?.[Chosen.Id.slice(11)]?.includes(Each.Id)).map((Each) => ({ Row: Each, Depth: 1 }))
+    : null,
+  Rows: (Ctx) =>
   {
-    const Inside = Ctx.Level.Pieces.filter((Piece) => Each.Holds.includes(Piece.Category));
-    if (!Inside.length) return [];
+    const Pieces = Ctx.Collection ? Ctx.Collection.Members : Ctx.Level.Pieces;
+    const Counts = Ctx.CollectionCounts || {};
     return [
-      FolderRow("folder:" + Each.Key, Each.Key, `${Inside.length} piece${Inside.length === 1 ? "" : "s"}`),
-      ...Inside.map((Piece) => Row("piece:" + Piece.Name, Piece.Name, Piece.Meta, Piece.Category, Piece.Picture ? { Picture: Piece.Picture } : { Symbol: Piece.Symbol }, 1, Piece.Start)),
+      ...Folders.flatMap((Each) =>
+      {
+        const Inside = Pieces.filter((Piece) => Each.Holds.includes(Piece.Category));
+        if (!Inside.length) return [];
+        return [
+          FolderRow("folder:" + Each.Key, Each.Key, `${Inside.length} piece${Inside.length === 1 ? "" : "s"}`),
+          ...Inside.map((Piece) => Row("piece:" + Piece.Name, Piece.Name, Piece.Meta, Piece.Category, Piece.Picture ? { Picture: Piece.Picture } : { Symbol: Piece.Symbol }, 1, Piece.Start)),
+        ];
+      }),
+      ...CollectionRows(Ctx, Counts),
     ];
-  }),
+  },
   Footer: [["REALTIME", "60 fps"], ["QUALITY", "Standard"], ["SUN", "32°"]],
   Types: {
     Folder,
+    Collection: { Label: "Collection", Sections: [] },
     Vehicle: {
       Label: "Vehicle",
       Hero: (Chosen) => ({ Picture: Chosen.Picture, Caption: Chosen.Name }),
@@ -75,24 +93,53 @@ const Scene = {
   },
 };
 
+// Every Scene piece carries a Collections section: one switch per layer, so membership is assigned here in the Scene workspace and
+// the other workspaces' outliners can then load that layer (UV loads only UV layers, and so on).
+const CollectionSection = (Chosen, Ctx) => Section("Collections", Collections.map((Col) =>
+{
+  const Piece = Ctx.Level.Pieces.find((Each) => "piece:" + Each.Name === Chosen.Id.split("~")[0]);
+  return Flip("col:" + Col.Key, Col.Name + " layer", Piece ? InCollection(Piece, Col, undefined) : false);
+}), "Load a layer in its workspace's outliner · UV loads only UV layers");
+for (const [Key, Type] of Object.entries(Scene.Types))
+{
+  if (Key === "Folder" || Key === "Collection") continue;
+  const Own = Type.Sections; // capture before moving it behind SectionsOf
+  const Base = Type.SectionsOf || (() => Own);
+  Type.SectionsOf = (Chosen, Ctx) => [...Base(Chosen), CollectionSection(Chosen, Ctx)];
+  delete Type.Sections;
+}
+
 // ---------------------------------------------------------------------------------------------------- UV editor
 
 const Island = { Label: "UV island", Tallies: (Chosen, Read) => [{ Text: Math.round(Read("density", 1024)), Unit: "px/m", Label: "TEXEL DENSITY" }, { Text: Read("stretch", 3), Unit: "%", Label: "STRETCH" }], Sections: [Section("Island", [Slide("rotation", "Rotation", -180, 180, 0, "°"), Slide("scale", "Scale", 10, 400, 100, "%"), Slide("density", "Texel density", 64, 4096, 1024, "px/m", 16), Slide("stretch", "Stretch", 0, 40, 3, "%"), Flip("pinned", "Pinned", false, Target), Flip("locked", "Locked", false, Lock)])] };
+// Island names cycled per piece when a UV layer is loaded, so each member shows its own islands.
+const IslandNames = ["Body panels", "Doors", "Bumpers", "Glass", "Wheels", "Interior", "Trim", "Lights"];
+const Hash = (Text) => [...Text].reduce((Sum, Letter) => Sum + Letter.charCodeAt(0), 0);
+const UvRowsFor = (Prefix) => [
+  Row(Prefix + "uv0", "UV0 · Texture", "2048 · 6 islands", "Channel", { Symbol: Grid2x2 }),
+  Row(Prefix + "uv1", "UV1 · Lightmap", "512 · no overlaps", "Channel", { Symbol: Grid2x2 }, 1, { size: "512", margin: 8 }),
+];
+const IslandRowsFor = (Prefix, Piece) => IslandNames.slice(0, 3 + (Hash(Piece.Name) % 4)).map((Name, At) =>
+  Row(Prefix + "island" + At, Name, `${[38, 16, 11, 9, 14, 12, 7, 5][At]}% of space`, "Island", { Symbol: [RectangleHorizontal, Square, Hexagon, Circle][At % 4] }, 1, At === 4 ? { stretch: 7 } : {}));
 const UV = {
   Title: "UV sets",
-  Subtitle: (Ctx) => `${Ctx.Selection?.Name || "Nothing selected"} · 2 channels`,
-  Rows: () => [
-    FolderRow("folder:channels", "Channels", "2 UV channels"),
-    Row("uv0", "UV0 · Texture", "2048 · 6 islands", "Channel", { Symbol: Grid2x2 }),
-    Row("uv1", "UV1 · Lightmap", "512 · no overlaps", "Channel", { Symbol: Grid2x2 }, 1, { size: "512", margin: 8 }),
-    FolderRow("folder:islands", "Islands", "6 in UV0"),
-    Row("body", "Body panels", "38% of space", "Island", { Symbol: RectangleHorizontal }),
-    Row("doors", "Doors", "16%", "Island", { Symbol: Square }),
-    Row("bumpers", "Bumpers", "11%", "Island", { Symbol: RectangleHorizontal }),
-    Row("glass", "Glass", "9%", "Island", { Symbol: Hexagon }),
-    Row("wheels", "Wheels", "14%", "Island", { Symbol: Circle }, 1, { stretch: 7 }),
-    Row("interior", "Interior", "12%", "Island", { Symbol: Square }),
-  ],
+  Subtitle: (Ctx) => Ctx.Collection ? `${Ctx.Collection.Name} · ${Ctx.Collection.Members.length} pieces` : `${Ctx.Selection?.Name || "Nothing selected"} · 2 channels`,
+  Rows: (Ctx) =>
+  {
+    // A loaded UV layer (collection) lists only its pieces, each with its own channels and islands.
+    if (Ctx.Collection)
+      return Ctx.Collection.Members.flatMap((Piece) => [
+        FolderRow("col:" + Piece.Name, Piece.Name, `${Piece.Category} · 2 channels`),
+        ...UvRowsFor("piece:" + Piece.Name + "/"),
+        ...IslandRowsFor("piece:" + Piece.Name + "/", Piece),
+      ]);
+    return [
+      FolderRow("folder:channels", "Channels", "2 UV channels"),
+      ...UvRowsFor(""),
+      FolderRow("folder:islands", "Islands", "6 in UV0"),
+      ...IslandRowsFor("", { Name: "selection" }),
+    ];
+  },
   Footer: [["USED", "82%"], ["OVERLAPS", "0"], ["STRETCH", "3% avg"]],
   Types: {
     Folder,
@@ -113,17 +160,23 @@ const MaterialSlot = {
   ],
 };
 const Ball = (Albedo, Roughness, Metallic, Extra = {}) => ({ Start: { albedo: Albedo, roughness: Roughness, metallic: Metallic, ...Extra } });
+const MaterialSlots = (Prefix) => [
+  { ...Row(Prefix + "paint", "Body paint", "Car paint · slot 0", "Slot", { Sphere: true }, 0), ...Ball("#1d3c78", 22, 60, { coat: 100, shading: "Car paint" }) },
+  { ...Row(Prefix + "glass", "Glass", "Glass · slot 1", "Slot", { Sphere: true }, 0), ...Ball("#8aa3b5", 2, 0, { shading: "Glass" }) },
+  { ...Row(Prefix + "chrome", "Chrome trim", "Standard · slot 2", "Slot", { Sphere: true }, 0), ...Ball("#d8d8d8", 6, 100) },
+  { ...Row(Prefix + "rubber", "Tyre rubber", "Standard · slot 3", "Slot", { Sphere: true }, 0), ...Ball("#1a1a1a", 88, 0) },
+  { ...Row(Prefix + "lens", "Headlight lens", "Glass · slot 4", "Slot", { Sphere: true }, 0), ...Ball("#f4f1e6", 4, 0, { glow: 30, shading: "Glass" }) },
+  { ...Row(Prefix + "fabric", "Interior fabric", "Cloth · slot 5", "Slot", { Sphere: true }, 0), ...Ball("#3b3833", 96, 0, { shading: "Cloth" }) },
+].map((Each) => ({ ...Each, Start: { ...Each.Start } }));
 const Material = {
   Title: "Material slots",
-  Subtitle: (Ctx) => `${Ctx.Selection?.Name || "Nothing selected"} · 6 slots`,
-  Rows: () => [
-    { ...Row("paint", "Body paint", "Car paint · slot 0", "Slot", { Sphere: true }, 0), ...Ball("#1d3c78", 22, 60, { coat: 100, shading: "Car paint" }) },
-    { ...Row("glass", "Glass", "Glass · slot 1", "Slot", { Sphere: true }, 0), ...Ball("#8aa3b5", 2, 0, { shading: "Glass" }) },
-    { ...Row("chrome", "Chrome trim", "Standard · slot 2", "Slot", { Sphere: true }, 0), ...Ball("#d8d8d8", 6, 100) },
-    { ...Row("rubber", "Tyre rubber", "Standard · slot 3", "Slot", { Sphere: true }, 0), ...Ball("#1a1a1a", 88, 0) },
-    { ...Row("lens", "Headlight lens", "Glass · slot 4", "Slot", { Sphere: true }, 0), ...Ball("#f4f1e6", 4, 0, { glow: 30, shading: "Glass" }) },
-    { ...Row("fabric", "Interior fabric", "Cloth · slot 5", "Slot", { Sphere: true }, 0), ...Ball("#3b3833", 96, 0, { shading: "Cloth" }) },
-  ].map((Each) => ({ ...Each, Start: { ...Each.Start } })),
+  Subtitle: (Ctx) => Ctx.Collection ? `${Ctx.Collection.Name} · ${Ctx.Collection.Members.length} pieces` : `${Ctx.Selection?.Name || "Nothing selected"} · 6 slots`,
+  Rows: (Ctx) =>
+  {
+    if (Ctx.Collection)
+      return Ctx.Collection.Members.flatMap((Piece) => [FolderRow("col:" + Piece.Name, Piece.Name, Piece.Meta), ...MaterialSlots("piece:" + Piece.Name + "/")]);
+    return MaterialSlots("");
+  },
   Footer: [["SLOTS", "6"], ["TEXTURES", "14"], ["SHADERS", "3"]],
   Types: { Slot: MaterialSlot },
 };
@@ -131,23 +184,33 @@ const Material = {
 // ---------------------------------------------------------------------------------------------------- Texture paint
 
 const LayerBasics = Section("Layer", [Pick("blend", "Blend", ["Normal", "Multiply", "Overlay", "Screen"]), Slide("opacity", "Opacity", 0, 100, 100, "%")]);
-const LayerChannels = Section("Channels", [Flip("chColour", "Colour", true, Droplets), Flip("chRoughness", "Roughness", true, Activity), Flip("chMetallic", "Metallic", false, Gem), Flip("chHeight", "Height", false, Mountain)], "What this layer paints into");
-const LayerHero = (Chosen, Read) => ({ Swatch: { ...Chosen.Swatch, Colour: Read("colour", Chosen.Start.colour) }, Caption: `${Read("blend", "Normal")} · ${Read("opacity", Chosen.Start.opacity ?? 100)}%` });
+// Channel targets: each channel its own card with its own properties (source, value, strength), as in the texture studio.
+const LayerChannels = Section("Channel targets", [Cards()], "Each channel its own card");
+const LayerHero = (Chosen, Read) => ({ Swatch: { ...Chosen.Swatch, Colour: Read("colour", Chosen.Start.colour ?? Chosen.Swatch.Colour) }, Caption: `${Read("blend", "Normal")} · ${Read("opacity", Chosen.Start.opacity ?? 100)}%` });
 const LayerTallies = (Chosen, Read) => [{ Text: Read("opacity", Chosen.Start.opacity ?? 100), Unit: "%", Label: "OPACITY" }, { Text: ["chColour", "chRoughness", "chMetallic", "chHeight"].filter((Key, At) => Read(Key, At < 2 || !!Chosen.Start[Key])).length, Label: "CHANNELS" }];
 const Layer = (Id, Name, Meta, Type, Swatch, Start, Depth = 0) => Row(Id, Name, Meta, Type, { Swatch }, Depth, Start);
+const PaintLayers = (Prefix) => [
+  Layer(Prefix + "mud", "Mud splatter", "Smart · Dirt mask", "Smart", { Pattern: "Splatter", Accent: "#8a6a45", Seed: 3 }, { colour: "#2b2723", opacity: 70, mask: "Dirt" }, 1),
+  Layer(Prefix + "scratches", "Scratches", "Smart · Edge wear", "Smart", { Pattern: "Scratches", Accent: "#d8d8d8", Seed: 5 }, { colour: "#1d3c78", opacity: 85, mask: "Edge wear" }, 1),
+  Layer(Prefix + "rust", "Rust", "Smart · Cavity", "Smart", { Pattern: "Patches", Accent: "#8a4a22", Seed: 9 }, { colour: "#5d5d5d", opacity: 40, mask: "Cavity", chHeight: true }, 1),
+  Layer(Prefix + "stripes", "Racing stripes", "Decal · UV", "Decal", { Pattern: "Stripes", Accent: "#f2f2f2" }, { colour: "#1d3c78" }),
+  Layer(Prefix + "coat", "Clear coat", "Fill · gloss", "Fill", { Pattern: "Coat" }, { colour: "#1d3c78", roughness: 4, chColour: false }),
+  Layer(Prefix + "colour", "Body colour", "Fill · metallic flake", "Fill", { Pattern: "Flakes" }, { colour: "#1d3c78", roughness: 28, metallic: 60, chMetallic: true }),
+];
 const Paint = {
   Title: "Layers",
-  Subtitle: (Ctx) => `Painting ${Ctx.Selection?.Name || "nothing"} · top paints over bottom`,
+  Subtitle: (Ctx) => Ctx.Collection ? `${Ctx.Collection.Name} · ${Ctx.Collection.Members.length} pieces · top over bottom` : `Painting ${Ctx.Selection?.Name || "nothing"} · top paints over bottom`,
   Reorder: true,
-  Rows: () => [
-    FolderRow("folder:damage", "Damage", "3 smart layers"),
-    Layer("mud", "Mud splatter", "Smart · Dirt mask", "Smart", { Pattern: "Splatter", Accent: "#8a6a45", Seed: 3 }, { colour: "#2b2723", opacity: 70, mask: "Dirt" }, 1),
-    Layer("scratches", "Scratches", "Smart · Edge wear", "Smart", { Pattern: "Scratches", Accent: "#d8d8d8", Seed: 5 }, { colour: "#1d3c78", opacity: 85, mask: "Edge wear" }, 1),
-    Layer("rust", "Rust", "Smart · Cavity", "Smart", { Pattern: "Patches", Accent: "#8a4a22", Seed: 9 }, { colour: "#5d5d5d", opacity: 40, mask: "Cavity", chHeight: true }, 1),
-    Layer("stripes", "Racing stripes", "Decal · UV", "Decal", { Pattern: "Stripes", Accent: "#f2f2f2" }, { colour: "#1d3c78" }),
-    Layer("coat", "Clear coat", "Fill · gloss", "Fill", { Pattern: "Coat" }, { colour: "#1d3c78", roughness: 4, chColour: false }),
-    Layer("colour", "Body colour", "Fill · metallic flake", "Fill", { Pattern: "Flakes" }, { colour: "#1d3c78", roughness: 28, metallic: 60, chMetallic: true }),
-  ],
+  Rows: (Ctx) =>
+  {
+    // A loaded Paint layer lists only its pieces, each with its own copy of the layer stack.
+    if (Ctx.Collection)
+      return Ctx.Collection.Members.flatMap((Piece) => [FolderRow("col:" + Piece.Name, Piece.Name, Piece.Meta), ...PaintLayers("piece:" + Piece.Name + "/")]);
+    return [
+      FolderRow("folder:damage", "Damage", "3 smart layers"),
+      ...PaintLayers(""),
+    ];
+  },
   Footer: [["TEXTURE", "2048"], ["CHANNELS", "4"], ["MEMORY", "96 MB"]],
   Types: {
     Folder: { Label: "Layer folder", Sections: [Section("Folder", [Pick("blend", "Blend", ["Through", "Normal", "Multiply"]), Slide("opacity", "Opacity", 0, 100, 100, "%"), Flip("visible", "Visible", true, Eye), Flip("locked", "Locked", false, Lock)])] },
@@ -159,17 +222,23 @@ const Paint = {
 
 // ---------------------------------------------------------------------------------------------------- Texture baking
 
+const BakeOutputs = (Prefix) => [
+  Row(Prefix + "normal", "Normal", "2048 · done", "Output", { Symbol: Layers }, 0),
+  Row(Prefix + "occlusion", "Occlusion", "2048 · done", "Output", { Symbol: Circle }, 0, { samples: 128 }),
+  Row(Prefix + "curvature", "Curvature", "2048 · done", "Output", { Symbol: Activity }, 0),
+  Row(Prefix + "thickness", "Thickness", "1024 · queued", "Output", { Symbol: ScanLine }, 0, { size: "1024" }),
+  Row(Prefix + "edge", "Edge wear", "2048 · queued", "Output", { Symbol: Scissors }, 0),
+  Row(Prefix + "position", "Position", "1024 · off", "Output", { Symbol: Target }, 0, { include: false, size: "1024" }),
+];
 const Bake = {
   Title: "Bake outputs",
-  Subtitle: (Ctx) => `${Ctx.Selection?.Name || "Nothing selected"} · high to low`,
-  Rows: () => [
-    Row("normal", "Normal", "2048 · done", "Output", { Symbol: Layers }, 0),
-    Row("occlusion", "Occlusion", "2048 · done", "Output", { Symbol: Circle }, 0, { samples: 128 }),
-    Row("curvature", "Curvature", "2048 · done", "Output", { Symbol: Activity }, 0),
-    Row("thickness", "Thickness", "1024 · queued", "Output", { Symbol: ScanLine }, 0, { size: "1024" }),
-    Row("edge", "Edge wear", "2048 · queued", "Output", { Symbol: Scissors }, 0),
-    Row("position", "Position", "1024 · off", "Output", { Symbol: Target }, 0, { include: false, size: "1024" }),
-  ],
+  Subtitle: (Ctx) => Ctx.Collection ? `${Ctx.Collection.Name} · ${Ctx.Collection.Members.length} pieces` : `${Ctx.Selection?.Name || "Nothing selected"} · high to low`,
+  Rows: (Ctx) =>
+  {
+    if (Ctx.Collection)
+      return Ctx.Collection.Members.flatMap((Piece) => [FolderRow("col:" + Piece.Name, Piece.Name, Piece.Meta), ...BakeOutputs("piece:" + Piece.Name + "/")]);
+    return BakeOutputs("");
+  },
   Footer: [["DONE", "3 of 6"], ["TIME", "41 s"], ["RAYS", "1.2 G"]],
   Types: { Output: { Label: "Bake output", Tallies: (Chosen, Read) => [{ Text: Read("size", "2048"), Unit: "px", Label: "SIZE" }, { Text: Read("samples", 64), Label: "SAMPLES" }], Sections: [Section("Output", [Pick("size", "Resolution", ["512", "1024", "2048", "4096"], "2048"), Slide("samples", "Samples", 1, 512, 64), Slide("distance", "Ray distance", 0.01, 2, 0.15, "m", 0.01), Slide("spread", "Spread", 0, 180, 160, "°"), Pick("format", "Format", ["PNG 8", "PNG 16", "EXR 32"]), Flip("include", "Include in export", true, Image), Flip("denoise", "Denoise", true, Sparkles)])] } },
 };
@@ -399,6 +468,65 @@ const Lod = {
   Types: { Level: { Label: "Level of detail", Tallies: (Chosen, Read) => [{ Text: Read("screen", 50), Unit: "%", Label: "SCREEN SIZE" }, { Text: Read("reduction", 50), Unit: "%", Label: "REDUCED" }], Sections: [Section("Level", [Slide("screen", "Screen size", 1, 100, 50, "%"), Slide("reduction", "Reduction", 0, 100, 50, "%"), Slide("error", "Max error", 0.1, 8, 1, "px", 0.1), Flip("normals", "Keep normals", true, Activity), Flip("uv", "Keep UV seams", true, Grid2x2)])] } },
 };
 
+// ---------------------------------------------------------------------------------------------------- Pattern · Stamp
+
+const PatternLayer = (Id, Name, Meta, Swatch, Start) => Row(Id, Name, Meta, "Pattern", { Swatch }, 0, Start);
+const PatternTallies = (Chosen, Read) => [{ Text: Read("tilesX", Chosen.Start.tilesX ?? 2) + " × " + Read("tilesY", Chosen.Start.tilesY ?? 2), Label: "TILING" }, { Text: Read("opacity", Chosen.Start.opacity ?? 100), Unit: "%", Label: "OPACITY" }];
+const Pattern = {
+  Title: "Pattern layers",
+  Subtitle: (Ctx) => `${Ctx.Selection?.Name || "Nothing selected"} · motif stack`,
+  Reorder: true,
+  Rows: () => [
+    PatternLayer("weave", "Weave base", "Weave · 2 × 2", { Pattern: "Weave", Colour: "#3a4048", Accent: "#8d97a3", Seed: 4 }, { tilesX: 2, tilesY: 2, colourA: "#8d97a3", colourB: "#3a4048" }),
+    PatternLayer("tiles", "Geometric tiles", "Tiles · 4 × 4", { Pattern: "Tiles", Colour: "#31404f", Accent: "#c4aa7a", Seed: 6 }, { tilesX: 4, tilesY: 4, motif: "Tiles", rotation: 45, colourA: "#c4aa7a", colourB: "#31404f", opacity: 80 }),
+    PatternLayer("stripes", "Accent stripes", "Stripes · diagonal", { Pattern: "Stripes", Colour: "#1d3c78", Accent: "#f2f2f2", Seed: 2 }, { tilesX: 2, tilesY: 1, rotation: -20, colourA: "#f2f2f2", colourB: "#1d3c78", opacity: 90 }),
+    PatternLayer("grain", "Grain overlay", "Noise · subtle", { Pattern: "Splatter", Colour: "#2c2c2c", Accent: "#9a9a9a", Seed: 11 }, { tilesX: 1, tilesY: 1, opacity: 25, blend: "Overlay" }),
+  ],
+  Footer: [["TILE", "2 × 2"], ["MOTIFS", "18"], ["SIZE", "2048"]],
+  Types: {
+    Pattern: {
+      Label: "Pattern layer",
+      Hero: LayerHero,
+      Tallies: PatternTallies,
+      Sections: [
+        Section("Layer", [Pick("blend", "Blend", ["Normal", "Multiply", "Overlay", "Screen"]), Slide("opacity", "Opacity", 0, 100, 100, "%")]),
+        Section("Motif", [Pick("motif", "Motif", ["Weave", "Tiles", "Braid", "Lattice", "Stripes"], "Weave"), Pick("symmetry", "Symmetry", ["None", "Mirror", "Pinwheel", "Brick"]), Slide("rotation", "Rotation", -180, 180, 0, "°")], "Procedural, resolution-free"),
+        Section("Colours", [Tint("colourA", "Motif colour", "#8d97a3"), Tint("colourB", "Ground colour", "#3a4048")]),
+        Section("Tiling", [Slide("tilesX", "Tiles across", 1, 16, 2), Slide("tilesY", "Tiles down", 1, 16, 2), Slide("offset", "Offset", -100, 100, 0, "%"), Flip("mirror", "Mirror alternate tiles", false, Repeat)]),
+      ],
+    },
+  },
+};
+
+const StampBasics = Section("Stroke", [Slide("radius", "Stamp size", 1, 300, 60, "px"), Slide("strength", "Strength", 0, 100, 80, "%"), Slide("angle", "Stamp angle", 0, 360, 0, "°"), Slide("spacing", "Spacing", 1, 200, 25, "%")], "The mark each dab leaves");
+const StampChannels = Section("Channels", [Flip("chColour", "Colour", true, Droplets), Flip("chRoughness", "Roughness", false, Activity), Flip("chHeight", "Height", false, Mountain)], "What the stamp paints into");
+const Stamp = {
+  Title: "Stamp library",
+  Subtitle: (Ctx) => `${Ctx.Selection?.Name || "Nothing selected"} · 6 stamps`,
+  Rows: () => [
+    Row("round", "Round soft", "Soft edge · 60 px", "Stamp", { Swatch: { Pattern: "Splatter", Colour: "#3a3a3a", Accent: "#d9d9d9", Seed: 3 } }, 0),
+    Row("square", "Square hard", "Hard edge · 48 px", "Stamp", { Swatch: { Pattern: "Tiles", Colour: "#3a3a3a", Accent: "#d9d9d9", Seed: 5 } }, 0, { radius: 48, hardness: 100, roundness: 0 }),
+    Row("star", "Star", "5 points · sharp", "Stamp", { Swatch: { Pattern: "Patches", Colour: "#3a3a3a", Accent: "#d79564", Seed: 7 } }, 0, { sides: 5, hardness: 90 }),
+    Row("splatter", "Splatter", "Random droplets", "Stamp", { Swatch: { Pattern: "Splatter", Colour: "#3a3a3a", Accent: "#c4aa7a", Seed: 9 } }, 0, { jitter: 60, hardness: 30 }),
+    Row("tread", "Tread block", "Tyre groove", "Stamp", { Swatch: { Pattern: "Scratches", Colour: "#1a1a1a", Accent: "#5d5d5d", Seed: 12 } }, 0, { angle: 90, hardness: 85 }),
+    Row("custom", "Custom image", "Imported PNG", "Stamp", { Symbol: Image }, 0, { source: "Texture" }),
+  ],
+  Footer: [["STAMPS", "6"], ["SPACING", "25%"], ["CHANNELS", "3"]],
+  Types: {
+    Stamp: {
+      Label: "Stamp",
+      Hero: (Chosen, Read) => Chosen.Swatch ? { Swatch: { ...Chosen.Swatch, Accent: Read("colour", Chosen.Start.colour || "#d9d9d9") } } : null,
+      Tallies: (Chosen, Read) => [{ Text: Read("radius", Chosen.Start.radius ?? 60), Unit: "px", Label: "SIZE" }, { Text: Read("strength", Chosen.Start.strength ?? 80), Unit: "%", Label: "STRENGTH" }],
+      Sections: [
+        StampBasics,
+        Section("Shape", [Slide("hardness", "Edge hardness", 0, 100, 70, "%"), Slide("roundness", "Roundness", 0, 100, 100, "%"), Slide("sides", "Sides", 3, 12, 5), Slide("jitter", "Scatter jitter", 0, 100, 10, "%")]),
+        Section("Colour", [Tint("colour", "Stamp colour", "#d9d9d9"), Flip("pressure", "Pen pressure", true, Gauge)]),
+        StampChannels,
+      ],
+    },
+  },
+};
+
 // ---------------------------------------------------------------------------------------------------- Tyre (plugin)
 
 const Tyre = {
@@ -418,11 +546,11 @@ const Tyre = {
   },
 };
 
-export const Docks = { Scene, UV, Material, Paint, Bake, Physics, Audio, Forces, Fluid, Foliage, Hair, Landscape, Spline, LOD: Lod, Tyre };
+export const Docks = { Scene, UV, Material, Paint, Pattern, Stamp, Bake, Physics, Audio, Forces, Fluid, Foliage, Hair, Landscape, Spline, LOD: Lod, Tyre };
 
 // Alloy's document tab and search placeholder for each dock, and the locked "Layer 0" row Alloy keeps under a layer stack.
 const Tabs = {
-  Scene: ["Scene outliner", "Find a piece…"], UV: ["UV sets", "Find a channel or island…"], Material: ["Material slots", "Find a slot…"], Paint: ["Layer stack", "Find a layer…"],
+  Scene: ["Scene outliner", "Find a piece…"], UV: ["UV sets", "Find a channel or island…"], Material: ["Material slots", "Find a slot…"], Paint: ["Layer stack", "Find a layer…"], Pattern: ["Pattern layers", "Find a pattern…"], Stamp: ["Stamp library", "Find a stamp…"],
   Bake: ["Bake project", "Find an output…"], Physics: ["Simulation set", "Find a body…"], Audio: ["Sound sources", "Find a source…"], Forces: ["Force fields", "Find a field…"],
   Fluid: ["Fluid setup", "Find a domain…"], Foliage: ["Plant library", "Find a plant…"], Hair: ["Grooms", "Find a groom…"], Landscape: ["Terrain", "Find a layer…"],
   Spline: ["Splines", "Find a spline…"], LOD: ["Levels of detail", "Find a level…"], Tyre: ["Tyre specs", "Find a spec…"],
@@ -442,4 +570,4 @@ export function DockOf(Workspace)
     Types: { Group: { Label: "Tool group", Sections: [Section("Group", [Flip("visible", "Visible", true, Eye)])] } },
   };
 }
-export { Levels };
+export { Levels, Collections, InCollection };

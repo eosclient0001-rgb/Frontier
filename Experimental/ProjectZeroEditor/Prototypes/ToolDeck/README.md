@@ -1,9 +1,21 @@
-# Tool deck prototype (Follow-ups 89–92)
+# Tool deck prototype (Follow-ups 89–92, 95)
 
 The workspace toolbar for the Project Zero editor viewport, built standalone before it joins the editor. Status: 🚧 awaiting approval.
 Build by running `Build.mjs` (writes `ToolDeck.html`). Screenshots: `Exhibits/ProjectZeroEditor/FollowUp89/` (first version, coloured
 workspace tabs), `FollowUp90/` (one row, monochrome with one blue accent), `FollowUp91/` (each workspace's own Outliner and
-Inspector, right-click tool settings) and `FollowUp92/` (current: the docks in Alloy's look, ported as is).
+Inspector, right-click tool settings), `FollowUp92/` (the docks in Alloy's look, ported as is) and `FollowUp95/` (current: split-view
+tool panels, channel cards, outliner layers, folder inspector, Pattern and Stamp workspaces).
+
+**Follow-up 95** (design sources: the Texture Studio's context menus, texture-paint inspectors and layer stacks, and the Project
+Zero / Frontier editors' folder inspector):
+
+| Part | Behaviour |
+| --- | --- |
+| Split-view tool panel | Right-click in the viewport opens the tool's settings as a two-column panel, never a grid: the left rail lists the tool's setting groups (Stroke, Spacing & falloff, Pen & mirror…), each row summarising its current numbers; the right side is the picked group's full inspector (Stroke → radius, strength, stroke colour, stroke angle). The group's other tools sit under the rail; ↑/↓ walk the groups. Groups come from `ToolSettings.js` (`Grp(Key, Label, Fields, Note)`), so every tool keeps its own numbers as before |
+| Channel cards | Texture paint layers inspect their channels exactly as the texture studio's texture paint: a Channel targets block holding one card per channel (Colour, Roughness, Metallic, Height) — enable switch, value preview, Value / Texture / Generator source switch, then the source's own editor (colour control, scalar slider, texture drop tile with tiling, or generator seed) plus Strength and Invert. All values are row numbers, so History and Reset cover them (`Channels.jsx`, field constructor `Cards()`) |
+| Outliner layers | Every outliner can load a layer — a named collection of scene pieces. Collections are assigned in the Scene workspace (each piece's Collections section) and listed in Scene's own Collections folder. A loader strip under the outliner's heading names the loaded layer ("Whole level" otherwise) and opens a chooser (filterable once there are many); loading one filters the outliner to the layer's pieces — UV shows each member with its own channels and islands, Texture paint / Material / Baking show each member's own stack / slots / outputs |
+| Folder inspector | Folders and collections inspect as a manifest in the Project Zero / Frontier editors' design (`FolderInspector.jsx`): hierarchy hero canvas (tinted root, bezier branches), contents card (entries, leaves, folders, levels), Visible / Hidden tiles, composition stack with per-type filters, a searchable / sortable / paged contents browser with per-entry eyes, and collection state (branch visible, locked, accent tint, show/hide all) |
+| Pattern · Stamp | Two new workspaces on the Surface shelf: Pattern (motif layers — weave, tiles, braid, lattice — with motif, symmetry, colours and tiling inspectors; new Weave and Tiles swatches) and Stamp (stamp library with stroke, shape, colour and channel inspectors). Both bring full tool groups, split-view tool settings and dock tabs |
 
 | Part | Behaviour |
 | --- | --- |
@@ -77,8 +89,10 @@ switch to, repeat the last one-shot command, and reset. Each tool remembers its 
 | `AlloyDocks.css` · `PortAlloy.mjs` | Alloy's dock rules (generated) and the porter that writes them |
 | `AlloyGlue.css` · `AlloyFonts.css` · `Fonts/` | Wrapper and gap-filling rules; Alloy's @fontsource files (SIL Open Font License 1.1, licences beside them) |
 | `PlantPreview.jsx` | Procedural plant preview for Foliage (crowns, conifers, bushes, grass, ferns, flowers, rocks) |
-| `ToolOptions.jsx` · `ToolSettings.js` | The right-click tool panel and every tool's settings |
+| `ToolOptions.jsx` · `ToolSettings.js` | The right-click tool panel (split view: setting-group rail + inspector) and every tool's grouped settings |
+| `Channels.jsx` | The per-channel cards (Value / Texture / Generator sources) used by the texture paint layer inspector |
+| `FolderInspector.jsx` | The folder / collection manifest inspector (hierarchy hero, contents, composition, browser, state) |
 | `Thumbs.js` · `Thumbnails/` | Thumbnail pictures, swatches and spheres |
 
-Workspaces: Scene, UV editor, Material, Texture paint, Texture baking, Physics, Audio, Forces, Fluid, Foliage, Hair & fur, Landscape,
-Spline, LOD, plus the Tyre plugin — 15 in all, 14–32 tools each.
+Workspaces: Scene, UV editor, Material, Texture paint, Pattern, Stamp, Texture baking, Physics, Audio, Forces, Fluid, Foliage,
+Hair & fur, Landscape, Spline, LOD, plus the Tyre plugin — 17 in all, 14–32 tools each.

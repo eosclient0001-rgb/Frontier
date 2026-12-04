@@ -44,7 +44,8 @@ export const Pictures = {
 const Seeded = (Seed) => () => ((Seed = (Seed * 16807) % 2147483647) - 1) / 2147483646;
 const Painted = new Map();
 
-// Swatch({ Colour, Pattern, Accent, Seed }) → inline image URL. Patterns: Flakes, Coat, Patches, Splatter, Scratches, Stripes, Plain.
+// Swatch({ Colour, Pattern, Accent, Seed }) → inline image URL. Patterns: Flakes, Coat, Patches, Splatter, Scratches, Stripes,
+// Weave, Tiles, Plain.
 export function Swatch({ Colour = "#2a4f8f", Pattern = "Plain", Accent = "#ffffff", Seed = 7 })
 {
   const Key = [Colour, Pattern, Accent, Seed].join("|");
@@ -125,6 +126,43 @@ export function Swatch({ Colour = "#2a4f8f", Pattern = "Plain", Accent = "#fffff
     Pen.fillRect(-15, -Size, 11, Size * 2);
     Pen.fillRect(4, -Size, 11, Size * 2);
     Pen.restore();
+  }
+  if (Pattern === "Weave")
+  {
+    // Over-under ribbons: alternating horizontal and vertical bands with a shaded crossing.
+    const Band = 12;
+    for (let Row = 0; Row * Band < Size; Row++)
+      for (let Col = 0; Col * Band < Size; Col++)
+      {
+        Pen.fillStyle = (Row + Col) % 2 ? Accent : Colour;
+        Pen.globalAlpha = 0.92;
+        Pen.fillRect(Col * Band, Row * Band, Band - 1.5, Band - 1.5);
+        Pen.globalAlpha = 0.25;
+        Pen.fillStyle = "#000000";
+        if ((Row + Col) % 2) Pen.fillRect(Col * Band, Row * Band + Band - 4, Band - 1.5, 2.5);
+        else Pen.fillRect(Col * Band + Band - 4, Row * Band, 2.5, Band - 1.5);
+      }
+    Pen.globalAlpha = 1;
+  }
+  if (Pattern === "Tiles")
+  {
+    // Diamond tiles with a thin grout line and one accent tile in four.
+    const Tile = 24;
+    Pen.strokeStyle = "rgba(0,0,0,0.35)";
+    for (let Row = -1; Row * Tile < Size + Tile; Row++)
+      for (let Col = -1; Col * Tile < Size + Tile; Col++)
+      {
+        const CX = Col * Tile + (Row % 2 ? Tile / 2 : 0), CY = Row * Tile;
+        Pen.fillStyle = (Row * 7 + Col * 13 + Math.floor(Random() * 2)) % 4 === 0 ? Accent : Colour;
+        Pen.beginPath();
+        Pen.moveTo(CX, CY - Tile / 2);
+        Pen.lineTo(CX + Tile / 2, CY);
+        Pen.lineTo(CX, CY + Tile / 2);
+        Pen.lineTo(CX - Tile / 2, CY);
+        Pen.closePath();
+        Pen.fill();
+        Pen.stroke();
+      }
   }
   const Url = Canvas.toDataURL("image/png");
   Painted.set(Key, Url);

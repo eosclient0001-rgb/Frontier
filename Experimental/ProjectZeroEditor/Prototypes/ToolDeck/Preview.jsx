@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { Pencil, FlaskConical, Play, Box, ChevronDown, Columns2, ChartColumn, LayoutGrid, Command as Cue, PanelsLeftRight, Check, Plus, MousePointerClick } from "lucide-react";
 import { ToolDeck } from "./ToolDeck.jsx";
 import { Workspaces } from "./Decks.js";
-import { DockOf, Levels } from "./WorkspaceDocks.js";
+import { DockOf, Levels, Collections, InCollection } from "./WorkspaceDocks.js";
 import { Summary } from "./Levels.js";
 import { Outliner } from "./Outliner.jsx";
 import { Inspector } from "./Inspector.jsx";
@@ -97,6 +97,7 @@ function Preview()
   const [Journals, AssignJournals] = useState({});
   const [LeftWidth, AssignLeftWidth] = useState(278);
   const [RightWidth, AssignRightWidth] = useState(338);
+  const [LoadedLayers, AssignLoadedLayers] = useState({});
   const [Switching, AssignSwitching] = useState(false);
   const [Panel, AssignPanel] = useState(null);
   const Workspace = Workspaces.find((Each) => Each.Key === Current) || Workspaces[0];
@@ -104,7 +105,21 @@ function Preview()
   const PieceId = ScenePicks[LevelKey];
   const Found = PieceId?.startsWith("piece:") ? Level.Pieces.find((Each) => "piece:" + Each.Name === PieceId) : null;
   const Piece = Found && { ...Found, Name: Numbers[`Scene|${LevelKey}/${PieceId}|name`] ?? Found.Name };
-  const Ctx = { Level, Selection: Piece };
+  // Outliner layers: collections this workspace can load (Scene can load any). Membership comes from each piece's saved
+  // "col:<Key>" override (assigned in the Scene inspector) falling back to the collection's category seed.
+  const MembersOf = (Col) => Level.Pieces.filter((Each) => InCollection(Each, Col, Numbers[`Scene|${LevelKey}/piece:${Each.Name}|col:${Col.Key}`]));
+  const LayersFor = Workspace.Key === "Scene" ? Collections : Collections.filter((Each) => Each.Workspace === Workspace.Key);
+  const LayerStateKey = Workspace.Key + "/" + LevelKey;
+  const LoadedCol = LayersFor.find((Each) => Each.Key === LoadedLayers[LayerStateKey]) || null;
+  const CollectionCounts = Object.fromEntries(Collections.map((Col) => [Col.Key, MembersOf(Col).length]));
+  const CollectionMembers = Object.fromEntries(Collections.map((Col) => [Col.Key, MembersOf(Col).map((Each) => "piece:" + Each.Name)]));
+  const Ctx = {
+    Level,
+    Selection: Piece,
+    CollectionCounts,
+    CollectionMembers,
+    Collection: LoadedCol && { ...LoadedCol, Members: MembersOf(LoadedCol) },
+  };
   const Dock = DockOf(Workspace);
   const Scope = (RowId) => (Workspace.Key === "Scene" ? LevelKey + "/" : "") + RowId;
   const Stack = Workspace.Key + (Workspace.Key === "Scene" ? "/" + LevelKey : "");
@@ -119,7 +134,7 @@ function Preview()
     if (!Order) return Fresh;
     const Placed = Order.map((Saved) => { const Each = Fresh.find((Row) => Row.Id === Saved.Id); return Each && { ...Each, Depth: Saved.Depth }; }).filter(Boolean);
     return [...Placed, ...Fresh.filter((Row) => !Order.some((Saved) => Saved.Id === Row.Id))];
-  }, [Dock, LevelKey, Orders, Copies, Removed, Stack, Piece?.Name]);
+  }, [Dock, LevelKey, Orders, Copies, Removed, Stack, Piece?.Name, LoadedCol, Numbers]);
   const SelectedId = Workspace.Key === "Scene" ? PieceId ?? null : Picks[Workspace.Key] ?? Rows.find((Each) => !Each.Folder)?.Id;
   const Selected = Rows.find((Each) => Each.Id === SelectedId) || null;
   const Select = (RowId) =>
@@ -246,7 +261,12 @@ function Preview()
           <div className="app alloy-themed alloy-material tp-alloy pv-alloy pv-left" style={{ width: LeftWidth }}>
             <Outliner key={Stack} Workspace={Workspace} Dock={Dock} Ctx={Ctx} Rows={Rows} Selected={SelectedId} Select={Select} ReadRow={ReadRow} NameOf={NameOf}
               Hidden={HiddenHere} ToggleHidden={ToggleHidden} Locked={LockedHere} ToggleLocked={ToggleLocked} Move={Move} Shift={Shift} Copy={CopyRow} Remove={Remove}
-              Width={LeftWidth} AssignWidth={AssignLeftWidth} />
+              Width={LeftWidth} AssignWidth={AssignLeftWidth}
+              Layers={{
+                List: LayersFor.map((Col) => ({ ...Col, Count: CollectionCounts[Col.Key] })),
+                Loaded: LoadedCol && { ...LoadedCol, Count: CollectionCounts[LoadedCol.Key] },
+                Load: (Key) => AssignLoadedLayers((Previous) => ({ ...Previous, [LayerStateKey]: Key })),
+              }} />
           </div>
         )}
         <section className="pv-dock pv-centre">
@@ -286,7 +306,7 @@ function Preview()
               Read={(Key, Start) => ReadRow(Selected.Id, Key, Start)} Write={(Key, Next, Text) => WriteRow(Selected.Id, Key, Next, Text)} Reset={() => ResetRow(Selected.Id)}
               Hidden={HiddenHere} ToggleHidden={ToggleHidden} Locked={LockedHere} ToggleLocked={ToggleLocked}
               Journal={Journal} Undo={() => Travel(Journal.Cursor - 1)} Redo={() => Travel(Journal.Cursor + 1)} Restore={Travel}
-              Width={RightWidth} AssignWidth={AssignRightWidth} />
+              Select={Select} Width={RightWidth} AssignWidth={AssignRightWidth} />
           </div>
         )}
       </div>

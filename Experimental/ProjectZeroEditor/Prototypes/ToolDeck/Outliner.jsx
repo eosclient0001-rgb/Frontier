@@ -34,13 +34,13 @@ export function Thumb({ Look, Read = (Key, Start) => Start, Start = {}, Size = 3
   }
   const Symbol = Look.Folder ? (Open ? FolderOpen : Folder) : Look.Symbol;
   return (
-    <span className={"tp-type-icon tp-type-" + (Look.Folder ? "folder" : "material")} style={{ width: Size, height: Size, "--type-color": ToneOf(Look.Folder ? "Folder" : Look.Type) }} aria-hidden="true">
+    <span className={"tp-type-icon tp-type-" + (Look.Folder ? "folder" : "material")} style={{ width: Size, height: Size, "--type-color": Look.Tint || ToneOf(Look.Folder ? "Folder" : Look.Type) }} aria-hidden="true">
       {Symbol && <Symbol size={Size * 0.5} strokeWidth={1.5} />}
     </span>
   );
 }
 
-export function Outliner({ Workspace, Dock, Ctx, Rows, Selected, Select, ReadRow, NameOf, Hidden, ToggleHidden, Locked, ToggleLocked, Move, Shift, Copy: CopyRow, Remove, Width, AssignWidth })
+export function Outliner({ Workspace, Dock, Ctx, Rows, Selected, Select, ReadRow, NameOf, Hidden, ToggleHidden, Locked, ToggleLocked, Move, Shift, Copy: CopyRow, Remove, Width, AssignWidth, Layers = null })
 {
   const [Query, AssignQuery] = useState("");
   const [Folded, AssignFolded] = useState({});
@@ -48,6 +48,8 @@ export function Outliner({ Workspace, Dock, Ctx, Rows, Selected, Select, ReadRow
   const [Dragging, AssignDragging] = useState(null);
   const [Over, AssignOver] = useState(null);
   const [Opened, AssignOpened] = useState(false);
+  const [Chooser, AssignChooser] = useState(false);
+  const [LayerNeedle, AssignLayerNeedle] = useState("");
   const List = useRef(null);
   const Needle = Query.trim().toLowerCase();
   const Leaves = Rows.filter((Each) => !Each.Folder);
@@ -132,6 +134,35 @@ export function Outliner({ Workspace, Dock, Ctx, Rows, Selected, Select, ReadRow
       <div className="tp-layer-search">
         <label><Search size={14} /><input aria-label={"Find in " + Dock.Title} placeholder={Dock.Find || "Find a row…"} value={Query} onChange={(Event) => AssignQuery(Event.target.value)} /></label>
       </div>
+      {Layers && Layers.List.length > 0 && (
+        <div className="ol-loader">
+          <button type="button" className={"ol-layer" + (Chooser ? " open" : "")} aria-haspopup="listbox" aria-expanded={Chooser} title="Load a layer (a collection assigned in the Scene workspace); the outliner then lists only its pieces" onClick={() => AssignChooser(!Chooser)}>
+            <span className="ol-layer-tint" style={{ background: Layers.Loaded ? Layers.Loaded.Tint : "#3a3a3a" }} />
+            <span className="ol-layer-name">
+              <strong>{Layers.Loaded ? Layers.Loaded.Name : "Whole level"}</strong>
+              <small>{Layers.Loaded ? `${Layers.Loaded.Count} piece${Layers.Loaded.Count === 1 ? "" : "s"} in this layer` : `${Layers.List.length} layer${Layers.List.length === 1 ? "" : "s"} available`}</small>
+            </span>
+            <ChevronDown size={12} />
+          </button>
+          {Chooser && (
+            <div className="ol-chooser" role="listbox" aria-label={"Layers for " + Workspace.Label}>
+              {Layers.List.length > 4 && (
+                <label className="ol-chooser-find"><Search size={11} /><input autoFocus aria-label="Filter layers" placeholder="Filter layers…" value={LayerNeedle} onChange={(Event) => AssignLayerNeedle(Event.target.value)} /></label>
+              )}
+              <button type="button" role="option" aria-selected={!Layers.Loaded} className={"ol-chooser-row" + (!Layers.Loaded ? " on" : "")} onClick={() => { Layers.Load(null); AssignChooser(false); AssignLayerNeedle(""); }}>
+                <span className="ol-layer-tint" style={{ background: "#3a3a3a" }} />
+                <span><strong>Whole level</strong><small>every piece</small></span>
+              </button>
+              {Layers.List.filter((Each) => !LayerNeedle.trim() || Each.Name.toLowerCase().includes(LayerNeedle.trim().toLowerCase())).map((Each) => (
+                <button key={Each.Key} type="button" role="option" aria-selected={Layers.Loaded?.Key === Each.Key} className={"ol-chooser-row" + (Layers.Loaded?.Key === Each.Key ? " on" : "")} onClick={() => { Layers.Load(Each.Key); AssignChooser(false); AssignLayerNeedle(""); }}>
+                  <span className="ol-layer-tint" style={{ background: Each.Tint }} />
+                  <span><strong>{Each.Name}</strong><small>{Each.Count} piece{Each.Count === 1 ? "" : "s"}{Workspace.Key === "Scene" ? " · " + Each.Workspace : ""}</small></span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <div className="tp-layer-order"><span>{Dock.Order || (Dock.Reorder ? "TOP → BOTTOM" : "BY FOLDER")}</span><span>{Shown.filter((Each) => !Each.Folder).length} shown</span></div>
       <div className={"tp-layer-list " + (Dragging ? "is-layer-dragging" : "")} role="tree" aria-label={Dock.Title} ref={List} onKeyDown={Steer}>
         {Shown.map((Each) =>

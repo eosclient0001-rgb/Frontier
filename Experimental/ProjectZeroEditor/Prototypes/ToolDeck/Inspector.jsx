@@ -17,6 +17,8 @@ import {
 import { Fields, Shown } from "./Fields.jsx";
 import { Thumb } from "./Outliner.jsx";
 import { PlantPreview } from "./PlantPreview.jsx";
+import { ChannelCards } from "./Channels.jsx";
+import { FolderInspector } from "./FolderInspector.jsx";
 
 const Clock = (Time) => new Date(Time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
@@ -88,11 +90,16 @@ function Timeline({ Journal, Chosen, NameOf, Undo, Redo, Restore })
   );
 }
 
-export function Inspector({ Workspace, Dock, Ctx, Chosen, Rows, Read, Write, Reset, NameOf, Hidden, ToggleHidden, Locked, ToggleLocked, Journal, Undo, Redo, Restore, Width, AssignWidth })
+export function Inspector({ Workspace, Dock, Ctx, Chosen, Rows, Read, Write, Reset, NameOf, Hidden, ToggleHidden, Locked, ToggleLocked, Journal, Undo, Redo, Restore, Width, AssignWidth, Select = null })
 {
   const [Tab, AssignTab] = useState("inspector");
   const Type = Chosen ? Dock.Types[Chosen.Type] || { Label: Chosen.Type, Sections: [] } : null;
-  const Sections = Type ? (Type.SectionsOf ? Type.SectionsOf(Chosen) : Type.Sections) : [];
+  const Sections = Type ? (Type.SectionsOf ? Type.SectionsOf(Chosen, Ctx) : Type.Sections) : [];
+  // A folder or a Scene collection is inspected as a manifest (the Project Zero editor's folder inspector), not as loose fields.
+  const Manifest = Chosen && (Chosen.Folder || Chosen.Type === "Collection");
+  const Members = Manifest
+    ? (Dock.Members?.(Chosen, Rows, Ctx) ?? (() => { const At = Rows.indexOf(Chosen), Out = []; for (let Next = At + 1; Next < Rows.length && !Rows[Next].Folder && Rows[Next].Depth > 0; Next++) Out.push({ Row: Rows[Next], Depth: 1 }); return Out; })())
+    : [];
   const Labels = Object.fromEntries(Sections.flatMap((Section) => Section.Fields.map((Field) => [Field.Key, Field])));
   const Keep = (Key, Next) =>
   {
@@ -164,6 +171,10 @@ export function Inspector({ Workspace, Dock, Ctx, Chosen, Rows, Read, Write, Res
               </label>
               {Shut && <p className="tp-block-note">Locked in the {Dock.Title} list. Unlock it to change its numbers.</p>}
             </section>
+            {Manifest ? (
+              <FolderInspector Chosen={Chosen} Name={Name} Members={Members} Hidden={Hidden} ToggleHidden={ToggleHidden} Select={Select || (() => {})} Read={Read} Write={Keep} Locked={Shut} />
+            ) : (
+              <>
             <Preview Spec={Spec} Chosen={Chosen} Read={Read} Warm={Accent() === "warm"} />
             {Tallies.length > 0 && (
               <section className="tp-property-block">
@@ -181,10 +192,14 @@ export function Inspector({ Workspace, Dock, Ctx, Chosen, Rows, Read, Write, Res
             {Sections.map((Section) => (
               <section key={Section.Label} className="tp-property-block">
                 <h2><i className={Accent()} />{Section.Label} <small>{Section.Note || `${Section.Fields.length} setting${Section.Fields.length === 1 ? "" : "s"}`}</small></h2>
-                <Fields List={Section.Fields} Read={Read} Write={Keep} Locked={Shut} />
+                {Section.Fields.some((Field) => Field.Type === "Channels")
+                  ? <ChannelCards Read={Read} Write={Keep} Locked={Shut} />
+                  : <Fields List={Section.Fields} Read={Read} Write={Keep} Locked={Shut} />}
               </section>
             ))}
             <div className="tp-closing-note"><CircleHelp size={13} /><p>{Workspace.Note}. Right-click the viewport for the active tool's own settings; every change here is kept per workspace and listed under History.</p></div>
+              </>
+            )}
           </div>
         )}
         <footer className="tp-inspector-footer"><span><span className="tp-little-dot" /> {Type ? Type.Label : Workspace.Label}</span><small>{!Chosen ? "Idle" : Shut ? "Locked" : "Editable"}</small></footer>

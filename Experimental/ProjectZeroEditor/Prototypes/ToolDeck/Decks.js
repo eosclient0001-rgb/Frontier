@@ -240,6 +240,76 @@ export const Workspaces = [
     ],
   },
   {
+    Key: "Pattern", Label: "Pattern", Symbol: LayoutGrid, Shelf: "Surface", Note: "Tile procedural motifs into pattern layers",
+    Debug: ["Final", "Motif", "Tiling", "Mask", "Colours"],
+    Groups: [
+      G("motif", "Motif", 1, [
+        T("Pick motif", MousePointer2, "Click a motif in the library", { Shortcut: "Q" }),
+        T("Weave", LayoutGrid, "Over-under weave motif"),
+        T("Tiles", Grid2x2, "Diamond tile motif"),
+        T("Braid", Spline, "Interlocked braid motif"),
+        T("Lattice", Hexagon, "Honeycomb lattice motif"),
+      ]),
+      G("arrange", "Arrange", 1, [
+        T("Scale", Scaling, "Size the motif"),
+        T("Rotate", RotateCw, "Turn the motif"),
+        T("Offset", Move, "Slide the tiling"),
+        Toggle("Mirror", FlipHorizontal2, "Mirror alternate tiles"),
+      ]),
+      G("colour", "Colour", 2, [
+        T("Recolour", Pipette, "Pick a colour from the surface", { Shortcut: "I" }),
+        Command("Swap colours", ArrowLeftRight, "Swap motif and ground"),
+        Command("Randomise", Dices, "Reroll the palette"),
+      ]),
+      G("layers", "Layers", 2, [
+        Command("New pattern", LayoutGrid, "Add a pattern layer"),
+        Command("Fill", PaintBucket, "Add a fill layer"),
+        Command("Mask", SquareDashed, "Mask the active layer"),
+        Command("Merge down", Merge, "Merge into the layer below"),
+      ]),
+      G("output", "Output", 3, [
+        T("Resolution", Scan, "Pattern texture size"),
+        Toggle("Tile preview", Grid2x2, "Preview a 3 × 3 tile", { On: true }),
+        Command("Export", Download, "Write the pattern"),
+      ]),
+    ],
+  },
+  {
+    Key: "Stamp", Label: "Stamp", Symbol: Stamp, Shelf: "Surface", Note: "Stamp shapes and images onto the surface",
+    Debug: ["Final", "Stamp", "Spacing", "Mask"],
+    Groups: [
+      G("stamp", "Stamp", 1, [
+        T("Stamp", Stamp, "Stamp the shape at each dab", { Shortcut: "B" }),
+        T("Eraser", Eraser, "Erase stamped paint", { Shortcut: "E" }),
+        T("Smudge", Fingerprint, "Push stamps along the stroke"),
+        T("Clone", Copy, "Stamp from a source point"),
+      ]),
+      G("shape", "Shape", 1, [
+        T("Round", Circle, "Soft round stamp"),
+        T("Square", Square, "Hard square stamp"),
+        T("Star", Diamond, "Faceted star stamp"),
+        T("Splatter", SprayCan, "Splatter stamp"),
+        T("Custom", Image, "Stamp an imported image"),
+      ]),
+      G("placement", "Placement", 2, [
+        T("Size", Scaling, "Stamp size"),
+        T("Angle", Rotate3d, "Stamp angle"),
+        T("Spacing", Ruler, "Gap between dabs"),
+        Toggle("Scatter", Dices, "Jitter each dab"),
+      ]),
+      G("channels", "Channels", 2, [
+        Toggle("Colour", Droplet, "Stamp into albedo", { On: true }),
+        Toggle("Roughness", CircleDashed, "Stamp into roughness"),
+        Toggle("Height", Mountain, "Stamp into height"),
+      ]),
+      G("library", "Library", 3, [
+        Command("Save stamp", Save, "Keep the current shape as a stamp"),
+        Command("Browse", Library, "Open the stamp library"),
+        Command("Import image", FileImage, "Use an image as a stamp"),
+      ]),
+    ],
+  },
+  {
     Key: "Bake", Label: "Texture baking", Symbol: Flame, Shelf: "Surface", Note: "Bake masks and detail into textures",
     Debug: ["Result", "Low", "High", "Cage", "Ray hits", "Errors"],
     Groups: [

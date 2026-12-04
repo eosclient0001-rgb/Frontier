@@ -16,6 +16,24 @@ export const Folders = [
   { Key: "Cameras", Holds: ["Camera"] },
 ];
 
+// ---------------------------------------------------------------------------------------------------- collections (outliner layers)
+
+// A collection is a named layer of scene pieces that another workspace's outliner can load: assign pieces in the Scene workspace
+// (each piece's Collections section), then load the layer in e.g. UV to work on only those pieces. Holds seeds the membership by
+// category; a piece's "col:<Key>" number overrides it. Tint follows Alloy's layer-type colours.
+const C = (Key, Name, Workspace, Holds, Tint) => ({ Key, Name, Workspace, Holds, Tint });
+export const Collections = [
+  C("uv-vehicles", "UV · Vehicles", "UV", ["Vehicle"], "#c4aa7a"),
+  C("uv-props", "UV · Props", "UV", ["Prop"], "#779cd1"),
+  C("uv-world", "UV · World", "UV", ["Landscape", "Foliage", "Fluid"], "#78ab96"),
+  C("paint-bodywork", "Paint · Bodywork", "Paint", ["Vehicle"], "#d79564"),
+  C("paint-props", "Paint · Props", "Paint", ["Prop"], "#aa98d0"),
+  C("material-vehicles", "Material · Vehicles", "Material", ["Vehicle"], "#bfac88"),
+  C("bake-vehicles", "Bake · Vehicles", "Bake", ["Vehicle"], "#d79564"),
+];
+// Membership: the saved per-piece override wins; otherwise the collection's category seed decides.
+export const InCollection = (Piece, Collection, Saved) => Saved !== undefined ? !!Saved : Collection.Holds.includes(Piece.Category);
+
 const Cameras = [P("Chase camera", "Camera", "FilmCamera", "35 mm · f/2.8"), P("Trackside camera", "Camera", "DigitalCamera", "85 mm · f/4", { focal: 85, aperture: 4 })];
 
 export const Levels = [
