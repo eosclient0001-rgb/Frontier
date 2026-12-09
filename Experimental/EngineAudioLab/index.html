@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Frontier · Engine Audio Lab</title>
+<style>
+  :root {
+    --bg: #08090b; --panel: #101114; --panel-2: #141519; --line: rgba(255,255,255,.07);
+    --text: #e8e9ea; --dim: #9a9da3; --faint: #5c5f66; --accent: #e8e9ea;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #App { display: grid; grid-template-rows: 54px 1fr 30px; height: 100vh; }
+  /* ── header ─────────────────────────────── */
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  header .mark { font-weight: 700; letter-spacing: .14em; font-size: 13px; }
+  header .mark em { font-style: normal; color: var(--accent); }
+  header .sub { font-size: 11px; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
+  header .spacer { flex: 1; }
+  #Status {
+    font-family: var(--mono); font-size: 11px; color: var(--dim);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--panel-2);
+  }
+  #Status.on { color: #7ee2a0; border-color: rgba(126,226,160,.25); }
+  /* ── main grid ──────────────────────────── */
+  main { display: grid; grid-template-columns: 264px 1fr 308px; min-height: 0; }
+  aside, section.stage, section.synth { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2a2c31 transparent; }
+  aside { border-right: 1px solid var(--line); background: var(--panel); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  aside h2, .synth h2 { font-size: 10px; letter-spacing: .18em; color: var(--faint); text-transform: uppercase; margin: 4px 2px 6px; }
+  .car {
+    display: flex; gap: 10px; align-items: center; text-align: left;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 12px; cursor: pointer; color: var(--text); transition: border-color .15s, background .15s;
+  }
+  .car:hover { border-color: rgba(255,255,255,.16); }
+  .car.active { border-color: var(--car, #888); background: color-mix(in srgb, var(--car, #888) 10%, var(--panel-2)); }
+  .car .chip { width: 4px; align-self: stretch; border-radius: 2px; background: var(--car, #888); flex: none; }
+  .car .meta { display: flex; flex-direction: column; gap: 2px; }
+  .car .name { font-size: 13px; font-weight: 600; }
+  .car .spec { font-size: 10px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; }
+  aside .note { margin-top: auto; font-size: 10.5px; color: var(--faint); line-height: 1.5; padding: 8px 2px; }
+  /* ── centre stage ───────────────────────── */
+  section.stage { display: flex; flex-direction: column; align-items: center; padding: 18px 22px 14px; gap: 14px; }
+  .dials { display: flex; gap: 18px; align-items: center; justify-content: center; width: 100%; }
+  #Tach { width: min(340px, 38vh); height: min(340px, 38vh); }
+  .readouts { display: flex; flex-direction: column; gap: 10px; min-width: 170px; }
+  .readout { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .readout .k { font-size: 9.5px; letter-spacing: .16em; color: var(--faint); text-transform: uppercase; }
+  .readout .v { font-family: var(--mono); font-size: 24px; font-weight: 600; margin-top: 2px; }
+  .readout .v small { font-size: 11px; color: var(--dim); font-weight: 400; }
+  .scopes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; flex: 1; min-height: 120px; }
+  .scope { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; position: relative; overflow: hidden; min-height: 110px; }
+  .scope span { position: absolute; top: 8px; left: 12px; font-size: 9.5px; letter-spacing: .16em; color: var(--faint); text-transform: uppercase; z-index: 1; }
+  .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* ── transport ──────────────────────────── */
+  .transport {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px;
+  }
+  .tbtn {
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 10px 16px; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    cursor: pointer; transition: all .15s; font-family: inherit; white-space: nowrap;
+  }
+  .tbtn:hover { border-color: rgba(255,255,255,.2); }
+  .tbtn.primary { background: var(--accent); color: #0a0a0c; border-color: transparent; min-width: 128px; }
+  .tbtn.primary.running { background: #e5484d; color: #fff; }
+  .tbtn.small { padding: 10px 12px; font-family: var(--mono); }
+  .slider-wrap { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 120px; }
+  .slider-wrap .lab { display: flex; justify-content: space-between; font-size: 9.5px; letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+  .slider-wrap .lab b { color: var(--dim); font-family: var(--mono); font-weight: 500; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: #26282d; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--text); margin-top: -5px; border: none;
+  }
+  input[type=range]::-moz-range-track { height: 5px; border-radius: 3px; background: #26282d; }
+  input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--text); border: none; }
+  .gear-ind { font-family: var(--mono); font-size: 20px; font-weight: 700; min-width: 30px; text-align: center; }
+  /* ── synthesis panel ────────────────────── */
+  section.synth { border-left: 1px solid var(--line); background: var(--panel); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .layer { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  .layer .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .layer .nm { font-size: 11.5px; font-weight: 600; }
+  .layer .vl { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .layer .hint { font-size: 9.5px; color: var(--faint); margin-top: 1px; }
+  .toggles { display: flex; flex-direction: column; gap: 6px; }
+  .tog { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 7px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; font-size: 11.5px; }
+  .tog input { display: none; }
+  .tog .sw { width: 26px; height: 15px; border-radius: 8px; background: #2a2c31; position: relative; transition: background .15s; flex: none; }
+  .tog .sw::after { content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #888; top: 2px; left: 2px; transition: all .15s; }
+  .tog input:checked + .sw { background: color-mix(in srgb, var(--accent) 45%, #2a2c31); }
+  .tog input:checked + .sw::after { left: 13px; background: #fff; }
+  .tog span { color: var(--text); }
+  .tog .dim { color: var(--faint); font-size: 10px; margin-left: auto; }
+  /* ── footer ─────────────────────────────── */
+  footer {
+    display: flex; align-items: center; gap: 18px; padding: 0 16px;
+    border-top: 1px solid var(--line); background: var(--panel);
+    font-size: 10.5px; color: var(--faint);
+  }
+  footer b { color: var(--dim); font-weight: 500; }
+  kbd { font-family: var(--mono); font-size: 9.5px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; background: var(--panel-2); color: var(--dim); }
+</style>
+</head>
+<body>
+<div id="App">
+  <header>
+    <div class="mark">FRONTIER <em>·</em> ENGINE AUDIO LAB</div>
+    <div class="sub">procedural Web Audio · order-based synthesis + physical exhaust pipes</div>
+    <div class="spacer"></div>
+    <div id="Status">engine off</div>
+  </header>
+
+  <main>
+    <aside>
+      <h2>Vehicle</h2>
+      <div id="Cars" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="note">
+        Each engine is synthesised live: crank-order harmonics for the block,
+        per-cylinder pressure pulses into two modelled exhaust pipes (one per bank),
+        intake formants, valve gear and forced induction.
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="dials">
+        <canvas id="Tach" width="680" height="680"></canvas>
+        <div class="readouts">
+          <div class="readout"><div class="k">Speed</div><div class="v" id="RoSpeed">0 <small>km/h</small></div></div>
+          <div class="readout"><div class="k">Firing rate</div><div class="v" id="RoFire">0 <small>Hz</small></div></div>
+          <div class="readout"><div class="k">Boost</div><div class="v" id="RoBoost">—</div></div>
+        </div>
+      </div>
+      <div class="scopes">
+        <div class="scope"><span>Waveform</span><canvas id="Scope"></canvas></div>
+        <div class="scope"><span>Spectrum</span><canvas id="Spectrum"></canvas></div>
+      </div>
+      <div class="transport">
+        <button class="tbtn primary" id="BtnStart">Start engine</button>
+        <div class="slider-wrap">
+          <div class="lab"><span>Throttle</span><b id="ThrVal">0%</b></div>
+          <input type="range" id="Throttle" min="0" max="100" value="0" />
+        </div>
+        <div class="slider-wrap" style="max-width:130px">
+          <div class="lab"><span>Brake</span><b id="BrkVal">0%</b></div>
+          <input type="range" id="Brake" min="0" max="100" value="0" />
+        </div>
+        <button class="tbtn small" id="GearDown">−</button>
+        <div class="gear-ind" id="GearInd">1</div>
+        <button class="tbtn small" id="GearUp">+</button>
+        <label class="tog" style="border:none;background:none;padding:0">
+          <input type="checkbox" id="AutoGear" checked /><span class="sw"></span><span>Auto</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="synth">
+      <h2>Synthesis layers</h2>
+      <div id="Layers" style="display:flex;flex-direction:column;gap:8px"></div>
+      <h2 style="margin-top:10px">Events</h2>
+      <div class="toggles" id="Toggles"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span><b>Keys</b> <kbd>↑</kbd> throttle · <kbd>↓</kbd> brake · <kbd>A</kbd>/<kbd>Z</kbd> gear · <kbd>Space</kbd> start/stop</span>
+    <span style="margin-left:auto">ours — Frontier Experimental · compare with REVSIM (theirs)</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════════════════
+   Frontier Engine Audio Lab — 100% procedural, single file, Web Audio.
+
+   Synthesis architecture (deliberately different from the reference build):
+     · Engine block tone  = crank-order additive synthesis (half & whole orders)
+     · Exhaust voice      = per-cylinder N-wave pressure pulses fired into two
+                            damped feedback-delay "pipes" (one per bank), each
+                            with 3 fixed odd-mode formant resonators
+     · Cross-plane lope   = physically uneven firing intervals per bank
+     · Intake             = higher formant pair driven by cam orders, load² gain
+     · Mechanical         = valve clicks at firing events + timing-drive whine
+     · Turbo              = first-order boost lag, compressor whine, lift flutter
+     · Supercharger       = fixed-ratio straight-cut gear whine
+     · EV                 = PWM inverter sidebands + reduction-gear whine
+   ════════════════════════════════════════════════════════════════════════════ */
+
+const CARS = [
+  { key: "v12",  name: "V12 Stradale",   spec: "12 cyl · naturally aspirated", color: "#e5484d",
+    cylinders: 12, idle: 950,  redline: 8900, max: 9250, pattern: "even",
+    pipeLen: 0.62, pipeFb: 0.30, orders: [0.10,0.22,0.14,0.30,0.16,0.36,0.22,0.40,0.30,0.34,0.20,0.85,0.34,0.10],
+    pulse: 0.50, pipe: 0.55, intake: 0.34, mech: 0.20, induction: "none", gears: [3.2,2.2,1.65,1.3,1.08,0.9,0.78] },
+  { key: "v10",  name: "V10 Bruiser",    spec: "10 cyl · odd-fire", color: "#f76b15",
+    cylinders: 10, idle: 780,  redline: 5900, max: 6200, pattern: "odd90",
+    pipeLen: 0.95, pipeFb: 0.36, orders: [0.16,0.5,0.3,0.55,0.34,0.5,0.4,0.42,0.24,0.7,0.3,0.08],
+    pulse: 0.72, pipe: 0.62, intake: 0.30, mech: 0.26, induction: "none", gears: [3.4,2.3,1.7,1.3,1.0,0.8] },
+  { key: "hemi", name: "Blown Hemi",     spec: "8 cyl · supercharged", color: "#b16ae8",
+    cylinders: 8,  idle: 820,  redline: 5900, max: 6400, pattern: "crossplane",
+    pipeLen: 1.05, pipeFb: 0.38, orders: [0.5,0.9,0.42,0.7,0.34,0.5,0.26,0.55,0.24,0.10],
+    pulse: 0.85, pipe: 0.66, intake: 0.22, mech: 0.30, induction: "sc", scRatio: 2.6, gears: [3.6,2.4,1.75,1.35,1.0,0.78] },
+  { key: "ttv6", name: "Twin-Turbo V6",  spec: "6 cyl · twin turbo", color: "#46a0f8",
+    cylinders: 6,  idle: 900,  redline: 6900, max: 7300, pattern: "even",
+    pipeLen: 0.80, pipeFb: 0.32, orders: [0.12,0.3,0.24,0.6,0.34,0.55,0.30,0.36,0.22,0.14,0.1],
+    pulse: 0.60, pipe: 0.58, intake: 0.30, mech: 0.24, induction: "turbo", gears: [3.5,2.3,1.68,1.28,1.0,0.82] },
+  { key: "fpv8", name: "Flat-Plane V8",  spec: "8 cyl · flat-plane scream", color: "#3dd68c",
+    cylinders: 8,  idle: 1000, redline: 8400, max: 8700, pattern: "flatplane",
+    pipeLen: 0.70, pipeFb: 0.28, orders: [0.08,0.18,0.14,0.5,0.26,0.62,0.4,0.72,0.42,0.3,0.18,0.12],
+    pulse: 0.55, pipe: 0.52, intake: 0.38, mech: 0.22, induction: "none", gears: [3.3,2.25,1.7,1.32,1.08,0.9,0.76] },
+  { key: "ev",   name: "EV Dual-Motor",  spec: "electric · 2-speed", color: "#8b8ef8",
+    cylinders: 0,  idle: 0,    redline: 15500, max: 16000, pattern: "ev",
+    pipeLen: 0, pipeFb: 0, orders: [], pulse: 0, pipe: 0, intake: 0, mech: 0,
+    induction: "ev", polePairs: 4, gearReduction: 9.3, pwm: 9200, gears: [8.2, 5.4] },
+];
+
+/* ── AudioWorklet source ─────────────────────────────────────────────────── */
+const WORKLET = `
+class FrontierEngine extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.cfg = null;
+    this.rpm = 0; this.load = 0; this.boost = 0; this.cranking = 0;
+    this.theta = 0;                    // crank angle, cycles (1 cycle = 1 rev)
+    this.fireTimer = 0; this.fireStep = 0;
+    this.pulses = [];                  // live N-wave pulses {t, bank, amp}
+    this.pipeL = null; this.pipeR = null;
+    this.flutter = 0; this.prevLoad = 0;
+    this.layers = { pulse: 1, pipe: 1, intake: 1, mech: 1, induction: 1, road: 1 };
+    this.opts = { pops: true, flutter: true, blip: true };
+    this.evPhase = 0;
+    this.rng = () => (Math.random() * 2 - 1);
+
+    this.port.onmessage = (e) => {
+      const d = e.data;
+      if (d.type === "config") { this.cfg = d.config; this.setupPipes(); this.theta = 0; this.fireTimer = 0; this.fireStep = 0; this.pulses = []; this.boost = 0; }
+      if (d.type === "state")  { this.rpm = d.rpm; this.load = d.load; this.cranking = d.cranking; this.speed = d.speed || 0; }
+      if (d.type === "layers") { Object.assign(this.layers, d.layers); }
+      if (d.type === "opts")   { Object.assign(this.opts, d.opts); }
+      if (d.type === "blip")   { if (this.opts.blip) this.blipT = 0.16; }
+      if (d.type === "pop")    { this.makePop(); }
+    };
+    this.blipT = 0;
+    this.popQueue = [];
+  }
+
+  setupPipes() {
+    const mk = (len, fb) => {
+      if (!len) return null;
+      const n = Math.max(8, Math.round(sampleRate * (2 * len / 343)));
+      return { buf: new Float32Array(n), n, i: 0, fb, lp: 0, damp: 0.35 };
+    };
+    this.pipeL = mk(this.cfg.pipeLen, this.cfg.pipeFb);
+    this.pipeR = mk(this.cfg.pipeLen * 1.02, this.cfg.pipeFb); // slight L/R detune = width
+    // Odd-mode pipe formants (closed pipe): f = (2m+1) * 343 / (4L)
+    const base = 343 / (4 * Math.max(0.3, this.cfg.pipeLen || 1));
+    this.formants = [1, 3, 5].map(m => this.biquad(base * m, 7 + m * 2));
+    this.intakeF = [4.2, 9.5].map(m => this.biquad(base * m, 5));
+    this.muffler = { l: 0, r: 0, a: 0.22 }; // one-pole LP
+  }
+
+  biquad(freq, q) { // bandpass, constant skirt gain
+    const w = 2 * Math.PI * Math.min(freq, sampleRate * 0.45) / sampleRate;
+    const alpha = Math.sin(w) / (2 * q);
+    const b0 = alpha, b1 = 0, b2 = -alpha, a0 = 1 + alpha, a1 = -2 * Math.cos(w), a2 = 1 - alpha;
+    return { b0: b0/a0, b1: b1/a0, b2: b2/a0, a1: a1/a0, a2: a2/a0, x1:0,x2:0,y1:0,y2:0, x1r:0,x2r:0,y1r:0,y2r:0 };
+  }
+  bqL(f, x) { const y = f.b0*x + f.b1*f.x1 + f.b2*f.x2 - f.a1*f.y1 - f.a2*f.y2; f.x2=f.x1; f.x1=x; f.y2=f.y1; f.y1=y; return y; }
+  bqR(f, x) { const y = f.b0*x + f.b1*f.x1r + f.b2*f.x2r - f.a1*f.y1r - f.a2*f.y2r; f.x2r=f.x1r; f.x1r=x; f.y2r=f.y1r; f.y1r=y; return y; }
+
+  makePop() { this.popQueue.push({ t: 0, f: 70 + Math.random() * 60 }); }
+
+  // Firing interval pattern: returns interval (in crank cycles) and bank (0=L,1=R)
+  nextFire() {
+    const c = this.cfg, cyl = c.cylinders, s = this.fireStep;
+    let interval = 2 / cyl; // 4-stroke: one firing per cylinder per 2 revs
+    let bank;
+    if (c.pattern === "crossplane") {
+      // V8 cross-plane: per bank pulses arrive 90-180-270-180° → 0.125/0.25/0.375 alternation
+      const pat = [0.75, 1.5, 0.75, 1.0, 0.75, 1.5, 0.75, 1.0]; // × even interval
+      interval *= pat[s % 8];
+      bank = (s % 4 < 2) ? 0 : 1;
+    } else if (c.pattern === "odd90") {
+      // 90° V10: alternating 90/54° spacing per bank → gentle limp
+      const pat = [0.9, 1.1];
+      interval *= pat[s % 2];
+      bank = s % 2;
+    } else {
+      bank = s % 2; // even / flat-plane: perfectly alternating banks
+    }
+    this.fireStep++;
+    return { interval, bank };
+  }
+
+  process(inputs, outputs) {
+    const out = outputs[0], L = out[0], R = out[1] || out[0];
+    const c = this.cfg;
+    if (!c) return true;
+    const dt = 1 / sampleRate;
+    const isEV = c.pattern === "ev";
+    const crankHz = Math.max(0, this.rpm) / 60;
+    const rpmN = c.max > 0 ? this.rpm / c.max : 0;
+
+    // Block-level order amplitudes: brightness peak climbs with rpm, load adds body
+    const nOrd = c.orders.length;
+    const amps = new Float32Array(nOrd);
+    if (!isEV) {
+      const peak = 2 + rpmN * (nOrd * 0.55);
+      for (let k = 0; k < nOrd; k++) {
+        const d = Math.abs(k - peak);
+        amps[k] = c.orders[k] * (1 + Math.max(0, 1 - d / 5) * 1.1 + this.load * 0.55);
+      }
+    }
+    // Boost target with first-order lag (turbo), instant for SC
+    let boostTarget = 0;
+    if (c.induction === "turbo") boostTarget = Math.min(1, rpmN * this.load * 1.5);
+    if (c.induction === "sc") boostTarget = rpmN * (0.35 + this.load * 0.65);
+    const bTau = c.induction === "turbo" ? 0.55 : 0.12;
+    this.boost += (boostTarget - this.boost) * Math.min(1, (dt * 128) / bTau);
+
+    // Lift-off events
+    if (this.opts.flutter && c.induction === "turbo" && this.prevLoad > 0.65 && this.load < 0.12 && this.boost > 0.4) this.flutter = 0.4;
+    if (this.opts.pops && !isEV && this.prevLoad > 0.55 && this.load < 0.1 && rpmN > 0.45 && Math.random() < 0.5) this.makePop();
+    this.prevLoad = this.load;
+    if (this.blipT > 0) this.blipT -= dt * 128;
+    const effLoad = Math.max(this.load, this.blipT > 0 ? 0.55 : 0);
+    const crankMul = this.cranking ? 0.45 : 1;
+
+    for (let i = 0; i < L.length; i++) {
+      let l = 0, r = 0;
+
+      if (isEV) {
+        /* ── EV: PWM inverter with phase-modulated sidebands + gear whine ── */
+        const motHz = crankHz * c.polePairs;               // electrical fundamental
+        this.evPhase  += motHz / sampleRate;               if (this.evPhase  > 1) this.evPhase  -= 1;
+        this.pwmPhase  = (this.pwmPhase  || 0) + c.pwm / sampleRate;          if (this.pwmPhase  > 1) this.pwmPhase  -= 1;
+        this.gearPhase = (this.gearPhase || 0) + crankHz * c.gearReduction / sampleRate; if (this.gearPhase > 1) this.gearPhase -= 1;
+        const pm    = Math.sin(2 * Math.PI * (this.pwmPhase + 0.35 * Math.sin(2 * Math.PI * this.evPhase))); // carrier + sidebands
+        const fund  = Math.sin(2 * Math.PI * this.evPhase) * 0.5 + Math.sin(4 * Math.PI * this.evPhase) * 0.18;
+        const gearW = Math.sin(2 * Math.PI * this.gearPhase) * 0.3;
+        const awake = Math.min(1, rpmN * 4 + (this.load > 0.02 ? 0.15 : 0));
+        const s = (pm * 0.5 + fund + gearW) * (0.04 + this.load * 0.30) * awake * this.layers.induction;
+        l += s; r += s;
+      } else {
+        /* ── crank-order block tone ── */
+        this.theta += crankHz / sampleRate; if (this.theta > 1e6) this.theta -= 1e6;
+        let block = 0;
+        const twoPiTheta = 2 * Math.PI * this.theta;
+        for (let k = 0; k < nOrd; k++) block += amps[k] * Math.sin(twoPiTheta * (k + 1) * 0.5);
+        // cam-frequency lope (idle hunt) + piston-slap AM at low rpm
+        const camAM = 1 + 0.16 * Math.sin(twoPiTheta * 0.5) * (1.2 - Math.min(1.2, rpmN * 3));
+        block *= 0.10 * camAM * crankMul * this.layers.pulse;
+
+        /* ── firing events → N-wave pulses into the pipes ── */
+        this.fireTimer -= crankHz / sampleRate;
+        if (this.fireTimer <= 0 && crankHz > 0.5) {
+          const f = this.nextFire();
+          this.fireTimer += f.interval * (1 + (Math.random() - 0.5) * 0.06);
+          const amp = (0.5 + effLoad * 0.7) * (this.cranking ? 0.5 : 1) * (this.cranking && Math.random() < 0.25 ? 0.15 : 1);
+          this.pulses.push({ t: 0, bank: f.bank, amp });
+          if (this.pulses.length > 24) this.pulses.shift();
+        }
+        let pl = 0, pr = 0, click = 0;
+        for (let p = this.pulses.length - 1; p >= 0; p--) {
+          const P = this.pulses[p]; P.t += dt;
+          const dur = Math.min(0.028, 26 / Math.max(200, this.rpm * c.cylinders / 12));
+          const x = P.t / dur;
+          if (x > 1) { this.pulses.splice(p, 1); continue; }
+          // N-wave: sharp front, linear blowdown through zero, short rarefaction tail
+          const v = (1 - x) * (1 - x) * (1 - 2.1 * x);
+          if (P.bank === 0) pl += v * P.amp; else pr += v * P.amp;
+          click += (P.t < 0.0025 ? (this.rng()) * (1 - P.t / 0.0025) * P.amp : 0); // valve click
+        }
+        pl *= this.layers.pulse; pr *= this.layers.pulse;
+
+        /* ── exhaust pipes: feedback delay + fixed formants ── */
+        const pipeInL = pl * 0.9 + block * 0.5 + (this.rng()) * effLoad * rpmN * 0.14;
+        const pipeInR = pr * 0.9 + block * 0.5 + (this.rng()) * effLoad * rpmN * 0.14;
+        let pl2 = 0, pr2 = 0;
+        if (this.pipeL) {
+          const dL = this.pipeL, dR = this.pipeR;
+          const dl = dL.buf[dL.i], dr = dR.buf[dR.i];
+          dL.lp += dL.damp * (dl - dL.lp); dR.lp += dR.damp * (dr - dR.lp);
+          dL.buf[dL.i] = pipeInL + dL.lp * dL.fb; dR.buf[dR.i] = pipeInR + dR.lp * dR.fb;
+          dL.i = (dL.i + 1) % dL.n; dR.i = (dR.i + 1) % dR.n;
+          pl2 = dl * 0.9; pr2 = dr * 0.9;
+        }
+        let fl = 0, fr = 0;
+        for (const f of this.formants) { fl += this.bqL(f, pl2); fr += this.bqR(f, pr2); }
+        let exhaust = 1;
+        fl = (pl2 * 0.55 + fl * 2.4) * this.layers.pipe;
+        fr = (pr2 * 0.55 + fr * 2.4) * this.layers.pipe;
+        // muffler one-pole LP
+        this.muffler.l += this.muffler.a * (fl - this.muffler.l);
+        this.muffler.r += this.muffler.a * (fr - this.muffler.r);
+
+        /* ── intake: cam-order tone through high formants ── */
+        let inL = 0, inR = 0;
+        if (this.layers.intake > 0.01) {
+          const it = Math.sin(twoPiTheta * c.cylinders * 0.5) * 0.6 + Math.sin(twoPiTheta * c.cylinders) * 0.25;
+          const ig = effLoad * effLoad * (0.25 + rpmN * 0.75) * 0.20;
+          inL = this.bqL(this.intakeF[0], it) * ig * 3 + this.bqL(this.intakeF[1], it) * ig * 2;
+          inR = this.bqR(this.intakeF[0], it) * ig * 3 + this.bqR(this.intakeF[1], it) * ig * 2;
+          inL *= this.layers.intake; inR *= this.layers.intake;
+        }
+
+        /* ── mechanical: valve clicks + timing whine ── */
+        let mech = click * 0.18;
+        mech += Math.sin(twoPiTheta * 3.0) * 0.012 * (0.4 + rpmN);      // timing drive
+        mech += Math.sin(twoPiTheta * 7.3) * 0.006 * rpmN;              // accessory whir
+        mech *= this.layers.mech * crankMul;
+
+        l += block + this.muffler.l * exhaust * 0.9 + inL + mech;
+        r += block + this.muffler.r * exhaust * 0.9 + inR + mech;
+
+        /* ── overrun pops ── */
+        if (this.popQueue.length) {
+          for (let p = this.popQueue.length - 1; p >= 0; p--) {
+            const P = this.popQueue[p]; P.t += dt;
+            if (P.t > 0.18) { this.popQueue.splice(p, 1); continue; }
+            const env = Math.exp(-P.t * 34);
+            const s = Math.sin(2 * Math.PI * P.f * P.t) * env * 1.6 + this.rng() * env * 0.7;
+            l += s * 0.5; r += s * 0.5;
+          }
+        }
+      }
+
+      /* ── forced induction ── */
+      if (c.induction === "turbo" || c.induction === "sc") {
+        const ratio = c.induction === "sc" ? c.scRatio : (18 + this.boost * 60);
+        const wFreq = c.induction === "sc" ? crankHz * ratio : 1500 + this.boost * 9500;
+        this.theta2 = (this.theta2 || 0) + wFreq / sampleRate; if (this.theta2 > 1) this.theta2 -= 1;
+        let whine = (Math.sin(2 * Math.PI * this.theta2) * 0.7 + Math.sin(2 * Math.PI * this.theta2 * 2.7) * 0.2 + Math.sin(2 * Math.PI * this.theta2 * 4.1) * 0.1);
+        const wg = c.induction === "sc"
+          ? (0.02 + rpmN * 0.10) * (0.3 + effLoad * 0.7)
+          : this.boost * this.boost * 0.16;
+        let ind = whine * wg;
+        if (c.induction === "turbo") ind += this.rng() * this.boost * effLoad * 0.05; // compressor rush
+        if (this.flutter > 0) { // wastegate "stututu" on lift: 24 Hz AM on noise
+          this.flutter -= dt;
+          const am = Math.max(0, Math.sin(2 * Math.PI * 24 * (0.4 - this.flutter))) * this.rng();
+          ind += am * Math.min(1, this.flutter * 4) * 0.35;
+        }
+        l += ind * this.layers.induction; r += ind * this.layers.induction;
+      }
+
+      /* ── road / wind: speed-squared noise floor ── */
+      const wind = this.rng() * this.layers.road * Math.min(0.16, Math.pow((this.speed || 0) / 200, 2) * 0.16);
+      l += wind; r += wind;
+
+      L[i] = Math.tanh(l * 1.25);
+      R[i] = Math.tanh(r * 1.25);
+    }
+    return true;
+  }
+}
+registerProcessor("frontier-engine", FrontierEngine);
+`;
+
+/* ── App state ───────────────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const State = {
+  car: CARS[0], running: false, cranking: false,
+  rpm: 0, speed: 0, throttle: 0, brake: 0, gear: 1, auto: true,
+  cut: 0, // torque-cut timer during shifts
+};
+let AC = null, Node = null, Master = null, Analyser = null, AnalyserT = null;
+const Layers = {
+  pulse:     { name: "Firing pulses",  hint: "N-wave combustion, per cylinder/bank", v: 100 },
+  pipe:      { name: "Exhaust pipes",  hint: "feedback-delay pipes + fixed formants", v: 100 },
+  intake:    { name: "Intake howl",    hint: "cam orders through high formants", v: 100 },
+  mech:      { name: "Mechanical",     hint: "valve clicks, timing drive", v: 100 },
+  induction: { name: "Induction / EV", hint: "turbo · supercharger · inverter", v: 100 },
+  road:      { name: "Road & wind",    hint: "speed-dependent noise floor", v: 60 },
+};
+const Opts = {
+  pops:    { name: "Overrun pops",     hint: "lift-off backfire", on: true },
+  flutter: { name: "Turbo flutter",    hint: "wastegate chatter on lift", on: true },
+  blip:    { name: "Rev-match blips",  hint: "throttle flare on downshift", on: true },
+};
+
+/* ── audio graph ─────────────────────────────────────────────────────────── */
+async function startEngine() {
+  if (State.running) return;
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const blob = new Blob([WORKLET], { type: "application/javascript" });
+    await AC.audioWorklet.addModule(URL.createObjectURL(blob));
+    Master = AC.createGain(); Master.gain.value = 0.9;
+    const Comp = AC.createDynamicsCompressor();
+    Comp.threshold.value = -14; Comp.ratio.value = 5; Comp.knee.value = 8;
+    Analyser = AC.createAnalyser(); Analyser.fftSize = 2048; Analyser.smoothingTimeConstant = 0.82;
+    AnalyserT = AC.createAnalyser(); AnalyserT.fftSize = 2048;
+    Master.connect(Comp); Comp.connect(Analyser); Analyser.connect(AC.destination);
+    Master.connect(AnalyserT);
+  }
+  if (AC.state === "suspended") await AC.resume();
+  Node = new AudioWorkletNode(AC, "frontier-engine", { outputChannelCount: [2] });
+  Node.connect(Master);
+  sendConfig(); sendLayers(); sendOpts();
+  State.running = true; State.cranking = true;
+  State.rpm = 0;
+  setTimeout(() => { State.cranking = false; }, 950); // crank, then catch
+  $("BtnStart").textContent = "Stop engine";
+  $("BtnStart").classList.add("running");
+  $("Status").textContent = "cranking…";
+  $("Status").classList.add("on");
+}
+function stopEngine() {
+  State.running = false; State.cranking = false;
+  if (Node) { Node.disconnect(); Node = null; }
+  $("BtnStart").textContent = "Start engine";
+  $("BtnStart").classList.remove("running");
+  $("Status").textContent = "engine off";
+  $("Status").classList.remove("on");
+}
+function sendConfig() {
+  if (!Node) return;
+  const c = State.car;
+  Node.port.postMessage({ type: "config", config: {
+    cylinders: c.cylinders, pipeLen: c.pipeLen, pipeFb: c.pipeFb, orders: c.orders,
+    pattern: c.pattern, induction: c.induction, scRatio: c.scRatio || 2.5,
+    polePairs: c.polePairs || 4, gearReduction: c.gearReduction || 9, pwm: c.pwm || 9000, max: c.max,
+  }});
+}
+function sendLayers() { if (Node) Node.port.postMessage({ type: "layers", layers: Object.fromEntries(Object.entries(Layers).map(([k, o]) => [k, o.v / 100])) }); }
+function sendOpts()   { if (Node) Node.port.postMessage({ type: "opts",   opts:   Object.fromEntries(Object.entries(Opts).map(([k, o]) => [k, o.on])) }); }
+
+/* ── physics ─────────────────────────────────────────────────────────────── */
+const FINAL = 3.4, MASS = 1480;
+let lastT = performance.now();
+function physics() {
+  const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const c = State.car;
+  if (State.running) {
+    const gr = c.gears[State.gear - 1] || 3;
+    if (c.pattern === "ev") {
+      // EV: motor rpm locks to wheel speed through the reduction gear
+      State.rpm = Math.min(c.max, State.speed / (2 * Math.PI * 0.34) * 60 * c.gearReduction * (State.gear === 2 ? 0.66 : 1));
+      const torq = State.throttle * 1000 * (1 - 0.35 * State.rpm / c.max);
+      const force = torq * (State.gear === 2 ? 0.66 : 1) * c.gearReduction / 0.34;
+      const drag = 0.42 * State.speed * State.speed / 100 + State.brake * 9000;
+      State.speed = Math.max(0, State.speed + (force / MASS - drag / MASS * 3.6) * dt * 3.6 * 3.6);
+      if (State.auto && State.rpm > c.redline && State.gear < 2) shift(1);
+      if (State.speed < 1 && State.throttle === 0) State.rpm = 0;
+    } else {
+      if (State.cranking) {
+        State.rpm += (320 - State.rpm) * dt * 4; // starter motor
+      } else {
+        // clutch: below idle the engine holds idle; above, rpm locks to wheel speed
+        const wheelRpm = State.speed / 3.6 / (2 * Math.PI * 0.34) * 60 * gr * FINAL;
+        const slip = Math.min(1, Math.max(0, (wheelRpm - c.idle * 0.55) / (c.idle * 0.7)));
+        const freeRpm = State.rpm + (State.throttle * (c.max - State.rpm) * (State.cut > 0 ? 0 : 1.15) - (State.rpm - c.idle) * 0.35) * dt;
+        const lockRpm = Math.max(c.idle, wheelRpm);
+        State.rpm = Math.max(c.idle, freeRpm * (1 - slip) + lockRpm * slip);
+        if (State.cut > 0) State.cut -= dt;
+        const torq = (State.cut > 0 ? 0 : State.throttle) * 520 * (1 - Math.pow(State.rpm / c.max, 2.4) * 0.55);
+        const force = torq * gr * FINAL / 0.34;
+        const drag = 0.42 * State.speed * State.speed / 100 + State.brake * 12000;
+        State.speed = Math.max(0, State.speed + ((force - drag) / MASS) * dt * 3.6);
+        // shift logic
+        if (State.auto) {
+          if (State.rpm > c.redline - 250 && State.gear < c.gears.length) shift(1);
+          else if (State.rpm < c.idle * 1.5 && State.gear > 1 && State.throttle < 0.4) shift(-1);
+          else if (State.throttle > 0.92 && State.rpm < c.max * 0.42 && State.gear > 1) shift(-1); // kickdown
+        }
+      }
+    }
+  } else {
+    State.rpm = Math.max(0, State.rpm - State.rpm * dt * 3);
+    State.speed = Math.max(0, State.speed - (State.speed * 0.12 + State.brake * 30) * dt * 3.6);
+  }
+  // feed the worklet
+  if (Node) Node.port.postMessage({ type: "state", rpm: State.rpm, load: State.throttle, cranking: State.cranking ? 1 : 0, speed: State.speed });
+  requestAnimationFrame(physics);
+}
+function shift(dir) {
+  const c = State.car;
+  const ng = State.gear + dir;
+  if (ng < 1 || ng > c.gears.length) return;
+  const before = c.gears[State.gear - 1], after = c.gears[ng - 1];
+  State.gear = ng;
+  State.cut = 0.11; // torque cut
+  State.rpm = Math.max(c.idle, State.rpm * (after / before));
+  if (dir < 0 && Node) Node.port.postMessage({ type: "blip" });
+}
+
+/* ── UI: vehicle list ────────────────────────────────────────────────────── */
+function buildCars() {
+  const host = $("Cars"); host.innerHTML = "";
+  CARS.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "car" + (c === State.car ? " active" : "");
+    b.style.setProperty("--car", c.color);
+    b.innerHTML = '<span class="chip"></span><span class="meta"><span class="name">' + c.name + '</span><span class="spec">' + c.spec + '</span></span>';
+    b.onclick = () => {
+      State.car = c; State.gear = 1; State.speed = 0;
+      document.documentElement.style.setProperty("--accent", c.color);
+      buildCars();
+      if (State.running) { sendConfig(); State.rpm = Math.max(c.idle, Math.min(c.idle, State.rpm)); State.cranking = false; }
+    };
+    host.appendChild(b);
+  });
+  document.documentElement.style.setProperty("--accent", State.car.color);
+}
+
+/* ── UI: layers + toggles ────────────────────────────────────────────────── */
+function buildPanels() {
+  const L = $("Layers"); L.innerHTML = "";
+  Object.entries(Layers).forEach(([k, o]) => {
+    const d = document.createElement("div");
+    d.className = "layer";
+    d.innerHTML = '<div class="row"><span class="nm">' + o.name + '</span><span class="vl">' + o.v + '%</span></div><input type="range" min="0" max="100" value="' + o.v + '"><div class="hint">' + o.hint + '</div>';
+    d.querySelector("input").oninput = (e) => { o.v = +e.target.value; d.querySelector(".vl").textContent = o.v + "%"; sendLayers(); };
+    L.appendChild(d);
+  });
+  const T = $("Toggles"); T.innerHTML = "";
+  Object.entries(Opts).forEach(([k, o]) => {
+    const lab = document.createElement("label");
+    lab.className = "tog";
+    lab.innerHTML = '<input type="checkbox"' + (o.on ? " checked" : "") + '><span class="sw"></span><span>' + o.name + '</span><span class="dim">' + o.hint + '</span>';
+    lab.querySelector("input").onchange = (e) => { o.on = e.target.checked; sendOpts(); };
+    T.appendChild(lab);
+  });
+}
+
+/* ── UI: transport ───────────────────────────────────────────────────────── */
+$("BtnStart").onclick = () => (State.running ? stopEngine() : startEngine());
+$("Throttle").oninput = (e) => { State.throttle = +e.target.value / 100; $("ThrVal").textContent = e.target.value + "%"; };
+$("Brake").oninput = (e) => { State.brake = +e.target.value / 100; $("BrkVal").textContent = e.target.value + "%"; };
+$("GearUp").onclick = () => { State.auto = false; $("AutoGear").checked = false; shift(1); };
+$("GearDown").onclick = () => { State.auto = false; $("AutoGear").checked = false; shift(-1); };
+$("AutoGear").onchange = (e) => { State.auto = e.target.checked; };
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); State.running ? stopEngine() : startEngine(); }
+  if (e.code === "ArrowUp") { e.preventDefault(); $("Throttle").value = Math.min(100, +$("Throttle").value + 8); $("Throttle").dispatchEvent(new Event("input")); }
+  if (e.code === "ArrowDown") { e.preventDefault(); $("Throttle").value = Math.max(0, +$("Throttle").value - 12); $("Throttle").dispatchEvent(new Event("input")); }
+  if (e.code === "KeyA") { State.auto = false; $("AutoGear").checked = false; shift(1); }
+  if (e.code === "KeyZ") { State.auto = false; $("AutoGear").checked = false; shift(-1); }
+});
+
+/* ── visuals ─────────────────────────────────────────────────────────────── */
+const Tach = $("Tach").getContext("2d");
+function drawTach() {
+  const c = State.car, W = 680, H = 680, cx = W / 2, cy = H / 2, R = 300;
+  Tach.clearRect(0, 0, W, H);
+  const a0 = Math.PI * 0.78, a1 = Math.PI * 2.22;
+  const rpmN = Math.min(1, State.rpm / c.max);
+  // arc track
+  Tach.lineCap = "round";
+  Tach.beginPath(); Tach.arc(cx, cy, R, a0, a1); Tach.strokeStyle = "#1d1f24"; Tach.lineWidth = 26; Tach.stroke();
+  // redline zone
+  const ar0 = a0 + (c.redline / c.max) * (a1 - a0);
+  Tach.beginPath(); Tach.arc(cx, cy, R, ar0, a1); Tach.strokeStyle = "rgba(229,72,77,.28)"; Tach.stroke();
+  // value arc
+  const av = a0 + rpmN * (a1 - a0);
+  Tach.beginPath(); Tach.arc(cx, cy, R, a0, av);
+  Tach.strokeStyle = c.color; Tach.shadowColor = c.color; Tach.shadowBlur = 26; Tach.stroke(); Tach.shadowBlur = 0;
+  // ticks
+  Tach.fillStyle = "#3a3d44"; Tach.font = "600 20px ui-monospace, monospace"; Tach.textAlign = "center"; Tach.textBaseline = "middle";
+  const steps = Math.round(c.max / 1000);
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + (i / steps) * (a1 - a0);
+    const x1 = cx + Math.cos(a) * (R - 34), y1 = cy + Math.sin(a) * (R - 34);
+    Tach.fillText(String(i), x1, y1);
+  }
+  // digital
+  Tach.fillStyle = "#e8e9ea"; Tach.font = "700 108px ui-monospace, monospace";
+  Tach.fillText(String(Math.round(State.rpm)), cx, cy - 20);
+  Tach.fillStyle = "#5c5f66"; Tach.font = "600 22px ui-monospace, monospace";
+  Tach.fillText("RPM", cx, cy + 34);
+  Tach.fillStyle = State.rpm > c.redline ? "#e5484d" : "#5c5f66";
+  Tach.font = "600 19px ui-monospace, monospace";
+  Tach.fillText(State.rpm > c.redline ? "REDLINE" : (State.cranking ? "CRANKING" : State.car.name.toUpperCase()), cx, cy + 76);
+}
+const Scope = $("Scope").getContext("2d"), Spec = $("Spectrum").getContext("2d");
+const Wave = new Uint8Array(2048), Freq = new Uint8Array(1024);
+function drawScopes() {
+  for (const [ctx, cv, mode] of [[Scope, $("Scope"), 0], [Spec, $("Spectrum"), 1]]) {
+    const W = cv.width = cv.clientWidth * 2, H = cv.height = cv.clientHeight * 2;
+    ctx.clearRect(0, 0, W, H);
+    if (!Analyser) { ctx.fillStyle = "#23252a"; ctx.fillRect(0, H / 2 - 1, W, 2); continue; }
+    if (mode === 0) {
+      AnalyserT.getByteTimeDomainData(Wave);
+      ctx.beginPath();
+      for (let i = 0; i < W; i++) {
+        const y = H / 2 + (Wave[Math.floor(i / W * 2048)] - 128) / 128 * H * 0.46;
+        i ? ctx.lineTo(i, y) : ctx.moveTo(i, y);
+      }
+      ctx.strokeStyle = State.car.color; ctx.lineWidth = 2.4; ctx.stroke();
+    } else {
+      Analyser.getByteFrequencyData(Freq);
+      const bars = 72, bw = W / bars;
+      for (let i = 0; i < bars; i++) {
+        const v = Freq[Math.floor(Math.pow(i / bars, 1.6) * 700)] / 255;
+        ctx.fillStyle = "color-mix(in srgb, " + State.car.color + " " + Math.round(30 + v * 70) + "%, #1d1f24)";
+        ctx.fillRect(i * bw + 1.5, H - v * H * 0.92 - 4, bw - 3, v * H * 0.92 + 4);
+      }
+    }
+  }
+}
+function drawReadouts() {
+  $("RoSpeed").innerHTML = Math.round(State.speed) + ' <small>km/h</small>';
+  const c = State.car;
+  const fireHz = c.cylinders ? (State.rpm / 60) * (c.cylinders / 2) : 0;
+  $("RoFire").innerHTML = Math.round(fireHz) + ' <small>Hz</small>';
+  $("RoBoost").textContent = c.induction === "turbo" || c.induction === "sc" ? "live" : (c.induction === "ev" ? "⚡" : "—");
+  $("GearInd").textContent = State.gear;
+  $("Status").textContent = State.running ? (State.cranking ? "cranking…" : "running · " + c.name) : "engine off";
+}
+function frame() { drawTach(); drawScopes(); drawReadouts(); requestAnimationFrame(frame); }
+
+buildCars(); buildPanels(); physics(); frame();
+</script>
+</body>
+</html>

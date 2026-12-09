@@ -21,6 +21,7 @@
 | **`ClothEditor/`** | Interactive cloth simulation and draping reference studio. | `Engine/SimulationSpace/` + `Engine/Workspaces/` *(Pending C++20 port)* |
 | **`GeometryCompiler/`** | Cluster LOD pyramid, SDF brick compilation, dual contouring, and asset intake prototype. | `Engine/SpatialAcceleration/` + `Engine/GeometrySpace/` *(Pending C++20 port)* |
 | **`BridgeLevel/`** | Level 1 racing prototype: 100% procedural long-span suspension bridge (WebGPU + WebGL2 fallback) with live gap-aware traffic. | `Engine/GeometrySpace/` + `Engine/GeometricRaster/` *(Pending C++20 port)* |
+| **`EngineAudioLab/`** | Single-file procedural engine-audio lab (AudioWorklet): crank-order block synthesis, dual exhaust pipes with fixed formants, turbo/SC/EV layers. Comparison target: `Exhibits/EngineAudioSim/`. | `Engine/AudioSpace/` *(Pending C++20 port)* |
 | **`LevelDesigner/`** | Interactive spatial layout and placement studio prototype. | `Engine/Workspaces/` *(Pending C++20 port)* |
 | **`CelestialInspectorPrototype/`** | Celestial ephemeris, solar/lunar, and atmospheric inspector prototype. | `Engine/GeometricRaster/Atmosphere/` |
 
