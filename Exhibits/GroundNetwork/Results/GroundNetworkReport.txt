@@ -1,0 +1,35 @@
+Ground network validation report
+================================
+
+specification
+  seed                 6840143425043995324
+  junction grid        6 x 6
+  road half width      4 m
+  pavement width       3.2 m
+  pavement height      0.12 m
+  ramp run / half      3 m / 2.4 m
+
+network
+  roads (segments)     60
+  intersections        36
+  blocks               25
+  plots                130
+  alleys               25
+  dropped kerbs        100
+  fractures            22
+
+surface
+  vertices             7937
+  quads                6544
+    road               1524
+    junction           144
+    pavement           3672
+    alley              270
+  shared edges         12109
+  ground outline edges 302
+  surface digest       12590093175886727376
+
+checks
+  passed               71
+  total                71
+  verdict              PASS

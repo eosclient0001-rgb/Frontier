@@ -1223,3 +1223,24 @@ in `Exhibits/LightCompute/Results/FogFacetRegression.txt`; this was a fixture-se
   the temporal modes (-9.9% / -4.7%), confirming the harness detects the correlation it guards against.
   LightCompute 6/6 release + ASan/UBSan. GitHub Actions: user enabled "Allow all actions" in repo
   Settings; PR #4 merge into main is the remaining step before WindowsWorkspaces can be dispatched.
+
+## Roads and paving as one welded ground sheet — 2026-12-09
+
+- Added `Frontier/Engine/Scene/GroundNetwork.{h,cpp}`: junction columns and rows (seeded spacing jitter) become one
+  rectilinear interval grid, and roads, junction squares, kerbed paving, block faces, alleys, plots and buildings are
+  all emitted over that single grid. No textures, no road markings anywhere.
+- Answer to "where is the road network, where are the intersections": `GroundNetwork::Segments` is the road network
+  (60 corridors, start → end junction); `GroundNetwork::Junctions` are the intersections (36 sites with `Centre`,
+  `Degree`, `RoadCorner[4]`, `PavingCorner[4]`); `ColumnPositions`/`RowPositions` are the grid axes. Reference build:
+  6 x 6 junctions, 25 blocks, 130 plots, 25 alleys, 100 dropped kerbs, 22 fractures.
+- Intersections are exact `2 * RoadHalfWidth` squares (64 m²) tiled by four road quadrants sharing the centre vertex;
+  `ExtractJunctionFaceLoop` returns each square as an 8-vertex N-type loop so a junction can merge as one face.
+- Paving height is one continuous field: 0 on the carriageway, 0.12 m on paving, 0.32 m kerb bevel, and a dropped kerb
+  at every block edge (0.4 m in the paving is at 4.8 % height and recovers by 3 m), so vehicles and pedestrians cross.
+- Fractures are turning polyline line-cracks (never Voronoi or cell), one ribbon quad per step, each corner following
+  the ground under itself and lifted 20 mm.
+- Evidence: `Exhibits/GroundNetwork/` — 71/71 checks on `-std=c++20 -Wall -Wextra -Werror`, 6,544 quads with 12,109
+  shared edges and a 302-edge closed outline, no duplicate quad, no non-manifold edge, no ground boundary edge inside
+  the outline. Report `Results/GroundNetworkReport.txt`, plan `Results/GroundPlan.svg`, raster `Images/GroundPlan.png`.
+- Still open: single-face junction merge on the renderer side, multi-seed sweep beyond the digest check, diagonal or
+  curved corridors, GPU/editor and Windows integration.

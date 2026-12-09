@@ -19,3 +19,4 @@ See `Documentation/Rules/Evidence.md` at repository root.
 
 - `ControlCentre/`: typography/theme interactions, downloaded font inventory, Windows package inspection.
 - `UIFoundation/`: historical first-batch foundation, lifecycle, glyph, and CPU raster evidence.
+- `GroundNetwork/`: welded road and paving quad sheet, junction squares, kerb ramps, alleys, line cracks.
