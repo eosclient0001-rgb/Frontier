@@ -1223,3 +1223,22 @@ in `Exhibits/LightCompute/Results/FogFacetRegression.txt`; this was a fixture-se
   the temporal modes (-9.9% / -4.7%), confirming the harness detects the correlation it guards against.
   LightCompute 6/6 release + ASan/UBSan. GitHub Actions: user enabled "Allow all actions" in repo
   Settings; PR #4 merge into main is the remaining step before WindowsWorkspaces can be dispatched.
+
+## Civic Tectonics procedural city prototype — 2026-12-17
+
+- New browser prototype `Experimental/CivicTectonics/`: deterministic 3 x 3 tower district (Vite 7.1.0 + three 0.180.0)
+  emitting **211,555 primitives** per city through one ordered ledger. Towers carry raft and piles, columns, core,
+  slabs, edge beams, bar cages, slab mats, four envelope systems, service risers and branches, a double-height lobby,
+  fitted office plates, a sky lounge and a roof plant deck.
+- Two independent filters on the same ledger: a per-floor construction chronology (t 0..1, drawn 46 -> 15,317 ->
+  70,636 -> 129,940 -> 190,912 -> 194,224) and a blast field with fragility, exposure, a height-dependent collapse cut
+  and char (damage 0..1, drawn 194,224 -> 168,341 -> 111,805 -> 106,850; cladding 39,856 -> 6,409; 60,998 embedded
+  bars exposed; 10,542 debris pieces).
+- Fixes found by rendering: near-plane clipping and large-quad tiling in the CPU evidence pass; rebar concealed in a
+  finished building and revealed by construction, cutaway and damage; debris restricted to damaged states; collapse
+  cut made top-down with a reinforcement fringe; reception moved clear of the lift core; top-floor camera corrected to
+  the topmost level; cutaway clipping restricted to the hero tower's materials.
+- Evidence: `Exhibits/CivicTectonics/` with 9 captures at 1440x900, 18/18 blueprint checks and per-view JSON reports.
+  Captures come from the shared CPU rasterizer (no shadows, IBL, AO, bloom or textures), so they understate the
+  viewport and are not a C++ renderer parity claim. Open: low-rise street fabric, occupants, a second lobby
+  arrangement, per-tenant roof kit, and reinforcement simulation at torn edges.

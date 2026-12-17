@@ -1,0 +1,17 @@
+{
+  "view": "ruin",
+  "label": "Post-blast ruin study",
+  "seed": 2437,
+  "gridSpan": 3,
+  "time": 1,
+  "damage": 1,
+  "blastPreset": "edge",
+  "resolution": "1440x900",
+  "primitives": 211555,
+  "drawFaces": 313534,
+  "generateMilliseconds": 1217,
+  "rasterMilliseconds": 993,
+  "output": "/home/user/Frontier/Exhibits/CivicTectonics/Images/ruin.png",
+  "renderer": "CPU primitive rasterizer",
+  "note": "Not a WebGL capture; geometry and presentation filter shared with the browser viewport."
+}

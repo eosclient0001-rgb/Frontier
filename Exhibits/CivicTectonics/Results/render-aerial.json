@@ -1,0 +1,17 @@
+{
+  "view": "aerial",
+  "label": "District overview",
+  "seed": 2437,
+  "gridSpan": 3,
+  "time": 1,
+  "damage": 0,
+  "blastPreset": "edge",
+  "resolution": "1440x900",
+  "primitives": 211555,
+  "drawFaces": 292557,
+  "generateMilliseconds": 1177,
+  "rasterMilliseconds": 1262,
+  "output": "/home/user/Frontier/Exhibits/CivicTectonics/Images/aerial.png",
+  "renderer": "CPU primitive rasterizer",
+  "note": "Not a WebGL capture; geometry and presentation filter shared with the browser viewport."
+}

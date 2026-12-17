@@ -1,0 +1,17 @@
+{
+  "view": "construction",
+  "label": "Superstructure at 44% of schedule",
+  "seed": 2437,
+  "gridSpan": 3,
+  "time": 0.44,
+  "damage": 0,
+  "blastPreset": "edge",
+  "resolution": "1440x900",
+  "primitives": 211555,
+  "drawFaces": 328783,
+  "generateMilliseconds": 1586,
+  "rasterMilliseconds": 988,
+  "output": "/home/user/Frontier/Exhibits/CivicTectonics/Images/construction.png",
+  "renderer": "CPU primitive rasterizer",
+  "note": "Not a WebGL capture; geometry and presentation filter shared with the browser viewport."
+}

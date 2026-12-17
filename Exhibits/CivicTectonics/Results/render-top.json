@@ -1,0 +1,17 @@
+{
+  "view": "top",
+  "label": "Top floor lounge and terrace",
+  "seed": 2437,
+  "gridSpan": 3,
+  "time": 1,
+  "damage": 0,
+  "blastPreset": "edge",
+  "resolution": "1440x900",
+  "primitives": 211555,
+  "drawFaces": 291180,
+  "generateMilliseconds": 1157,
+  "rasterMilliseconds": 963,
+  "output": "/home/user/Frontier/Exhibits/CivicTectonics/Images/top.png",
+  "renderer": "CPU primitive rasterizer",
+  "note": "Not a WebGL capture; geometry and presentation filter shared with the browser viewport."
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic Tectonics — structural city laboratory</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="viewport" aria-label="Procedural city viewport"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+        <div class="brand-title">Civic Tectonics</div>
+        <div class="brand-sub">Structural city laboratory</div>
+    </div>
+</header>
+
+<div id="stats" class="stats" aria-live="off">
+    <div class="stat"><span class="stat-label">FPS</span><span class="stat-value" id="stats-fps">--</span></div>
+    <div class="stat"><span class="stat-label">Draws</span><span class="stat-value" id="stats-draws">--</span></div>
+    <div class="stat"><span class="stat-label">Triangles</span><span class="stat-value" id="stats-tris">--</span></div>
+    <div class="stat"><span class="stat-label">Instances</span><span class="stat-value" id="stats-instances">--</span></div>
+</div>
+
+<button id="deck-toggle" class="deck-toggle" aria-label="Toggle controls">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+</button>
+
+<aside id="controls" class="controls" aria-label="City controls">
+    <div class="deck-head">
+        <div class="eyebrow">Procedural assembly</div>
+        <h1>City, dissected.</h1>
+        <p>Every tower carries its frame, reinforcement, services, envelope, lobby and plant. Stage it, cut it, or break it open.</p>
+    </div>
+
+    <details open>
+        <summary><span>City</span><span class="summary-hint" id="city-summary">3 x 3 blocks</span></summary>
+        <div class="section-body">
+            <label class="field">
+                <span class="field-label">Seed</span>
+                <div class="inline-row">
+                    <input id="seed-input" type="number" inputmode="numeric" value="2437" step="1" min="1">
+                    <button id="generate-button" class="button button-primary">Rebuild</button>
+                </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Blocks per axis</span>
+                <select id="grid-select">
+                    <option value="1">1 x 1 — single tower</option>
+                    <option value="2">2 x 2 — inner district</option>
+                    <option value="3" selected>3 x 3 — downtown</option>
+                    <option value="4">4 x 4 — dense core</option>
+                </select>
+            </label>
+            <div class="hint" id="city-hint">9 towers, 47,000 primitives, 1.4 s build</div>
+        </div>
+    </details>
+
+    <details open>
+        <summary><span>Construction</span><span class="summary-hint" id="construction-summary">Complete</span></summary>
+        <div class="section-body">
+            <div class="transport">
+                <button id="play-button" class="button button-icon" aria-label="Play construction">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path id="play-icon" d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+                </button>
+                <div class="transport-readout">
+                    <span id="phase-label">Complete</span>
+                    <span id="built-label" class="muted">All floors cast</span>
+                </div>
+                <select id="speed-select" class="compact-select" aria-label="Playback speed">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="2">2x</option>
+                    <option value="4">4x</option>
+                </select>
+            </div>
+            <input type="range" id="timeline-slider" min="0" max="1000" value="1000" class="range range-timeline" aria-label="Construction timeline">
+            <div class="ticks">
+                <span>Site</span><span>Piles</span><span>Frame</span><span>Envelope</span><span>Fit-out</span><span>Handover</span>
+            </div>
+            <label class="field">
+                <span class="field-label">Isolate floor</span>
+                <select id="floor-select">
+                    <option value="">All floors</option>
+                </select>
+            </label>
+        </div>
+    </details>
+
+    <details open>
+        <summary><span>Ruin</span><span class="summary-hint" id="ruin-summary">Intact</span></summary>
+        <div class="section-body">
+            <label class="field">
+                <span class="field-label">Blast damage <output id="damage-value" class="output">0%</output></span>
+                <input type="range" id="damage-slider" min="0" max="100" value="0" class="range range-ruin" aria-label="Blast damage">
+            </label>
+            <label class="field">
+                <span class="field-label">Epicentre</span>
+                <select id="blast-select">
+                    <option value="edge" selected>Eastern edge, ground burst</option>
+                    <option value="northEast">North-east, air burst</option>
+                    <option value="groundZero">City centre, ground zero</option>
+                </select>
+            </label>
+            <label class="toggle">
+                <input id="atmosphere-toggle" type="checkbox" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Post-blast atmosphere</span>
+            </label>
+            <div class="hint" id="ruin-hint">0 panels stripped, 0 debris chunks exposed</div>
+        </div>
+    </details>
+
+    <details open>
+        <summary><span>Inspection</span><span class="summary-hint">Complete view</span></summary>
+        <div class="section-body">
+            <div class="mode-grid" role="group" aria-label="View mode">
+                <button class="mode is-active" data-mode="complete">Complete</button>
+                <button class="mode" data-mode="cutaway">Cutaway</button>
+                <button class="mode" data-mode="structure">Structure</button>
+                <button class="mode" data-mode="systems">Services</button>
+                <button class="mode" data-mode="ruins">Ruin study</button>
+            </div>
+            <div class="field">
+                <span class="field-label">Layers</span>
+                <div class="layer-grid" id="layer-grid">
+                    <label><input type="checkbox" data-system="structure" checked><span>Structure</span></label>
+                    <label><input type="checkbox" data-system="rebar" checked><span>Rebar</span></label>
+                    <label><input type="checkbox" data-system="envelope" checked><span>Envelope</span></label>
+                    <label><input type="checkbox" data-system="interior" checked><span>Interior</span></label>
+                    <label><input type="checkbox" data-system="mep" checked><span>Services</span></label>
+                    <label><input type="checkbox" data-system="lobby" checked><span>Lobby</span></label>
+                    <label><input type="checkbox" data-system="roof" checked><span>Roof</span></label>
+                    <label><input type="checkbox" data-system="site" checked><span>Site</span></label>
+                    <label><input type="checkbox" data-system="construction" checked><span>Site works</span></label>
+                    <label><input type="checkbox" data-system="debris" checked><span>Debris</span></label>
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <details open>
+        <summary><span>Camera</span><span class="summary-hint" id="camera-summary">Aerial</span></summary>
+        <div class="section-body">
+            <div class="camera-grid">
+                <button class="button button-ghost" data-camera="aerial">Aerial</button>
+                <button class="button button-ghost" data-camera="street">Street</button>
+                <button class="button button-ghost" data-camera="lobby">Lobby</button>
+                <button class="button button-ghost" data-camera="facade">Facade</button>
+                <button class="button button-ghost" data-camera="topFloor">Top floor</button>
+                <button class="button button-ghost" data-camera="roof">Roof plant</button>
+            </div>
+            <div class="inline-row spaced">
+                <label class="toggle compact">
+                    <input id="orbit-toggle" type="checkbox">
+                    <span class="toggle-track" aria-hidden="true"></span>
+                    <span>Auto orbit</span>
+                </label>
+                <select id="quality-select" class="compact-select" aria-label="Render quality">
+                    <option value="cinematic" selected>Cinematic</option>
+                    <option value="performance">Performance</option>
+                </select>
+            </div>
+        </div>
+    </details>
+
+    <div class="deck-foot">
+        <span>Vulkan-class material study in WebGL</span>
+        <span id="generation-time">—</span>
+    </div>
+</aside>
+
+<section id="building-card" class="building-card" aria-live="polite" hidden>
+    <div class="card-top">
+        <div>
+            <div class="eyebrow" id="card-index">Tower 05</div>
+            <h2 id="card-title">Finned glass tower</h2>
+        </div>
+        <button id="card-close" class="button button-icon" aria-label="Close building details">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+    </div>
+    <dl class="card-grid">
+        <div><dt>Floors</dt><dd id="card-floors">—</dd></div>
+        <div><dt>Height</dt><dd id="card-height">—</dd></div>
+        <div><dt>Footprint</dt><dd id="card-footprint">—</dd></div>
+        <div><dt>Primitives</dt><dd id="card-primitives">—</dd></div>
+        <div><dt>Blast exposure</dt><dd id="card-exposure">—</dd></div>
+        <div><dt>Structure</dt><dd id="card-structure">—</dd></div>
+    </dl>
+    <div class="card-actions">
+        <button class="button button-primary" id="card-top-floor">Enter top floor</button>
+        <button class="button button-ghost" id="card-lobby">Lobby</button>
+    </div>
+</section>
+
+<section id="timeline-dock" class="timeline-dock" aria-label="Construction timeline">
+    <div class="timeline-head">
+        <div class="timeline-title">
+            <span class="timeline-stage" id="timeline-stage">Commissioning complete</span>
+            <span class="timeline-meta" id="timeline-meta">Tower 05 · 25 floors · handover</span>
+        </div>
+        <div class="timeline-transport">
+            <button id="timeline-play" class="button button-icon" aria-label="Play timeline">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path id="timeline-play-icon" d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+            </button>
+            <span class="timeline-time" id="timeline-time">100%</span>
+        </div>
+    </div>
+    <div class="timeline-track">
+        <input type="range" id="timeline-secondary" min="0" max="1000" value="1000" aria-label="Construction timeline scrub">
+        <div class="timeline-phase" id="timeline-phase" aria-hidden="true"></div>
+    </div>
+    <div class="timeline-legend">
+        <span>Site</span><span>Foundation</span><span>Superstructure</span><span>Envelope</span><span>Fit-out</span><span>Complete</span>
+    </div>
+</section>
+
+<div id="loading" class="loading">
+    <div class="loading-inner">
+        <div class="loading-mark" aria-hidden="true"></div>
+        <div class="loading-title">Civic Tectonics</div>
+        <div class="loading-label" id="loading-label">Generating structural city…</div>
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+        <div class="loading-meta">WebGL 2 · instanced primitives · procedural surfaces</div>
+    </div>
+</div>
+
+<div id="error-panel" class="error-panel" hidden>
+    <h2>WebGL 2 is unavailable</h2>
+    <p id="error-message">This browser could not create a WebGL 2 context. Enable hardware acceleration or open the prototype in a current desktop browser.</p>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+{
+  "seed": 2437,
+  "gridSpan": 3,
+  "blastPreset": "edge",
+  "generatedMilliseconds": 1182.9,
+  "primitiveCount": 211555,
+  "systems": {
+    "site": 2171,
+    "debris": 10542,
+    "structure": 19871,
+    "interior": 13476,
+    "mep": 10157,
+    "roof": 1707,
+    "rebar": 103825,
+    "envelope": 39856,
+    "lobby": 3161,
+    "construction": 6789
+  },
+  "buildings": [
+    {
+      "id": 0,
+      "style": "finnedTower",
+      "floors": 14,
+      "height": 56.65,
+      "exposure": 0.015
+    },
+    {
+      "id": 1,
+      "style": "ribbonStone",
+      "floors": 20,
+      "height": 82.25,
+      "exposure": 0.29
+    },
+    {
+      "id": 2,
+      "style": "ribbonStone",
+      "floors": 19,
+      "height": 79.73,
+      "exposure": 0.496
+    },
+    {
+      "id": 3,
+      "style": "finnedTower",
+      "floors": 21,
+      "height": 84.26,
+      "exposure": 0.089
+    },
+    {
+      "id": 4,
+      "style": "finnedTower",
+      "floors": 25,
+      "height": 98.77,
+      "exposure": 0.426
+    },
+    {
+      "id": 5,
+      "style": "panelGrid",
+      "floors": 14,
+      "height": 60.27,
+      "exposure": 0.908
+    },
+    {
+      "id": 6,
+      "style": "ribbonStone",
+      "floors": 13,
+      "height": 55.39,
+      "exposure": 0.137
+    },
+    {
+      "id": 7,
+      "style": "curtainGlass",
+      "floors": 17,
+      "height": 71.1,
+      "exposure": 0.488
+    },
+    {
+      "id": 8,
+      "style": "panelGrid",
+      "floors": 21,
+      "height": 84.03,
+      "exposure": 0.927
+    }
+  ],
+  "bounds": {
+    "minX": -109,
+    "maxX": 108.5,
+    "minY": -5.1,
+    "maxY": 110.86584052969697,
+    "minZ": -109,
+    "maxZ": 108.5
+  },
+  "constructionVisibility": {
+    "0": 46,
+    "1": 194224,
+    "0.2": 15317,
+    "0.35": 70636,
+    "0.5": 129940,
+    "0.7": 190912
+  },
+  "damageVisibility": {
+    "0": 194224,
+    "1": 106864,
+    "0.35": 168338,
+    "0.7": 111803
+  },
+  "checks": [
+    {
+      "name": "building inventory",
+      "passed": true,
+      "detail": "expected 9 towers, found 9"
+    },
+    {
+      "name": "primitive inventory above floor",
+      "passed": true,
+      "detail": "211555 primitives"
+    },
+    {
+      "name": "reinforcement inventory",
+      "passed": true,
+      "detail": "103825 bars"
+    },
+    {
+      "name": "conduit inventory",
+      "passed": true,
+      "detail": "10157 service runs"
+    },
+    {
+      "name": "interior inventory",
+      "passed": true,
+      "detail": "13476 fit-out pieces"
+    },
+    {
+      "name": "finite coordinates and positive extents",
+      "passed": true,
+      "detail": "0 invalid primitives"
+    },
+    {
+      "name": "tower height invariant",
+      "passed": true,
+      "detail": "every tower has at least 8 floors and 24 m of height"
+    },
+    {
+      "name": "structural grid invariant",
+      "passed": true,
+      "detail": "column lines and set-back footprint available on every tower"
+    },
+    {
+      "name": "construction sequence rises",
+      "passed": true,
+      "detail": "[46,15317,70636,129940,190912,194224]"
+    },
+    {
+      "name": "handover population",
+      "passed": true,
+      "detail": "194224 visible primitives at handover"
+    },
+    {
+      "name": "blast visibility falls",
+      "passed": true,
+      "detail": "[194224,168338,111803,106864]"
+    },
+    {
+      "name": "cladding is shed",
+      "passed": true,
+      "detail": "39856 intact vs 6409 at full damage"
+    },
+    {
+      "name": "reinforcement is concealed when intact",
+      "passed": true,
+      "detail": "0 embedded bars visible at handover"
+    },
+    {
+      "name": "reinforcement is exposed by damage",
+      "passed": true,
+      "detail": "66173 bars exposed"
+    },
+    {
+      "name": "debris is damage only",
+      "passed": true,
+      "detail": "0 intact / 10542 ruined"
+    },
+    {
+      "name": "site equipment is removed at handover",
+      "passed": true,
+      "detail": "0 live pieces"
+    },
+    {
+      "name": "floor progress rises",
+      "passed": true,
+      "detail": "[1,11,20,20]"
+    },
+    {
+      "name": "ruin is top-down",
+      "passed": true,
+      "detail": "base 3082 vs crown 168"
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

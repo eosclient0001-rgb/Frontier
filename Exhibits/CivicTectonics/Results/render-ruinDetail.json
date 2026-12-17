@@ -1,0 +1,17 @@
+{
+  "view": "ruinDetail",
+  "label": "Torn slab edge and exposed reinforcement",
+  "seed": 2437,
+  "gridSpan": 3,
+  "time": 1,
+  "damage": 1,
+  "blastPreset": "edge",
+  "resolution": "1440x900",
+  "primitives": 211555,
+  "drawFaces": 313490,
+  "generateMilliseconds": 1210,
+  "rasterMilliseconds": 1079,
+  "output": "/home/user/Frontier/Exhibits/CivicTectonics/Images/ruinDetail.png",
+  "renderer": "CPU primitive rasterizer",
+  "note": "Not a WebGL capture; geometry and presentation filter shared with the browser viewport."
+}
