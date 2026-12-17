@@ -14,14 +14,20 @@ const ELEMENT_IDS = [
     "building-card", "card-index", "card-title", "card-close", "card-floors", "card-height", "card-footprint",
     "card-primitives", "card-exposure", "card-structure", "card-top-floor", "card-lobby",
     "timeline-dock", "timeline-stage", "timeline-meta", "timeline-play", "timeline-play-icon", "timeline-time",
-    "timeline-secondary", "timeline-phase",
+    "timeline-secondary", "timeline-phase", "construction-summary", "camera-summary",
     "loading", "loading-label", "loading-fill", "error-panel", "error-message"
 ];
 
 export function QueryInterface()
 {
     const Elements = {};
-    for (const Id of ELEMENT_IDS) Elements[Id] = document.getElementById(Id);
+    const Missing = [];
+    for (const Id of ELEMENT_IDS)
+    {
+        Elements[Id] = document.getElementById(Id);
+        if (!Elements[Id]) Missing.push(Id);
+    }
+    if (Missing.length > 0) console.error(`[CivicTectonics] Missing interface elements: ${Missing.join(", ")}`);
     Elements.layerInputs = [...document.querySelectorAll("[data-system]")];
     Elements.modeButtons = [...document.querySelectorAll("[data-mode]")];
     Elements.cameraButtons = [...document.querySelectorAll("[data-camera]")];

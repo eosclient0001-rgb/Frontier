@@ -390,8 +390,11 @@ export function CreateViewportApplication(Host, Materials, Callbacks = {})
                 FlyTo([TopFloorPoint[0], TopFloorY, TopFloorPoint[1]], [TopFloorLook[0], TopFloorY - 0.35, TopFloorLook[1]], 1.5);
                 break;
             case "ruins":
-                FlyTo([city.epicentre.x * 0.6, 5.5, city.epicentre.z + 85], [Hero.x, Hero.height * 0.4, Hero.z], 1.6);
+            {
+                const RuinPoint = Point(Hero.width * 2.4, -Hero.depth * 2.9);
+                FlyTo([RuinPoint[0], 5.2, RuinPoint[1]], [Hero.x, Hero.height * 0.42, Hero.z], 1.6);
                 break;
+            }
             case "aerial":
             default:
                 FlyTo([city.extent * 1.35, city.extent * 0.95, city.extent * 1.45], [0, 34, 0], 1.4);
@@ -417,15 +420,19 @@ export function CreateViewportApplication(Host, Materials, Callbacks = {})
         const Point = (LocalX, LocalZ) => RotateBuildingPoint(Building, LocalX, LocalZ);
         if (Kind === "top")
         {
-            const Floor = Math.max(1, Building.floors - 2);
-            const Elevation = Building.levels[Floor] + 1.7;
-            const CameraPoint = Point(0, -Building.depth / 2 + 3.4);
-            FlyTo([CameraPoint[0], Elevation, CameraPoint[1]], [Building.x, Elevation - 0.4, Building.z], 1.4);
+            const Floor = Math.max(1, Building.floors - 1);
+            const Footprint = Building.footprintAt(Floor);
+            const Elevation = Building.levels[Floor] + 1.68;
+            const CameraPoint = Point(-Footprint.width * 0.42, Footprint.depth * 0.36);
+            const LookPoint = Point(Footprint.width * 0.4, Footprint.depth * 0.3);
+            FlyTo([CameraPoint[0], Elevation, CameraPoint[1]], [LookPoint[0], Elevation - 0.35, LookPoint[1]], 1.4);
         }
         else
         {
-            const CameraPoint = Point(0, -Building.depth / 2 - 10);
-            FlyTo([CameraPoint[0], 2.1, CameraPoint[1]], [Building.x, 2.7, Building.z], 1.4);
+            const CounterX = Building.core.left - Math.min(5.4, Building.width * 0.2) * 0.5 - 2.2;
+            const CameraPoint = Point(CounterX, -Building.depth * 0.34);
+            const LookPoint = Point(CounterX, Building.depth * 0.06);
+            FlyTo([CameraPoint[0], 1.68, CameraPoint[1]], [LookPoint[0], 1.62, LookPoint[1]], 1.4);
         }
     };
 
