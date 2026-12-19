@@ -1,0 +1,46 @@
+/* Shelf — Centralized keyframes, self-animations, carousel parallax & reduced-motion rules */
+
+/* Amber continuous anisotropy rotation */
+@keyframes neoSpin{to{transform:rotate(360deg)}}
+
+/* Emerald drifting aurora orbs */
+@keyframes emDrift1{
+    0%{transform:translate3d(-14%,-8%,0) scale(1)}
+    100%{transform:translate3d(34%,26%,0) scale(1.22)}
+}
+@keyframes emDrift2{
+    0%{transform:translate3d(12%,10%,0) scale(1.08)}
+    100%{transform:translate3d(-34%,-22%,0) scale(.92)}
+}
+@keyframes emDrift3{
+    0%{transform:translate3d(-18%,16%,0) scale(.9);opacity:.22}
+    100%{transform:translate3d(24%,-18%,0) scale(1.26);opacity:.54}
+}
+
+/* Chrome continuous liquid-mirror drift, refraction & sweep */
+@keyframes chromeDrift{
+    0%{background-position:8% 50%}
+    100%{background-position:92% 50%}
+}
+@keyframes chromeRefract{
+    0%{background-position:0 0,-110% 0}
+    100%{background-position:0 0,130% 0}
+}
+@keyframes chromeSweep{
+    0%{transform:translateX(-60%) skewX(-18deg)}
+    55%{transform:translateX(360%) skewX(-18deg)}
+    100%{transform:translateX(360%) skewX(-18deg)}
+}
+
+/* Minted Holo Pixelcoin specular sweep */
+@keyframes coinHolo{to{transform:rotate(360deg)}}
+
+/* Reduced motion preference (single global authority) */
+@media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+    .carousel-track,.v,.ccar-track,.ccar-track .tc,
+    .ccar-track .tc .mcard-top,.ccar-track .tc .mcard-mid,.ccar-track .tc .mcard-ring,
+    .topup-drawer,.topup-drawer-inner{transition:none !important}
+    .em-orb,.arc-orb,.mcard-neo .mcard-grain,.mcard.mcard-chrome,
+    .mcard.mcard-chrome::before,.mcard.mcard-chrome::after,.coin-holo-sweep{animation:none !important}
+}

@@ -17,7 +17,7 @@ void Check(bool Condition, const char* Name)
     else { std::printf("PASS %s\n", Name); }
 }
 
-Frontier::TriangleMesh MakeGround()
+Frontier::TriangleMesh ConstructGround()
 {
     using namespace Frontier;
     TriangleMesh M;
@@ -25,7 +25,7 @@ Frontier::TriangleMesh MakeGround()
     M.Indices = {0,1,2,0,2,3};
     return M;
 }
-Frontier::TriangleMesh MakeCube()
+Frontier::TriangleMesh ConstructCube()
 {
     using namespace Frontier;
     TriangleMesh M;
@@ -80,8 +80,8 @@ int main()
     Check(Atlas.TotalBytes > 0 && Atlas.TotalBytes < Atlas.UnaliasedBytes, "whole-frame transient targets alias safely");
 
     ReferenceScene Scene;
-    ReferenceMesh Ground; Ground.Geometry = MakeGround(); Ground.Material.Albedo = {0.45,0.48,0.4}; Ground.Material.Roughness = 0.8;
-    ReferenceMesh Cube; Cube.Geometry = MakeCube(); Cube.Material.Albedo = {0.8,0.25,0.1}; Cube.Material.Roughness = 0.36; Cube.Material.Metallic = 0.15; Cube.Translation = {0,4,0};
+    ReferenceMesh Ground; Ground.Geometry = ConstructGround(); Ground.Material.Albedo = {0.45,0.48,0.4}; Ground.Material.Roughness = 0.8;
+    ReferenceMesh Cube; Cube.Geometry = ConstructCube(); Cube.Material.Albedo = {0.8,0.25,0.1}; Cube.Material.Roughness = 0.36; Cube.Material.Metallic = 0.15; Cube.Translation = {0,4,0};
     Scene.Meshes = {Ground, Cube};
     Scene.Lights.push_back({ReferenceLight::Kind::Directional, {0.0,-0.4,0.916515}, {2.5,2.4,2.3}});
     Scene.Distance.AddPrimitive({DistancePrimitiveKind::HalfSpace,{0,0,0},{0,0,1},0.0});

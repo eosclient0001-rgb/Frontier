@@ -13,8 +13,6 @@ EngineContent/*
 !EngineContent/MaterialArchives/
 !EngineContent/PatternArchives/
 !EngineContent/EnvironmentArchives/
-!EngineContent/CelestialMaps/
-EngineContent/CelestialMaps/*.ppm
 
 # Agent scratch space.
 _ClaudeScratch/
@@ -52,4 +50,10 @@ _AgentScratch/
 /google_drive/
 **/Saved/
 
-Delivery/
+# Web Viewer, SolidArc CAD & Terrain Studio v2
+node_modules/
+dist/
+.vite/
+/tmp/
+tools/exhibits/build/
+tools/exhibits/frontier_comms

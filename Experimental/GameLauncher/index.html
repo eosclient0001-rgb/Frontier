@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Shelf – Autospace launcher</title>
+    <meta name="description" content="Shelf single-game launcher prototype for Autospace with live Transfer Speed graph, Pixelcoin cards, and inline coin top-up.">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/cards.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<div id="app">
+    <header>
+        <div class="brand">
+            <svg viewBox="0 0 28 28" aria-hidden="true" fill="#f2f4f5">
+                <rect x="4" y="13" width="12" height="3.2" rx="1.6" transform="rotate(-45 4 13)"/>
+                <rect x="8" y="19" width="16" height="3.2" rx="1.6" transform="rotate(-45 8 19)"/>
+                <rect x="14" y="21" width="10" height="3.2" rx="1.6" transform="rotate(-45 14 21)"/>
+                <circle cx="7" cy="20" r="1.8"/>
+            </svg>
+            <span>SHELF</span>
+        </div>
+        <nav id="nv">
+            <button class="on" data-a="go" data-x="lib">Library</button>
+            <button data-a="go" data-x="dl">Downloads</button>
+            <button data-a="go" data-x="wl">Wallet</button>
+            <button data-a="go" data-x="pf">Profile</button>
+        </nav>
+        <div class="rt">
+            <button class="bell" id="bl" data-a="pn" aria-label="Updates">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 17v-6a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></svg>
+            </button>
+        </div>
+    </header>
+    <main>
+        <div class="carousel-track" id="track">
+            <section class="v on" id="lib">
+                <div class="v-head">
+                    <h2 class="ttl">Library</h2>
+                    <div class="mode-pills" id="libStates" role="group" aria-label="Status preview"></div>
+                </div>
+                <div class="lib-grid" id="libg"></div>
+            </section>
+            <section class="v" id="dl"></section>
+            <section class="v" id="wl"></section>
+            <section class="v" id="pf"></section>
+        </div>
+    </main>
+</div>
+<div id="sc" data-a="pn"></div>
+<aside id="pn"></aside>
+<div id="md"></div>
+<div id="ts"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

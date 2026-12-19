@@ -8,8 +8,8 @@
 
 // 🧩 Distance field: the portable form of the demo's Distance* units (Records/Union/Traversal/Transfer).
 //
-// This analytic scene is not a verbatim port of the demo's distance-field WGSL; it implements related
-// mechanisms over the same double-precision spatial types as the geometry core:
+// The demo's internals stay unread (WGSL was never copied); this core implements the canonical mechanism
+// its unit names describe, over the same double-precision spatial types as the geometry core:
 //   * a scene is the CSG union (minimum) of exact SDF primitives — sphere, box, half-space — each
 //     carrying a scalar emissive radiance for indirect gathering;
 //   * sphere tracing marches the exact field (Lipschitz-1, so steps never overstep a surface);
@@ -48,8 +48,6 @@ struct DistancePrimitive
     SpatialVector         Centre{};
     SpatialVector         Extents{1.0, 1.0, 1.0};
     double                EmissiveRadiance = 0.0;   // [radiance] - scalar channel
-    // Opt-in diffuse reflector for the reference lunar one-bounce path, not a mesh material.
-    double                DiffuseReflectance = 0.0; // [0, 1], scalar Lambertian albedo
 };
 
 struct DistanceFieldSample
@@ -87,11 +85,6 @@ class DistanceFieldScene
     // Sphere tracing along a unit direction. Hits when the field drops to SurfaceEpsilon.
     [[nodiscard]] DistanceTraceResult Trace(SpatialVector Origin, SpatialVector Direction, double MaxDistance,
                                             double SurfaceEpsilon = 1e-4, uint32_t MaxSteps = 512) const noexcept;
-
-    // Exact ray intersections for this scene's analytic sphere, axis-aligned box and half-space union.
-    // Direction is unit length; StepsUsed counts tested primitives, not sphere-tracing steps.
-    [[nodiscard]] DistanceTraceResult IntersectAnalytic(SpatialVector Origin, SpatialVector Direction,
-                                                        double MaxDistance) const noexcept;
 
     // Is the straight segment A→B free of surfaces? (Endpoints are nudged inward by EndpointEpsilon
     // so resting on a surface does not self-occlude.)

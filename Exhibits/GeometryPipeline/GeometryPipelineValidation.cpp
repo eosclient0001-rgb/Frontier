@@ -52,7 +52,7 @@ double Distance(const SpatialVector& A, const SpatialVector& B)
     return std::sqrt(DX * DX + DY * DY + DZ * DZ);
 }
 
-TriangleMesh MakeIcosphere(double Radius, int Subdivisions)
+TriangleMesh ConstructIcosphere(double Radius, int Subdivisions)
 {
     const double T = (1.0 + std::sqrt(5.0)) * 0.5;
     TriangleMesh Mesh;
@@ -101,7 +101,7 @@ TriangleMesh MakeIcosphere(double Radius, int Subdivisions)
     return Mesh;
 }
 
-TriangleMesh MakeHeightfield(uint32_t Cells, double Extent)
+TriangleMesh ConstructHeightfield(uint32_t Cells, double Extent)
 {
     TriangleMesh Mesh;
     for (uint32_t Y = 0; Y <= Cells; ++Y)
@@ -276,8 +276,8 @@ int main()
     }
 
     // -- Nesting invariants on two procedural corpora --------------------------------------------------
-    ValidateNesting(MakeIcosphere(1.0, 3), "icosphere(1280 tri)");
-    ValidateNesting(MakeHeightfield(24, 8.0), "heightfield(1152 tri)");
+    ValidateNesting(ConstructIcosphere(1.0, 3), "icosphere(1280 tri)");
+    ValidateNesting(ConstructHeightfield(24, 8.0), "heightfield(1152 tri)");
 
     // -- Frustum --------------------------------------------------------------------------------------
     CullCamera Camera;
@@ -300,7 +300,7 @@ int main()
 
     // No false negatives: any leaf holding an inside vertex must pass the sphere test.
     {
-        const TriangleMesh Mesh = MakeIcosphere(2.0, 2);
+        const TriangleMesh Mesh = ConstructIcosphere(2.0, 2);
         ClusterNesting     Nesting;
         (void)Nesting.Build(Mesh, 32);
         bool Conservative = true;
@@ -364,7 +364,7 @@ int main()
 
     // -- Cull driver ----------------------------------------------------------------------------------
     {
-        const TriangleMesh Mesh = MakeHeightfield(16, 20.0);
+        const TriangleMesh Mesh = ConstructHeightfield(16, 20.0);
         ClusterNesting     Nesting;
         (void)Nesting.Build(Mesh, 32);
         const double          Factor = ClusterNesting::ProjectionFactor(1080.0, Camera.FovYRadians);

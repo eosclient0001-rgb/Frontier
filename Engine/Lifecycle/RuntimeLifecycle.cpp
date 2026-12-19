@@ -1,0 +1,594 @@
+/*============================================================================================================================================
+                                                             RUNTIMELIFECYCLE.CPP
+============================================================================================================================================*/
+// 🧩 Standalone Game, Development, and Shipping main loop implementation (zero Editor/ImGui dependencies)
+
+#include "Engine/Lifecycle/RuntimeLifecycle.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace Frontier::Lifecycle
+{
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                LIFECYCLE IMPLEMENTATION
+//------------------------------------------------------------------------------------------------------------------------
+
+RuntimeLifecycle::~RuntimeLifecycle() noexcept
+{
+    Finalize();
+}
+
+bool RuntimeLifecycle::Initialize(const RuntimeLoopConfiguration& Configuration) noexcept
+{
+    Finalize();
+
+    ActiveConfig                 = Configuration;
+    ActivePolicy                 = {};
+    ActivePolicy.FixedStepSeconds       = Configuration.DefaultStepSeconds;
+    ActivePolicy.MaximumStepSeconds     = Configuration.MaximumStepSeconds;
+    ActivePolicy.MaximumSubstepsPerTick = Configuration.MaximumSubstepsPerTick;
+    ActivePolicy.PreferHeadlessWindow   = Configuration.PreferHeadlessWindow;
+    ActivePolicy.SuspendWhenMinimized   = Configuration.SuspendWhenMinimized;
+    ActivePolicy.EnabledDomains         = RuntimeDomainMask::None; // Zero extra threads unless opted in via policy
+    ProjectExecutionPolicyCodec::ClampToSafeBounds(ActivePolicy);
+
+    PolledTicksCounter    = 0u;
+    DrainedSignalsCounter = 0u;
+    FlushedFeedbackCount  = 0u;
+    FixedSubstepCounter   = 0ull;
+    LastSubstepCount      = 0u;
+    StepAccumulatorSec    = 0.0;
+    LastInterpolation     = 0.0;
+    TerminationRequested  = false;
+    AutoSuspendedByWindow = false;
+    DesktopSurfaceBound   = false;
+
+    bool WindowReady = false;
+#if !defined(__ANDROID__)
+    if (!ActiveConfig.PreferHeadlessWindow)
+    {
+        if (DesktopSurface.Initialize(ActiveConfig.WindowDescriptor))
+        {
+            DesktopSurfaceBound = true;
+            WindowReady         = true;
+        }
+    }
+#endif
+    if (!WindowReady)
+    {
+        WindowReady = HeadlessSurface.Initialize(ActiveConfig.WindowDescriptor);
+    }
+
+    if (!WindowReady)
+    {
+        return false;
+    }
+
+    InputParticipant.Initialize();
+
+    if (!DomainSequence.Initialize())
+    {
+        InputParticipant.Finalize();
+#if !defined(__ANDROID__)
+        if (DesktopSurfaceBound)
+        {
+            DesktopSurface.Finalize();
+            DesktopSurfaceBound = false;
+        }
+        else
+#endif
+        {
+            HeadlessSurface.Finalize();
+        }
+        return false;
+    }
+
+    Initialized = true;
+    return true;
+}
+
+bool RuntimeLifecycle::InitializeWithPolicy(
+    const ProjectExecutionPolicy& Policy,
+    const std::filesystem::path&  StorageMountRoot) noexcept
+{
+    ProjectExecutionPolicy Clamped = Policy;
+    ProjectExecutionPolicyCodec::ClampToSafeBounds(Clamped);
+
+    RuntimeLoopConfiguration LoopConfig{};
+    LoopConfig.WindowDescriptor = Windowing::WindowConfigurationDescriptor::ConstructGameWindow(
+        Clamped.ProjectTitle,
+        Clamped.WindowWidthPixels,
+        Clamped.WindowHeightPixels);
+    LoopConfig.DefaultStepSeconds     = Clamped.FixedStepSeconds;
+    LoopConfig.MaximumStepSeconds     = Clamped.MaximumStepSeconds;
+    LoopConfig.MaximumSubstepsPerTick = Clamped.MaximumSubstepsPerTick;
+    LoopConfig.PreferHeadlessWindow   = Clamped.PreferHeadlessWindow;
+    LoopConfig.SuspendWhenMinimized   = Clamped.SuspendWhenMinimized;
+
+    if (!Initialize(LoopConfig))
+    {
+        return false;
+    }
+
+    ActivePolicy = Clamped;
+
+    // Spin up opt-in ExecutionChannels only if explicitly requested by policy
+    if (QueryDomainEnabled(ActivePolicy.EnabledDomains, RuntimeDomainMask::WorkerChannels) &&
+        ActivePolicy.WorkerChannelCount > 0u)
+    {
+        auto Cluster = std::make_unique<Threading::ExecutionChannels>();
+        if (Cluster->Initialize(ActivePolicy.WorkerChannelCount))
+        {
+            WorkerCluster = std::move(Cluster);
+        }
+    }
+
+    // Spin up opt-in DocumentStreamThread only if explicitly requested by policy
+    if (QueryDomainEnabled(ActivePolicy.EnabledDomains, RuntimeDomainMask::AssetStreaming))
+    {
+        auto Streamer = std::make_unique<Threading::DocumentStreamThread>();
+        if (Streamer->Initialize(StorageMountRoot, Threading::StorageHardwareTier::AutoDetect))
+        {
+            StreamWorker = std::move(Streamer);
+        }
+    }
+
+    // Spin up opt-in NetworkingExtension (EOS + Photon + Sovereign UDP + Loopback) if requested by policy
+    if (QueryDomainEnabled(ActivePolicy.EnabledDomains, RuntimeDomainMask::Networking))
+    {
+        auto Networking = std::make_unique<NetworkingSpace::NetworkingExtension>();
+
+        Codecs::NetworkSpaceConfiguration NetConfig{};
+        NetConfig.SessionProfileName          = !ActivePolicy.ProjectTitle.empty() ? ActivePolicy.ProjectTitle : "FrontierSession";
+        NetConfig.SimulationTickRateHz        = static_cast<uint32_t>(std::lround(1.0 / std::max(0.001, ActivePolicy.FixedStepSeconds)));
+        NetConfig.EpicProductIdentifier       = "fbf3442817da41bda43997bd3d87e875";
+        NetConfig.EpicSandboxIdentifier       = "p-ewz29ujngay2pm7t5twt8drcvbr8ru";
+        NetConfig.EpicDeploymentIdentifier    = "bb5140b152114e8b92021b0afd8c9df1";
+        NetConfig.EpicClientIdentifier        = "xyza7891AKjtZj8wTzcmI5F3oc1zLU4s";
+        NetConfig.PhotonApplicationIdentifier = "08ec2e74-b472-42d4-942e-27894128e8fb";
+        NetConfig.EnablePersistentAutoLogin   = true;
+
+        if (!StorageMountRoot.empty())
+        {
+            std::error_code       FsError{};
+            const auto            NetworkSpacePath = StorageMountRoot / "Content" / "Networking" / "MainSession.NetworkSpace";
+            std::string           DecodeDiagnostic{};
+            if (std::filesystem::is_regular_file(NetworkSpacePath, FsError) && !FsError)
+            {
+                Codecs::NetworkSpaceConfiguration LoadedConfig{};
+                if (Codecs::NetworkDecoder::DecodeFromFile(NetworkSpacePath, LoadedConfig, DecodeDiagnostic))
+                {
+                    NetConfig = std::move(LoadedConfig);
+                }
+            }
+        }
+
+        if (NetworkingSpace::QueryPremiumMultiplayerEnvironmentEnabled())
+        {
+            NetConfig.AccessTier = NetworkingSpace::EntitlementAccessTier::PremiumAccess;
+        }
+
+        Networking->ConfigureNetworkSpace(NetConfig, 1u);
+        std::string CredentialDiagnostic{};
+        (void)Networking->ConfigureEpicLoginFromDirectory(StorageMountRoot, CredentialDiagnostic);
+
+        if (Networking->Initialize())
+        {
+            if (NetworkingSpace::EpicOnlineTransport::QuerySdkCompiled() &&
+                Networking->InspectEpicTransport().QueryIdentityPhase() == NetworkingSpace::EpicIdentityPhase::PlatformReady &&
+                (!ActiveConfig.PreferHeadlessWindow || NetworkingSpace::QueryAutoStartEpicLoginEnvironmentEnabled()))
+            {
+                (void)Networking->BeginEpicAuthentication();
+            }
+            NetworkParticipant = std::move(Networking);
+        }
+    }
+
+    return true;
+}
+
+bool RuntimeLifecycle::BootFromProjectRoot(
+    const std::filesystem::path& ProjectRootPath,
+    std::string&                 OutDiagnostic,
+    bool                         ForceHeadlessWindow,
+    RuntimeDomainMask            AdditionalDomains)
+{
+    Serialization::ResolvedBootConfiguration LoadedBoot{};
+    if (!Serialization::BootConfigurationLoader::LoadFromRepositoryRoot(ProjectRootPath, LoadedBoot, OutDiagnostic))
+    {
+        return false;
+    }
+
+    ProjectExecutionPolicy Policy = ProjectExecutionPolicyCodec::ConstructFromBootConfiguration(LoadedBoot);
+    Policy.PreferHeadlessWindow   = ForceHeadlessWindow;
+    Policy.EnabledDomains         = Policy.EnabledDomains | AdditionalDomains;
+
+    if (!InitializeWithPolicy(Policy, ProjectRootPath))
+    {
+        OutDiagnostic = "RuntimeLifecycle failed to initialize from project root: " + ProjectRootPath.string();
+        return false;
+    }
+
+    ResolvedBoot = std::move(LoadedBoot);
+    OutDiagnostic.clear();
+    return true;
+}
+
+bool RuntimeLifecycle::ExecuteSingleTick(double Δt) noexcept
+{
+    if (!Initialized || TerminationRequested)
+    {
+        return false;
+    }
+
+    InputParticipant.BeginTick();
+
+    Windowing::WindowExtentReading Extent{};
+    bool                           WindowClosing = false;
+
+#if !defined(__ANDROID__)
+    if (DesktopSurfaceBound)
+    {
+        DesktopSurface.PollOperatingEvents(InputParticipant);
+        WindowClosing = DesktopSurface.CloseRequested();
+        Extent        = DesktopSurface.InspectExtent();
+    }
+    else
+#endif
+    {
+        HeadlessSurface.PollOperatingEvents(InputParticipant);
+        WindowClosing = HeadlessSurface.CloseRequested();
+        Extent        = HeadlessSurface.InspectExtent();
+    }
+
+    ++PolledTicksCounter;
+    DrainedSignalsCounter += InputParticipant.TickExchange();
+
+    if (WindowClosing)
+    {
+        TerminationRequested = true;
+    }
+
+    if (!TerminationRequested)
+    {
+        if (ActiveConfig.SuspendWhenMinimized && Extent.Minimized)
+        {
+            if (DomainSequence.QueryPhase() == LifecyclePhase::Active && DomainSequence.Suspend())
+            {
+                if (NetworkParticipant)
+                {
+                    NetworkParticipant->Suspend();
+                }
+                AutoSuspendedByWindow = true;
+            }
+        }
+        else if (AutoSuspendedByWindow && DomainSequence.QueryPhase() == LifecyclePhase::Suspended)
+        {
+            if (DomainSequence.Resume())
+            {
+                if (NetworkParticipant)
+                {
+                    NetworkParticipant->Resume();
+                }
+                AutoSuspendedByWindow = false;
+            }
+        }
+
+        const double MaxStep  = ActiveConfig.MaximumStepSeconds > 0.0 ? ActiveConfig.MaximumStepSeconds : 0.100;
+        const double SafeStep = (std::isfinite(Δt) && Δt > 0.0) ? std::min(Δt, MaxStep) : 0.0;
+        DomainSequence.Tick(SafeStep);
+        if (NetworkParticipant && DomainSequence.QueryPhase() == LifecyclePhase::Active)
+        {
+            NetworkParticipant->Tick(SafeStep);
+        }
+    }
+
+#if !defined(__ANDROID__)
+    if (DesktopSurfaceBound)
+    {
+        FlushedFeedbackCount += InputParticipant.FlushOutboundDirectives(DesktopSurface);
+    }
+    else
+#endif
+    {
+        FlushedFeedbackCount += InputParticipant.FlushOutboundDirectives(HeadlessSurface);
+    }
+
+    return !TerminationRequested;
+}
+
+bool RuntimeLifecycle::ExecuteFixedCadenceTick(
+    double                          WallDeltaSeconds,
+    RuntimeFixedStepCallback        OnFixedStep,
+    RuntimePresentationStepCallback OnPresentationStep,
+    void*                           UserPayload) noexcept
+{
+    if (!Initialized || TerminationRequested)
+    {
+        return false;
+    }
+
+    InputParticipant.BeginTick();
+
+    Windowing::WindowExtentReading Extent{};
+    bool                           WindowClosing = false;
+
+#if !defined(__ANDROID__)
+    if (DesktopSurfaceBound)
+    {
+        DesktopSurface.PollOperatingEvents(InputParticipant);
+        WindowClosing = DesktopSurface.CloseRequested();
+        Extent        = DesktopSurface.InspectExtent();
+    }
+    else
+#endif
+    {
+        HeadlessSurface.PollOperatingEvents(InputParticipant);
+        WindowClosing = HeadlessSurface.CloseRequested();
+        Extent        = HeadlessSurface.InspectExtent();
+    }
+
+    ++PolledTicksCounter;
+    DrainedSignalsCounter += InputParticipant.TickExchange();
+    LastSubstepCount       = 0u;
+
+    if (WindowClosing)
+    {
+        TerminationRequested = true;
+    }
+
+    if (!TerminationRequested)
+    {
+        if (ActiveConfig.SuspendWhenMinimized && Extent.Minimized)
+        {
+            if (DomainSequence.QueryPhase() == LifecyclePhase::Active && DomainSequence.Suspend())
+            {
+                if (NetworkParticipant)
+                {
+                    NetworkParticipant->Suspend();
+                }
+                AutoSuspendedByWindow = true;
+            }
+        }
+        else if (AutoSuspendedByWindow && DomainSequence.QueryPhase() == LifecyclePhase::Suspended)
+        {
+            if (DomainSequence.Resume())
+            {
+                if (NetworkParticipant)
+                {
+                    NetworkParticipant->Resume();
+                }
+                AutoSuspendedByWindow = false;
+            }
+        }
+
+        const double MaxStep   = ActivePolicy.MaximumStepSeconds > 0.0 ? ActivePolicy.MaximumStepSeconds : 0.100;
+        const double FixedStep = ActivePolicy.FixedStepSeconds > 0.0 ? ActivePolicy.FixedStepSeconds : (1.0 / 60.0);
+        const double SafeWall  = (std::isfinite(WallDeltaSeconds) && WallDeltaSeconds > 0.0)
+                                     ? std::min(WallDeltaSeconds, MaxStep)
+                                     : 0.0;
+
+        if (DomainSequence.QueryPhase() == LifecyclePhase::Active)
+        {
+            StepAccumulatorSec += SafeWall;
+
+            const uint32_t MaxSubsteps = ActivePolicy.MaximumSubstepsPerTick > 0u ? ActivePolicy.MaximumSubstepsPerTick : 4u;
+            while (StepAccumulatorSec + 1e-9 >= FixedStep && LastSubstepCount < MaxSubsteps && !TerminationRequested)
+            {
+                StepAccumulatorSec = std::max(0.0, StepAccumulatorSec - FixedStep);
+                ++FixedSubstepCounter;
+                ++LastSubstepCount;
+
+                DomainSequence.Tick(FixedStep);
+                if (NetworkParticipant)
+                {
+                    NetworkParticipant->Tick(FixedStep);
+                }
+                if (OnFixedStep != nullptr)
+                {
+                    OnFixedStep(FixedStep, FixedSubstepCounter, UserPayload);
+                }
+            }
+
+            // Clamp residual accumulator if we hit MaxSubsteps to avoid unbounded lag buildup
+            if (LastSubstepCount >= MaxSubsteps && StepAccumulatorSec > FixedStep)
+            {
+                StepAccumulatorSec = std::fmod(StepAccumulatorSec, FixedStep);
+            }
+
+            LastInterpolation = std::clamp(StepAccumulatorSec / FixedStep, 0.0, 1.0);
+            if (OnPresentationStep != nullptr && !TerminationRequested)
+            {
+                OnPresentationStep(LastInterpolation, SafeWall, UserPayload);
+            }
+        }
+    }
+
+#if !defined(__ANDROID__)
+    if (DesktopSurfaceBound)
+    {
+        FlushedFeedbackCount += InputParticipant.FlushOutboundDirectives(DesktopSurface);
+    }
+    else
+#endif
+    {
+        FlushedFeedbackCount += InputParticipant.FlushOutboundDirectives(HeadlessSurface);
+    }
+
+    return !TerminationRequested;
+}
+
+uint32_t RuntimeLifecycle::ExecuteBoundedLoop(uint32_t MaximumTicks, double StepSeconds) noexcept
+{
+    const double NominalStep = (std::isfinite(StepSeconds) && StepSeconds > 0.0)
+                                   ? StepSeconds
+                                   : ActiveConfig.DefaultStepSeconds;
+    uint32_t Executed = 0u;
+    while (QueryRunning() && (MaximumTicks == 0u || Executed < MaximumTicks))
+    {
+        ++Executed;
+        if (!ExecuteSingleTick(NominalStep))
+        {
+            break;
+        }
+    }
+    return Executed;
+}
+
+uint32_t RuntimeLifecycle::ExecuteBoundedFixedLoop(
+    uint32_t                        MaximumOuterTicks,
+    double                          WallStepSeconds,
+    RuntimeFixedStepCallback        OnFixedStep,
+    RuntimePresentationStepCallback OnPresentationStep,
+    void*                           UserPayload) noexcept
+{
+    const double NominalStep = (std::isfinite(WallStepSeconds) && WallStepSeconds > 0.0)
+                                   ? WallStepSeconds
+                                   : ActivePolicy.FixedStepSeconds;
+    uint32_t Executed = 0u;
+    while (QueryRunning() && (MaximumOuterTicks == 0u || Executed < MaximumOuterTicks))
+    {
+        ++Executed;
+        if (!ExecuteFixedCadenceTick(NominalStep, OnFixedStep, OnPresentationStep, UserPayload))
+        {
+            break;
+        }
+    }
+    return Executed;
+}
+
+bool RuntimeLifecycle::Suspend() noexcept
+{
+    if (!Initialized)
+    {
+        return false;
+    }
+    AutoSuspendedByWindow = false;
+    const bool Suspended  = DomainSequence.Suspend();
+    if (Suspended && NetworkParticipant)
+    {
+        NetworkParticipant->Suspend();
+    }
+    return Suspended;
+}
+
+bool RuntimeLifecycle::Resume() noexcept
+{
+    if (!Initialized)
+    {
+        return false;
+    }
+    AutoSuspendedByWindow = false;
+    const bool Resumed    = DomainSequence.Resume();
+    if (Resumed && NetworkParticipant)
+    {
+        NetworkParticipant->Resume();
+    }
+    return Resumed;
+}
+
+void RuntimeLifecycle::RequestTermination() noexcept
+{
+    TerminationRequested = true;
+}
+
+void RuntimeLifecycle::Finalize() noexcept
+{
+    if (!Initialized)
+    {
+        DomainSequence.Finalize();
+        if (NetworkParticipant)
+        {
+            NetworkParticipant->Finalize();
+            NetworkParticipant.reset();
+        }
+        if (StreamWorker)
+        {
+            StreamWorker->Finalize();
+            StreamWorker.reset();
+        }
+        if (WorkerCluster)
+        {
+            WorkerCluster->Finalize();
+            WorkerCluster.reset();
+        }
+        return;
+    }
+
+    // 🔴 CRITICAL: Tear down domain participants first, then opt-in networking/workers, then input exchange, then OS window surface.
+    DomainSequence.Finalize();
+
+    if (NetworkParticipant)
+    {
+        NetworkParticipant->Finalize();
+        NetworkParticipant.reset();
+    }
+    if (StreamWorker)
+    {
+        StreamWorker->Finalize();
+        StreamWorker.reset();
+    }
+    if (WorkerCluster)
+    {
+        WorkerCluster->Finalize();
+        WorkerCluster.reset();
+    }
+
+    InputParticipant.Finalize();
+
+#if !defined(__ANDROID__)
+    if (DesktopSurfaceBound)
+    {
+        DesktopSurface.Finalize();
+        DesktopSurfaceBound = false;
+    }
+    else
+#endif
+    {
+        HeadlessSurface.Finalize();
+    }
+
+    ResolvedBoot          = {};
+    StepAccumulatorSec    = 0.0;
+    LastInterpolation     = 0.0;
+    LastSubstepCount      = 0u;
+    Initialized           = false;
+    TerminationRequested  = false;
+    AutoSuspendedByWindow = false;
+}
+
+RuntimeLoopReading RuntimeLifecycle::InspectReading() const noexcept
+{
+    RuntimeLoopReading Reading{};
+    Reading.ActiveBuildProfile                  = BuildConfiguration::ActiveProfile();
+    Reading.SequencePhase                       = DomainSequence.QueryPhase();
+    Reading.SequenceMetrics                     = DomainSequence.InspectMetrics();
+    Reading.CadenceMetrics.TotalFixedSubsteps   = FixedSubstepCounter;
+    Reading.CadenceMetrics.LastSubstepsExecuted = LastSubstepCount;
+    Reading.CadenceMetrics.AccumulatorSeconds   = StepAccumulatorSec;
+    Reading.CadenceMetrics.InterpolationAlpha   = LastInterpolation;
+    Reading.CadenceMetrics.WorkerChannelsActive = (WorkerCluster != nullptr && WorkerCluster->QueryActive());
+    Reading.CadenceMetrics.AssetStreamActive    = (StreamWorker != nullptr && StreamWorker->InspectReading().ThreadRunning);
+    Reading.CadenceMetrics.NetworkingActive     = (NetworkParticipant != nullptr &&
+                                                   NetworkParticipant->QueryActiveTransportCategory() != NetworkingSpace::TransportChannelCategory::None &&
+                                                   !NetworkParticipant->QueryExtensionSuspended());
+
+    if (Initialized)
+    {
+#if !defined(__ANDROID__)
+        Reading.WindowExtent = DesktopSurfaceBound ? DesktopSurface.InspectExtent() : HeadlessSurface.InspectExtent();
+#else
+        Reading.WindowExtent = HeadlessSurface.InspectExtent();
+#endif
+    }
+    Reading.PolledWindowTicks  = PolledTicksCounter;
+    Reading.DrainedInputCount  = DrainedSignalsCounter;
+    Reading.FlushedDirectives  = FlushedFeedbackCount;
+    Reading.LoopRunning        = QueryRunning();
+    Reading.BootLoadedFromDisk = ResolvedBoot.LoadedFromDisk;
+    return Reading;
+}
+
+} // namespace Frontier::Lifecycle

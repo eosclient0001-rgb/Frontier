@@ -1,0 +1,250 @@
+/* Shelf — Pixelcoin card finishes (Quartz, Carbon, Emerald, Amber, Arctic, Chrome), carousel & inline top-up drawer */
+
+.cards-grid-wrap{background:#000;border:1px solid var(--ln);border-radius:24px;padding:28px}
+.cards-stage{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:26px}
+.tc{display:flex;flex-direction:column;gap:12px}
+.card-pedestal{position:relative;padding:6px 0 14px}
+.card-pedestal::after{content:"";position:absolute;left:12%;right:12%;bottom:2px;height:1px;background:radial-gradient(closest-side,var(--rim,#ffffff2e),transparent)}
+.mcard{
+    position:relative;
+    aspect-ratio:1.586;
+    border-radius:16px;
+    padding:18px 22px 16px 20px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+    color:var(--ink,#eef2f6);
+    background:var(--metal);
+    border:1px solid var(--edge,#ffffff2b);
+    box-shadow:inset 0 1px 0 var(--spec,#ffffff45),inset 0 -1px 0 #00000066,0 24px 44px -22px #000;
+    transform:perspective(820px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .16s ease;
+    isolation:isolate;
+}
+.mcard::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(96deg,#ffffff06 0 1px,transparent 1px 3px);
+    mix-blend-mode:soft-light;
+    pointer-events:none;
+    z-index:1;
+}
+.mcard::after{
+    content:"";
+    position:absolute;
+    top:16px;
+    bottom:16px;
+    left:0;
+    width:3px;
+    border-radius:0 2px 2px 0;
+    background:var(--rail,#ffffff44);
+    opacity:.75;
+    z-index:2;
+}
+.mcard-grain{position:absolute;inset:-30%;background:var(--conic);opacity:var(--conic-op,.38);pointer-events:none;z-index:0}
+.mcard-ring{position:absolute;right:-26px;bottom:-30px;width:136px;height:136px;border-radius:50%;border:1px solid currentColor;opacity:.09;pointer-events:none;z-index:0}
+.mcard-top,.mcard-mid,.mcard-bot{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.mcard-tier{font-size:14.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;opacity:.92}
+.mcard-serial{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:10.5px;letter-spacing:.2em;opacity:.52}
+
+.mcard-edge{writing-mode:vertical-rl;transform:rotate(180deg);position:absolute;right:7px;top:50%;translate:0 -50%;font-family:ui-monospace,Menlo,monospace;font-size:8px;letter-spacing:.22em;opacity:.34;z-index:2}
+.mcard-lg{padding:24px 28px 22px 24px;border-radius:20px}
+/* Carbon card inspired by daeb145fe3e94b2dac761dc83a12b61c.jpg (matte black + sweeping dual ribbons) */
+.mcard.mcard-carbon{
+    background:linear-gradient(126deg,#2c2c2e 0%,#121213 26%,#050506 58%,#0d0d0e 100%);
+    border-color:rgba(255,255,255,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.06),0 26px 46px -22px #000;
+}
+.mcard.mcard-carbon::before{
+    display:none;
+}
+.mcard.mcard-carbon::after{display:none}
+.mcard-carbon .mcard-grain{display:none}
+.mcard-ribbons{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.mcard-owner{display:flex;flex-direction:column;gap:2px;line-height:1.1}
+.mcard-owner b{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.mcard-owner small{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:9.5px;letter-spacing:.14em;opacity:.62;color:inherit}
+
+/* Amber brushed honey anisotropy continuous rotation */
+.mcard-neo .mcard-grain{
+    inset:auto;
+    left:50%;
+    top:50%;
+    width:185%;
+    aspect-ratio:1/1;
+    translate:-50% -50%;
+    animation:neoSpin 8s linear infinite;
+    will-change:transform;
+}
+
+/* Emerald digital animated aurora card inspired by d6e98b2e295c7c4816e2e3029222b6d4.jpg */
+.mcard.mcard-emerald{
+    background:#03120a;
+    border-color:rgba(92,240,148,.28);
+    box-shadow:inset 0 1px 0 rgba(190,255,214,.36),inset 0 -1px 0 rgba(0,0,0,.7),0 24px 44px -20px #000,0 0 34px -16px rgba(40,224,116,.38);
+}
+.mcard.mcard-emerald::before{
+    display:none;
+}
+.mcard.mcard-emerald::after{display:none}
+.mcard-emerald .mcard-grain{display:none}
+.em-aurora{position:absolute;inset:-24%;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}
+.em-orb{position:absolute;border-radius:50%;filter:blur(34px);mix-blend-mode:screen;will-change:transform,opacity}
+.em-orb.o1{width:76%;height:92%;left:-14%;top:-24%;background:radial-gradient(circle,#34ff88 0%,rgba(22,190,94,.55) 42%,transparent 72%);opacity:.84;animation:emDrift1 5.2s ease-in-out infinite alternate}
+.em-orb.o2{width:72%;height:86%;right:-18%;bottom:-26%;background:radial-gradient(circle,#14d998 0%,rgba(12,130,118,.48) 45%,transparent 74%);opacity:.78;animation:emDrift2 6.4s ease-in-out infinite alternate}
+.em-orb.o3{width:54%;height:68%;left:24%;top:18%;background:radial-gradient(circle,#1f8cff 0%,rgba(20,160,120,.38) 46%,transparent 74%);opacity:.42;animation:emDrift3 4.6s ease-in-out infinite alternate}
+
+/* Arctic glacial frost aurora card */
+.mcard.mcard-arctic{
+    background:#04111c;
+    border-color:rgba(146,228,255,.32);
+    box-shadow:inset 0 1px 0 rgba(214,246,255,.38),inset 0 -1px 0 rgba(0,0,0,.7),0 24px 44px -20px #000,0 0 34px -16px rgba(96,214,255,.4);
+}
+.mcard.mcard-arctic::before,.mcard.mcard-arctic::after{display:none}
+.mcard-arctic .mcard-grain{display:none}
+.arc-orb{position:absolute;border-radius:50%;filter:blur(34px);mix-blend-mode:screen;will-change:transform,opacity}
+.arc-orb.o1{width:76%;height:92%;left:-16%;top:-22%;background:radial-gradient(circle,#8eeeff 0%,rgba(72,196,245,.52) 44%,transparent 74%);opacity:.74;animation:emDrift1 5.8s ease-in-out infinite alternate}
+.arc-orb.o2{width:72%;height:86%;right:-18%;bottom:-24%;background:radial-gradient(circle,#3b8dff 0%,rgba(24,116,224,.46) 46%,transparent 74%);opacity:.68;animation:emDrift2 6.8s ease-in-out infinite alternate}
+.arc-orb.o3{width:56%;height:70%;left:20%;top:16%;background:radial-gradient(circle,#e6fbff 0%,rgba(142,232,255,.34) 48%,transparent 76%);opacity:.42;animation:emDrift3 5.1s ease-in-out infinite alternate}
+
+/* Chrome liquid-mirror card (continuously self-animates; faster sweep on hover) */
+.mcard.mcard-chrome{
+    background:linear-gradient(128deg,#1c1f24 0%,#5f6672 15%,#e9edf3 27%,#4d535d 40%,#1d2026 55%,#a8b1bf 72%,#f7f9fc 85%,#2b3038 100%);
+    background-size:240% 240%;
+    background-position:18% 50%;
+    border-color:rgba(240,245,252,.42);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.78),inset 0 -1px 0 rgba(0,0,0,.55),0 26px 46px -22px #000;
+    color:#0e1014;
+    animation:chromeDrift 5.4s ease-in-out infinite alternate;
+}
+.mcard.mcard-chrome::before{
+    background:
+        repeating-linear-gradient(96deg,#ffffff12 0 1px,transparent 1px 3px),
+        linear-gradient(112deg,transparent 24%,rgba(255,255,255,.68) 46%,rgba(210,226,250,.32) 54%,transparent 72%);
+    background-size:100% 100%,240% 240%;
+    background-position:0 0,-120% 0;
+    mix-blend-mode:soft-light;
+    animation:chromeRefract 4.4s ease-in-out infinite alternate;
+}
+.mcard.mcard-chrome::after{
+    content:"";
+    position:absolute;
+    top:-30%;
+    bottom:-30%;
+    left:-60%;
+    width:52%;
+    border-radius:0;
+    background:linear-gradient(108deg,transparent 0%,rgba(255,255,255,.04) 28%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.04) 72%,transparent 100%);
+    transform:translateX(-60%) skewX(-18deg);
+    opacity:.88;
+    pointer-events:none;
+    z-index:1;
+    animation:chromeSweep 3.4s cubic-bezier(.22,1,.36,1) infinite;
+}
+.mcard-chrome .mcard-grain{display:none}
+.mcard-chrome .mcard-tier,.mcard-chrome .mcard-serial,.mcard-chrome .mcard-edge{color:#12151a}
+.mcard-chrome .mcard-serial{opacity:.66}
+.mcard-chrome .mcard-edge{opacity:.42}
+
+/* Top-left balance lockup (replaces SIM chip) */
+.mcard-bal{display:flex;align-items:center;gap:9px;min-width:0}
+.mcard-bal svg{width:28px;height:28px;flex:none;display:block}
+.mcard-bal-txt{display:flex;flex-direction:column;line-height:1.05}
+.mcard-bal-txt strong{font-size:16px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mcard-bal-txt small{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.58;margin-top:2px;color:inherit}
+.mcard-lg .mcard-bal svg{width:38px;height:38px}
+.mcard-lg .mcard-bal-txt strong{font-size:24px}
+.mcard-lg .mcard-bal-txt small{font-size:9.5px}
+.mcard-lg .mcard-tier{font-size:20px}
+.mcard-lg .mcard-owner b{font-size:14.5px}
+.mcard-lg .mcard-owner small{font-size:11px}
+
+/* Cards horizontal carousel inside Wallet */
+.ccar-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.ccar-ctrl{display:flex;align-items:center;gap:8px}
+.ccar-btn{width:34px;height:34px;border-radius:50%;background:#181818;border:1px solid rgba(255,255,255,.12);color:#f5f5f5;display:grid;place-items:center;font-size:18px;line-height:1;transition:background .15s,border-color .15s}
+.ccar-btn:hover{background:#282828;border-color:rgba(255,255,255,.32)}
+.ccar-count{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:12px;color:#8c8c8c;min-width:44px;text-align:center}
+.ccar-vp{overflow:hidden;width:100%;padding:8px 0 6px}
+.ccar-track{display:flex;gap:22px;transition:transform .46s cubic-bezier(.22,1,.36,1);will-change:transform}
+.ccar-track .tc{flex:0 0 min(380px,84%);transition:opacity .42s ease,transform .48s cubic-bezier(.22,1,.36,1)}
+.ccar-track .tc:not(.cur){opacity:.48;transform:scale(.93) translateX(8px)}
+.ccar-track .tc.cur{opacity:1;transform:scale(1) translateX(0)}
+.ccar-track .tc .mcard-top,.ccar-track .tc .mcard-mid,.ccar-track .tc .mcard-ring{transition:transform .56s cubic-bezier(.22,1,.36,1)}
+.ccar-track .tc:not(.cur) .mcard-top{transform:translateX(14px)}
+.ccar-track .tc:not(.cur) .mcard-mid{transform:translateX(24px)}
+.ccar-track .tc:not(.cur) .mcard-ring{transform:translateX(-18px) scale(.94)}
+.ccar-track .tc.cur .mcard-top,.ccar-track .tc.cur .mcard-mid,.ccar-track .tc.cur .mcard-ring{transform:translateX(0) scale(1)}
+.ccar-dots{display:flex;justify-content:center;gap:7px;margin-top:16px}
+.ccar-dot{width:7px;height:7px;border-radius:99px;background:#303030;transition:width .22s ease,background .22s ease}
+.ccar-dot.on{width:22px;background:#f5f5f5}
+.ccar-summary{max-width:440px;margin:18px auto 0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--ln)}
+.ccar-sum-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ccar-sum-name{font-size:15px;font-weight:500;letter-spacing:.02em;color:#f5f5f5}
+.ccar-sum-r{display:flex;align-items:center;gap:14px;flex:none}
+
+.plan-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--ln)}
+.plan-price-wrap{display:flex;flex-direction:column;gap:1px}
+.plan-price{font-size:20px;font-weight:300;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15}
+.plan-price .dec{color:var(--dim)}
+.plan-price small{font-size:12px;color:var(--mt);margin-left:2px}
+.plan-note{font-size:12px;color:var(--mt)}
+
+/* --- Wallet (BIG active card hero) --- */
+.wg{display:grid;grid-template-columns:minmax(380px,580px) minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:960px){.wg{grid-template-columns:1fr}}
+.wallet-box{background:#000;border:1px solid var(--ln);border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.wallet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wallet-net{display:flex;align-items:center;gap:10px}
+.wallet-net svg{width:28px;height:28px}
+.wallet-net b{display:block;font-size:15px;font-weight:500;letter-spacing:.12em}
+.wallet-plan-row{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 2px;border-top:1px solid var(--ln)}
+.wallet-plan-row h2{font-size:32px;font-weight:200;font-variant-numeric:tabular-nums}.wallet-plan-row h2 .dec{color:var(--dim)}.wallet-plan-row h2 small{font-size:14px;color:var(--mt)}
+.wallet-bal-r{display:flex;align-items:center;gap:10px}
+/* Pure clear flat glass Quartz card (Free · 0.00 P, soft single edge glow, tilt enabled, ZERO interior gradient) */
+.mcard.mcard-quartz{
+    background:rgba(255,255,255,.04);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 24px 44px -22px #000,0 0 28px -18px rgba(210,230,255,.3);
+    animation:none !important;
+}
+.mcard.mcard-quartz::before,.mcard.mcard-quartz::after{display:none !important;content:none !important}
+.mcard-quartz .mcard-grain{display:none}
+.mcard-quartz .mcard-ring{border-color:rgba(255,255,255,.16);opacity:.2}
+.mcard-price{display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:10.5px;font-weight:500;letter-spacing:.04em;color:inherit;background:color-mix(in srgb,currentColor 10%,transparent);border:1px solid color-mix(in srgb,currentColor 26%,transparent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mcard-lg .mcard-price{font-size:12px;padding:5px 12px}
+
+/* Inline slide-out Top-up drawer inside .wallet-box */
+.topup-drawer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),opacity .26s ease;pointer-events:none}
+.topup-drawer.open{grid-template-rows:1fr;opacity:1;pointer-events:auto}
+.topup-drawer-clip{overflow:hidden}
+.topup-drawer-inner{padding-top:16px;margin-top:4px;border-top:1px solid var(--ln);transform:translateY(-8px);transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.topup-drawer.open .topup-drawer-inner{transform:translateY(0)}
+.topup-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.topup-hdr h3{font-size:15px;font-weight:400;letter-spacing:.03em;color:#f0f2f5}
+.topup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.topup-grid{grid-template-columns:1fr}}
+.coin-card{background:rgba(255,255,255,.025);border:1px solid var(--ln);border-radius:18px;padding:12px 12px 11px;display:flex;flex-direction:column;align-items:center;gap:10px;transition:border-color .22s ease,background .22s ease,transform .24s cubic-bezier(.22,1,.36,1)}
+.coin-card:hover{border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.05);transform:translateY(-2px)}
+.coin-card.holo:hover{border-color:rgba(160,210,255,.42)}
+.coin-card.gold:hover{border-color:rgba(240,198,96,.44)}
+.coin-stage{position:relative;width:100px;height:100px;display:grid;place-items:center}
+.coin-stage::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:64%;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.78),transparent 72%);pointer-events:none}
+.coin-mint{width:96px;height:96px;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.72));transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.coin-card:hover .coin-mint{transform:scale(1.06) rotate(-5deg)}
+.coin-holo-sweep{transform-box:fill-box;transform-origin:center;animation:coinHolo 6.4s linear infinite}
+
+.coin-meta{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.coin-meta b{display:block;font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.coin-meta small{display:block;font-size:10px;color:var(--mt)}
+.coin-meta .pill{padding:5px 10px;font-size:11.5px;white-space:nowrap}
+.coin-card.gold .coin-meta b{color:#f5d57e}
+.coin-card.holo .coin-meta b{color:#e6eefc}
+.rc{width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--ln)}.rc span{display:block}.rc small{display:block}
+.wg h3{font-size:22px;font-weight:300;margin-bottom:8px}.mt{color:var(--mt);margin-top:8px}
+.pay{background:var(--b);color:#fff;border-radius:14px;padding:11px 20px;font-weight:500}.ghost{border:1px solid var(--ln);border-radius:14px;padding:11px 20px}

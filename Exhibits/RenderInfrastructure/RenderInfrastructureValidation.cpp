@@ -327,7 +327,7 @@ struct SnapshotPayload
     uint64_t Words[8] = {};
 };
 
-SnapshotPayload MakePayload(uint64_t Sequence)
+SnapshotPayload SynthesizePayload(uint64_t Sequence)
 {
     SnapshotPayload Payload;
     Payload.Sequence = Sequence;
@@ -340,7 +340,7 @@ SnapshotPayload MakePayload(uint64_t Sequence)
 
 bool PayloadConsistent(const SnapshotPayload& Payload)
 {
-    const SnapshotPayload Expected = MakePayload(Payload.Sequence);
+    const SnapshotPayload Expected = SynthesizePayload(Payload.Sequence);
     return std::memcmp(&Payload, &Expected, sizeof(Payload)) == 0;
 }
 
@@ -354,8 +354,8 @@ void CheckThreading()
         SnapshotExchange<SnapshotPayload> Exchange;
         SnapshotPayload                   Out;
         Check(!Exchange.Take(Out), "empty exchange takes nothing");
-        Exchange.Publish(MakePayload(7));
-        Exchange.Publish(MakePayload(9));
+        Exchange.Publish(SynthesizePayload(7));
+        Exchange.Publish(SynthesizePayload(9));
         Check(Exchange.Take(Out) && Out.Sequence == 9, "latest publish wins");
         Check(!Exchange.Take(Out), "consumed snapshot is not re-delivered");
     }
@@ -371,7 +371,7 @@ void CheckThreading()
         std::thread Producer([&]() {
             for (uint64_t Sequence = 1; Sequence <= Publishes; ++Sequence)
             {
-                Exchange.Publish(MakePayload(Sequence));
+                Exchange.Publish(SynthesizePayload(Sequence));
             }
         });
         std::thread Consumer([&]() {

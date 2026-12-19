@@ -1,0 +1,29 @@
+{
+  "presets": {
+    "Preset_01_StiltCompound": {
+      "objects": 348,
+      "verts": 11909,
+      "faces": 11844
+    },
+    "Preset_02_SalvageShop": {
+      "objects": 189,
+      "verts": 7813,
+      "faces": 7589
+    },
+    "Preset_03_ContainerLoft": {
+      "objects": 153,
+      "verts": 5425,
+      "faces": 5361
+    },
+    "Preset_04_PumpTower": {
+      "objects": 79,
+      "verts": 1972,
+      "faces": 1681
+    }
+  },
+  "scene": {
+    "objects": 2247,
+    "verts": 91779,
+    "faces": 89338
+  }
+}

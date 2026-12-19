@@ -52,7 +52,7 @@ int main(int ArgumentCount, char **Arguments)
         ProjectBrowserPanel Browser;
         const auto Presets = Browser.QueryPresets();
         Require(Presets.size() == 1 && std::string(Presets[0]) == "Blank Project", "Only Blank Project is permitted");
-        // 📚 Sample catalogue, filters, search and sort match the HTML fixtures.
+        // 🔍 Sample catalogue, filters, search and sort match the HTML fixtures.
         RequireTitles(Browser.QueryFilteredTitles("all", "", false),
             {"Actuator studio", "Precision mount", "Actuator housing", "Studio exploration", "Actuator sketches",
                 "Housing study"},
@@ -76,7 +76,7 @@ int main(int ArgumentCount, char **Arguments)
             {"Actuator housing", "Actuator sketches", "Actuator studio", "Housing study", "Precision mount",
                 "Studio exploration"},
             "Name sort changed");
-        // 📖 Reader navigation accepts samples and refuses anything else.
+        // 🔍 Reader navigation accepts samples and refuses anything else.
         for (const char *Token : {"valley", "mount", "stone", "island", "bracket", "faceted"})
         {
             Require(Browser.OpenSample(Token), "Sample must open");
@@ -85,7 +85,7 @@ int main(int ArgumentCount, char **Arguments)
             Require(!Browser.IsReaderOpen(), "Close must return to the library");
         }
         Require(!Browser.OpenSample("missing"), "Missing token must be refused");
-        // 📎 Local import classification, caps and single-attach auto-open.
+        // 🔍 Local import classification, caps and single-attach auto-open.
         const auto Note = Output / "Field note.md";
         std::ofstream(Note) << "# Field note\n\nChecked on site.\n";
         const auto Photo = Output / "Capture.PNG";
@@ -99,7 +99,7 @@ int main(int ArgumentCount, char **Arguments)
         Require(Browser.AttachPaths({Photo, Output / "Notes.txt"}, false) == 1, "Batch must skip refused files");
         Require(!Browser.IsReaderOpen(), "Batch attach must not auto-open");
         Require(Browser.QueryEntryCount() == 8, "Entry count mismatch after import");
-        // 💾 Preference round-trip through the TOML store.
+        // 🔍 Preference round-trip through the TOML store.
         {
             BrowserPreferences Saved;
             Saved.Theme = "light";
@@ -114,7 +114,7 @@ int main(int ArgumentCount, char **Arguments)
                 "Prefs notes lost");
             Browser.ConfigurePreferences(Output / "prefs.toml");
         }
-        // 🧱 Real blank-project creation, refusal and hand-off (unchanged native contract).
+        // 🔍 Real blank-project creation, refusal and hand-off (unchanged native contract).
         Require(!Browser.RequestOpenProject(), "Empty selection must not launch");
         Require(Browser.ConfigureDirectory(Output), "Arbitrary folder must open");
         const auto Created = Output / "Unicode-\xc3\xa9" / "MyProject.projectspace";
@@ -145,7 +145,7 @@ int main(int ArgumentCount, char **Arguments)
         Require(!Browser.RequestOpenProject(), "Changed project must be revalidated before launch");
         std::ofstream(Created, std::ios::trunc | std::ios::binary) << OriginalProject;
         Require(Browser.SelectProject(Created), "Restored project must select");
-        // 🖼️ Headless draw sweep: every reader state at desktop and narrow widths, vertices inside the viewport.
+        // 🔍 Headless draw sweep: every reader state at desktop and narrow widths, vertices inside the viewport.
         ImGui::CreateContext();
         auto &IO = ImGui::GetIO();
         IO.IniFilename = nullptr;
@@ -165,7 +165,7 @@ int main(int ArgumentCount, char **Arguments)
                 Require(ImGui::GetDrawData()->TotalVtxCount > 0, "Native browser generated no draw geometry");
             }
             const ImDrawData *Data = ImGui::GetDrawData();
-            // 🖥️ Vertices outside the fold carry scissor rects, so the GPU never rasterizes them; the headless
+            // 📝 Vertices outside the fold carry scissor rects, so the GPU never rasterizes them; the headless
             // invariant is finite coordinates within sane bounds plus finite clip rectangles.
             for (int List = 0; List < Data->CmdListsCount; ++List)
             {
@@ -197,7 +197,7 @@ int main(int ArgumentCount, char **Arguments)
         };
         const auto SetDisplay = [&](float Width, float Height)
         {
-            // 🖥️ Headless contexts have no backend, so mirror what one does and resize the viewport.
+            // 📝 Headless contexts have no backend, so mirror what one does and resize the viewport.
             IO.DisplaySize = ImVec2(Width, Height);
             if (ImGui::GetMainViewport())
             {

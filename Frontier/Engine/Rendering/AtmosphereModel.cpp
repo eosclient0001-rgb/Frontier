@@ -126,15 +126,6 @@ double HenyeyGreensteinPhase(double CosTheta, double G) noexcept
     return (1.0 - G * G) / (4.0 * Pi * Denom * std::sqrt(std::max(Denom, 1e-12)));
 }
 
-// Cornette–Shanks aerosol phase: the demonstration's Rayleigh-shaped HG correction.
-double CornetteShanksPhase(double CosTheta, double G) noexcept
-{
-    const double Cosine = std::clamp(CosTheta, -1.0, 1.0);
-    const double Asymmetry = std::clamp(G, -0.999, 0.999);
-    return HenyeyGreensteinPhase(Cosine, Asymmetry) *
-           1.5 * (1.0 + Cosine * Cosine) / (2.0 + Asymmetry * Asymmetry);
-}
-
 SpectrumRgb TransmittanceBetween(const AtmosphereParameters& P, SpatialVector A, SpatialVector B, uint32_t Steps) noexcept
 {
     return ExpNeg(OpticalDepthBetween(P, A, B, Steps));
@@ -230,7 +221,7 @@ SpectrumRgb SingleScattering(const AtmosphereParameters& P, SpatialVector Positi
     }
     const double CosTheta = Dot(Direction, SunDirection);
     const double PhaseR   = RayleighPhase(CosTheta);
-    const double PhaseM   = CornetteShanksPhase(CosTheta, P.MiePhaseG);
+    const double PhaseM   = HenyeyGreensteinPhase(CosTheta, P.MiePhaseG);
     const double Dt       = LengthKm / static_cast<double>(Steps);
 
     SpectrumRgb Radiance{};
@@ -305,29 +296,17 @@ SpectrumRgb MultipleScatteringApprox(const AtmosphereParameters& P, SpatialVecto
         AverageR += T.R; AverageG += T.G; AverageB += T.B;
         ++Count;
     }
+    (void)Up;
     const SpectrumRgb Average{AverageR / Count, AverageG / Count, AverageB / Count};
-    // 📝 Sun gating: the return is gathered sunlight, so it carries the sun's own transmittance at
-    //    the observer and vanishes when the ground sphere occults the sun. (The previous form was
-    //    sun-independent and returned its full factor at midnight.)
-    const double      CosSunZenith = Dot(Up, SunDirection);
-    const double      SunGroundHit = RaySphereAhead(PositionKm, SunDirection, P.GroundRadiusKm);
-    const bool        SunUp        = SunGroundHit < 0.0 || SunGroundHit <= 1e-4;
-    const SpectrumRgb SunT         = SunUp ? TransmittanceToTop(P, RadiusKm, CosSunZenith, 24) : SpectrumRgb{};
-    // Spherical-albedo return ψ/(1−ψ) with ψ the direction-averaged atmospheric reflectance. The
-    // 0.35 calibration is the clear-air spherical albedo scale (ψ ≲ 0.3): it keeps the boost in the
-    // measured 10–30% range over single scattering instead of the previous unbounded ~190%, which
-    // also desaturated the zenith. GroundAlbedo enters as the surface-return term.
-    const double      Altitude  = std::max(RadiusKm - P.GroundRadiusKm, 0.0);
-    const double      AirAlbedo = std::clamp(0.6 * RayleighDensity(P, Altitude) + 0.1, 0.0, 0.9);
-    const auto        ChannelFactor = [](double AverageT, double SunTransmittance, double ReturnAlbedo,
-                                          double GroundAlbedo) {
-        const double Psi = std::clamp(AverageT * ReturnAlbedo * 0.35 + GroundAlbedo * 0.06, 0.0, 0.55);
-        return std::clamp(Psi / (1.0 - Psi), 0.0, 1.2) * SunTransmittance;
-    };
-    const SpectrumRgb Factor{ChannelFactor(Average.R, SunT.R, AirAlbedo, P.GroundAlbedo),
-                             ChannelFactor(Average.G, SunT.G, AirAlbedo, P.GroundAlbedo),
-                             ChannelFactor(Average.B, SunT.B, AirAlbedo, P.GroundAlbedo)};
+    // Ground-bounce + air-mass return: bounded boost proportional to (1 - T_sun) gathered light.
+    const double Altitude = std::max(RadiusKm - P.GroundRadiusKm, 0.0);
+    const double AirAlbedo = std::clamp(0.6 * RayleighDensity(P, Altitude) + 0.1, 0.0, 0.9);
+    const SpectrumRgb Factor{
+        std::clamp((Average.R * AirAlbedo + P.GroundAlbedo * 0.25) / std::max(1.0 - Average.R * AirAlbedo, 0.05), 0.0, 4.0),
+        std::clamp((Average.G * AirAlbedo + P.GroundAlbedo * 0.25) / std::max(1.0 - Average.G * AirAlbedo, 0.05), 0.0, 4.0),
+        std::clamp((Average.B * AirAlbedo + P.GroundAlbedo * 0.25) / std::max(1.0 - Average.B * AirAlbedo, 0.05), 0.0, 4.0)};
     (void)SunIrradiance;
+    (void)SunDirection;
     return MulRgb(SingleScattered, Factor);
 }
 

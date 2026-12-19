@@ -1,0 +1,13 @@
+{
+  "name": "frontier-pixel-wallet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone interactive 3D game-finance wallet for Pixel Coin, Precious Mints, Gemstones, Subscription Cards, Vault, Garage & Match Entries.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5176",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4176",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Frontier // Scrap Basin — Vibrant Shack &amp; Container Variations (T76)</title>
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --panel: #171512;
+    --panel2: #1f1c18;
+    --border: #2f2a23;
+    --amber: #f5a631;
+    --teal: #37a0a2;
+    --rust: #c6532c;
+    --ink: #f3ece0;
+    --muted: #a69c8e;
+    --ok: #5db87a;
+    --warn: #e09c44;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.55 "Inter", system-ui, -apple-system, sans-serif;
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: #141210;
+  }
+  .kicker {
+    font: 700 11px/1 ui-monospace, monospace;
+    letter-spacing: 2px;
+    color: var(--amber);
+    margin-bottom: 5px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: 0.4px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    font: 600 11px/1 ui-monospace, monospace;
+    color: var(--muted);
+    border-radius: 3px;
+  }
+  .badge strong { color: var(--amber); }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 28px;
+    border-bottom: 1px solid var(--border);
+    background: #13110e;
+  }
+  nav.tabs button {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font: 600 12px/1 ui-monospace, monospace;
+    letter-spacing: 0.6px;
+    padding: 9px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  nav.tabs button:hover { color: var(--ink); border-color: #544b3e; }
+  nav.tabs button.active {
+    background: var(--amber);
+    color: #16130f;
+    border-color: var(--amber);
+  }
+  main {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 22px 28px 56px;
+    display: grid;
+    gap: 22px;
+  }
+  .tab-pane { display: none; gap: 22px; }
+  .tab-pane.active { display: grid; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.7px;
+    color: var(--amber);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h2 span { color: var(--muted); font: 500 11px ui-monospace, monospace; letter-spacing: 0.4px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  figure {
+    margin: 0;
+    background: #0b0a09;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    padding: 9px 12px;
+    font: 500 11.5px/1.4 ui-monospace, monospace;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+  }
+  figcaption strong { color: var(--ink); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px/1.45 ui-monospace, monospace;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--amber); font-weight: 700; text-transform: uppercase; font-size: 10.5px; letter-spacing: 1px; }
+  .tag-ok { color: var(--ok); font-weight: 700; }
+  .tag-warn { color: var(--warn); font-weight: 700; }
+  .card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  .card h3 {
+    margin: 0 0 6px;
+    font: 700 12px/1.2 ui-monospace, monospace;
+    color: var(--teal);
+    letter-spacing: 0.7px;
+  }
+  .card p, .card li { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .card ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 4px; }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 7, 6, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border: 1px solid var(--border); border-radius: 4px; }
+  code { background: #26221c; padding: 1px 5px; border-radius: 3px; color: #f6cfa0; font: 11.5px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kicker">FRONTIER // EXPERIMENTAL / SCRAP BASIN LOOKDEV</div>
+    <h1>Vibrant Shack &amp; Container Variations (T76)</h1>
+  </div>
+  <div class="badges">
+    <div class="badge">ENGINE <strong>Blender 5.0.1 Cycles CPU · AgX</strong></div>
+    <div class="badge">SET DRESSING <strong>None · architecture studies</strong></div>
+    <div class="badge">T76 LINEUP <strong>5 Variants · 366 obj · 138k verts</strong></div>
+    <div class="badge">SCANS <strong>7 × 4K Quixel Megascans</strong></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="t76-vars">Vibrant Variations (T76)</button>
+  <button data-tab="t75-vars">Bare Variations (T75)</button>
+  <button data-tab="t74-bare">Bare Shack v2 (T74)</button>
+  <button data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
+  <button data-tab="t73-kit">Component Presets &amp; 4K Variants</button>
+  <button data-tab="t73-assets">Drive Assets &amp; Limits</button>
+  <button data-tab="t72-ref">Earlier T72 Scene Reference</button>
+</nav>
+
+<main>
+  <!-- TAB 0: T76 VIBRANT SHACK & CONTAINER VARIATIONS -->
+  <div id="t76-vars" class="tab-pane active">
+    <section>
+      <h2>Five Reference-Inspired Shack &amp; Container Builds <span>Vibrant weathered metal · stair silhouettes · clean roof junctions · no set-dressing props</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t76_lineup.png?v=77" alt="Lineup of five colorful post-apocalyptic shack and shipping-container architectural variations" />
+        <figcaption><strong>shack_t76_lineup.png</strong><span>Left → right: staggered container tower · single container shack · cantilevered two-storey shack · full-corrugated shack · L-shaped gable-roof shack</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Individual Hero Renders <span>Click any image to zoom · the L-shaped roof shows the corrected hip and valley cuts</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_containers.png?v=77" alt="Staggered stack of vivid cyan, teal, crimson and orange shipping-container shacks with stairs and walkways" />
+          <figcaption><strong>shack_t76_containers.png</strong><span>Staggered ISO container tower + single-container house · steel stairs and access decks</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_full_corrugated.png?v=77" alt="Fully corrugated post-apocalyptic shack with outward-facing sheet normals, internal timber framing, armor patches and a side stair to a roof landing" />
+          <figcaption><strong>shack_t76_full_corrugated.png</strong><span>Continuous corrugated-metal shell · timber support frame kept inside · side-hugging stair</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_cantilever.png?v=77" alt="Two-storey cantilevered shack with full-height vertical timber supports, side stair and a safety-yellow landing rail" />
+          <figcaption><strong>shack_t76_cantilever.png</strong><span>Offset upper storey · vertical timber supports continue down to grade · exterior stair to a railed entry landing</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_lvalley.png?v=77" alt="L-shaped corrugated shack with outward-facing sheet normals, cleanly cut gable-roof hip and valley intersections and metal flashing" />
+          <figcaption><strong>shack_t76_lvalley.png</strong><span>Clean valley + hip intersections · extended ridge cap · closed east gable</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Architecture &amp; Construction Breakdown <span>Reference-led silhouettes, stairs, roofs and material systems</span></h2>
+      <table>
+        <thead>
+          <tr><th>Study</th><th>Building form</th><th>Stair / access silhouette</th><th>Roof / exterior system</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ContainerStack</code></td><td>Three staggered ISO shipping-container modules forming a narrow vertical tower</td><td>External steel fire-escape flights and connecting walkways link the levels</td><td>Ribbed container shells, corner castings and vivid teal, crimson and burnt-orange panels</td></tr>
+          <tr><td><code>SingleISO</code></td><td>One 20-foot container converted into a compact shack</td><td>Side stair rises to a rooftop landing; cargo-door hardware and cut-in openings retain the container read</td><td>Continuous ribbed steel container skin with bright cyan/blue paint and weathering</td></tr>
+          <tr><td><code>Cantilever</code></td><td>Ground-level bay with an offset, overhanging upper room</td><td>Side stair climbs to the upper entry landing, with a high-contrast safety-yellow rail</td><td>Mixed salvaged cladding; four full-height vertical timber posts carry the overhang down to grade</td></tr>
+          <tr><td><code>FullCorrugated</code></td><td>Compact rectangular shack wrapped on all four sides</td><td>Side-hugging stair and corner landing keep the access path tight to the building</td><td>Corrugated metal covers the complete exterior; timber studs/supports sit inside the shell</td></tr>
+          <tr><td><code>LShapeCleanValley</code></td><td>Intersecting gable-roof wings in a true L footprint</td><td>Roof-end gables and eaves are closed at the outside edges</td><td>Sheet strips are split at the crossing and bisected to form distinct clean valley/hip seams, with flashing and a continuous ridge cap</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>What Changed in T76 <span>Vibrant paint over real scanned metal · weathered rather than toy-like</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Shape &amp; Stair Placement</h3>
+          <ul>
+            <li>Stairs follow the building edge and land at a usable roof or upper-storey deck instead of floating beside the silhouette.</li>
+            <li>Added staggered container access, a side-hugging corrugated-shack stair, and a braced cantilever entry stair.</li>
+            <li>Varied the footprint and roof profile across a tower, ISO box, offset two-storey form, full-metal box, and L-shaped gable.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Clean Roof Intersections</h3>
+          <ul>
+            <li>Split north-slope roof sheets at the L-roof ridge crossing so no sheet straddles both cuts.</li>
+            <li>Cut the concave valley and convex hip on their own planes; leave the unobstructed south slope whole.</li>
+            <li>Extended the ridge cap and hip flashing to the eave corner, and sealed the previously open east gable.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Vibrant Weathered Palette</h3>
+          <ul>
+            <li>Introduced cyan, teal, crimson, cobalt, forest green, mint, mustard, safety yellow, burnt orange, brick red and slate blue.</li>
+            <li>Kept scanned rust, scratched paint, dust and metallic response in the finish so the stronger hues still read as salvaged steel.</li>
+            <li>Uses the existing 4K Quixel metal sets with per-build color tuning.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scene: <code>shack_variants_t76.blend</code> · 5 architectural variants · 366 scene objects · 138,055 mesh vertices · summary in <code>stats_t76.json</code>.</p>
+    </section>
+  </div>
+
+  <!-- TAB 1: T75 BARE SHACK VARIATIONS -->
+  <div id="t75-vars" class="tab-pane">
+    <section>
+      <h2>Bare Shack Variations Lineup <span>Zero props · T-shape, longhouse, L-compound, '^' gables, mixed roof pitches &amp; variable support heights</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t75_lineup.png?v=75" alt="Lineup of 4 bare photorealistic shack variations: L-compound, slope mixed-angles, T-shape cross-gable, and long gable house" />
+        <figcaption><strong>shack_t75_lineup.png</strong><span>Left → Right: V4 L-Compound (low 7.8° vs steep 28° '^', 1.0/2.05m stilts) · V3 Mixed Angles (+25° vs -12°, tall X-braced) · V2 T-Shape Cross-Gable (19°/22° '^', 1.40m stilts) · V1 Long Gable (8.4m, 22° '^', 0.58m squat stubs)</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Individual Hero Renders <span>Click any image to zoom · real 4K Quixel metal + axis-aligned cracked timber</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_tshape.png?v=75" alt="V2 T-shaped bare shack with cross-gable '^' roofs and medium 1.40m stilts" />
+          <figcaption><strong>shack_t75_tshape.png</strong><span>V2 T-Shape · cross-gable '^' (19° + 22°) · 1.40m V-braced stilts</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_long_gable.png?v=75" alt="V1 8.4m long 3-bay bare shack with 22 degree '^' gable roof and squat 0.58m supports" />
+          <figcaption><strong>shack_t75_long_gable.png</strong><span>V1 Longhouse · 8.4m · 22° '^' + 8° porch · 0.58m squat stubs</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_slope_tall.png?v=75" alt="V3 hillside bare shack with tall 2.65m downhill stilts, short uphill stilts, and opposing +25 / -12 degree roofs" />
+          <figcaption><strong>shack_t75_slope_tall.png</strong><span>V3 Hillside · +25° vs -12° opposing · tall X-braced → short stilts</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_lcompound.png?v=75" alt="V4 L-shaped compound combining steep 28 degree '^' wing on 2.05m stilts with low 7.8 degree shed wing on 1.00m stilts" />
+          <figcaption><strong>shack_t75_lcompound.png</strong><span>V4 L-Compound · 7.8° shed vs 28° '^' · 1.00m / 2.05m stepped stilts</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Variation Breakdown <span>Saved standalone: shack_variants_t75.blend (3.1 MB)</span></h2>
+      <table>
+        <thead>
+          <tr><th>Variant</th><th>Plan / Footprint</th><th>Roof Shape &amp; Pitch</th><th>Support Heights</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>V1 LongGable</code></td><td>Long 3-bay (8.4×3.4m + 1.15m veranda)</td><td>Steep <code>^</code> gable (22°) + low porch lean-to (8°)</td><td>Squat 0.58m stub stilts on stone blocks</td><td>Corrugated ridge cap, collar ties, 1 ajar door + 7 windows</td></tr>
+          <tr><td><code>V2 TShape</code></td><td>True T-plan (7.6×3.0m bar + 3.4×3.6m stem)</td><td>Cross-gable <code>^</code> (19° bar + 22° stem)</td><td>Medium 1.40m V-braced stilts</td><td>Intersecting ridge caps, front porch, flanking cheek bays</td></tr>
+          <tr><td><code>V3 SlopeMixed</code></td><td>Split dual wing + breezeway (7.0×3.5m)</td><td>Opposing split-pitch (+25° steep vs -12° inverted)</td><td>Uneven slope (~0.75m uphill → ~2.65m downhill)</td><td>Double X-braced tall bays, long hillside stair on sloped terrain</td></tr>
+          <tr><td><code>V4 LCompound</code></td><td>L-compound (6.2m bar + 5.6m forward wing)</td><td>Low shed (7.8°) + steep A-frame <code>^</code> (28°)</td><td>Stepped 1.00m low deck → 2.05m high bay</td><td>Dual stairs, X-braced tall bay, sealed end gables</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- TAB 1: T74 BARE PHOTOREALISTIC SHACK -->
+  <div id="t74-bare" class="tab-pane">
+    <section>
+      <h2>Bare Shack v2 — Prop-Free Photorealism Study <span>Zero props · 7 × 4K Quixel Megascans · oxidized desaturated palette · warped patchwork tin</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_hero.png?v=74" alt="T74 bare asymmetrical stilt shack hero view" />
+          <figcaption><strong>shack_t74_hero.png</strong><span>Golden-hour hero · 1440×900 · 42 spp · zero props</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_closeup.png?v=74" alt="T74 macro close-up showing weathered timber, warped corrugated metal, barred cracked window, ajar plank door" />
+          <figcaption><strong>shack_t74_closeup.png</strong><span>Close-up lookdev · 4K tin + fibrous timber + barred window</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_rear.png?v=74" alt="T74 rear 3/4 view showing diagonal wind brace, gable infill wedge, boarded window, stilt bracing" />
+          <figcaption><strong>shack_t74_rear.png</strong><span>Rear 3/4 · diagonal wind brace · sealed gable wedges</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_elevation.png?v=74" alt="T74 front elevation under overcast lighting" />
+          <figcaption><strong>shack_t74_elevation.png</strong><span>Overcast front elevation · full footing-to-rafter check</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>What Changed from T73 (Reference Study Findings) <span>Real-world township/salvage photos + UE5 modular slum breakdowns</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Silhouettes &amp; Patchwork</h3>
+          <ul>
+            <li>Replaced single continuous flat wall sheets with <strong>multi-cell overlapping patchwork</strong> mixing vertical/horizontal corrugated tin and plank patches.</li>
+            <li>Exposed weathered timber stilts with <strong>diagonal V-braces</strong>, floor joists, stepped stairs, gapped decking, and dark sunk footing stones.</li>
+            <li>Added <strong>sagging staggered roofs</strong> sitting flush on exposed rafters with sealed triangular timber gable wedges.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Materials &amp; Grime</h3>
+          <ul>
+            <li>Killed candy-saturated paints in favor of <strong>sun-bleached oxidized zinc, slate, terracotta, ochre, olive, and rust</strong> across the 7 Drive 4K scans.</li>
+            <li>Layered <strong>world-space Z dust splash</strong>, rain-drip streaks, per-object random UV offsets, and scanned 4K AO multiply.</li>
+            <li>Rebuilt timber shader from zebra wave bands into <strong>fibrous multi-scale cracked desert wood</strong> with macro stain blotches.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Openings &amp; Ground</h3>
+          <ul>
+            <li><strong>Zero props</strong> (no signs, counter, AC, dish, tank, chimney, clothesline, tyres, barrels, or clutter).</li>
+            <li>Built slightly ajar plank door with forged strap hinges + <strong>barred cracked-glass, boarded, and mesh windows</strong> looking into the framed interior.</li>
+            <li>Flattened wavy dunes into <strong>matte rocky hardpan</strong> with sparse stones; saved standalone <code>shack_t74.blend</code> (941 KB).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 1: T73 HERO SHACKS -->
+  <div id="t73-shacks" class="tab-pane">
+    <section>
+      <h2>Hero Photorealistic Shacks <span>Golden-hour Cycles · AgX - Medium High Contrast · real 4K Quixel PBR</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_hero_stilt.png?v=73" alt="Hero 2-storey stilt shack with REPAIRS shopfront and real 4K Quixel panels" />
+          <figcaption><strong>shack_hero_stilt.png</strong><span>2-storey stilt shack · REPAIRS · AC · tank · dish</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_hero_cluster.png?v=73" alt="3-shack adjoining Scrap Basin demo row connected by catwalks and power lines" />
+          <figcaption><strong>shack_hero_cluster.png</strong><span>FUEL / PARTS / BAR row · brick plinth + stilts</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hero Split AC Condenser Close-Up <span>Custom modeled (Polyhaven egress blocked) · mounted on 4K Quixel corrugated teal</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="ac_unit_closeup.png?v=73" alt="Macro close-up of custom photorealistic split AC condenser unit" />
+          <figcaption><strong>ac_unit_closeup.png</strong><span>3-blade impeller · copper/alu coil · brass valves · AIRTEMP 4800</span></figcaption>
+        </figure>
+        <div class="card" style="display:grid;gap:12px;align-content:start;">
+          <h3>Demo Element Fidelity (`main.js` / `forms.js`)</h3>
+          <ul>
+            <li><strong>Foundations:</strong> Cast concrete footing blocks, timber stilts, steel I-beam bearers, inward diagonal knee braces, 17-plank deck, salvaged access ladder, and running-bond clay brick plinths.</li>
+            <li><strong>Cladding &amp; Roof:</strong> Real 3D sinusoidal, trapezoidal box-rib (<code>forms.js sheet()</code>), and standing-seam panels with rivet rows, irregular 7-sheet sloped roofs, and patchwork side skirts.</li>
+            <li><strong>Shopfronts:</strong> Open serving counter with timber overhang, corrugated apron, scrap cans, 3 welded barstools, striped alternating awning, and weathered painted signs (<code>REPAIRS</code>, <code>FUEL</code>, <code>PARTS</code>, <code>BAR</code>).</li>
+            <li><strong>Openings:</strong> Recessed steel door jambs + heavy iron thresholds, deep window reveals + timber sills + warm amber tungsten interior glow + corrugated storm hoods.</li>
+            <li><strong>Living Props:</strong> Custom split AC condenser, parabolic satellite dish with 3-strut LNBF &amp; coax, catenary clothesline with 5 sculpted garments &amp; pins, porch sofa &amp; spool table, rolled-rim barrel agave planter, riveted roof tank, chimney &amp; drum/tyre clutter.</li>
+          </ul>
+          <p><strong>Scene file:</strong> <code>scrap_basin_components.blend</code> (1.8 MB, external links to <code>/tmp/quixel_4k/</code>)</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: COMPONENT CATALOG & QUIXEL 4K SWATCHES -->
+  <div id="t73-kit" class="tab-pane">
+    <section>
+      <h2>Modular Component Catalog Sheet <span>5 stands · 4 doors · 4 windows · 7 rooftop/porch props</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="components_catalog_sheet.png?v=73" alt="Modular Scrap Basin component catalog sheet" />
+        <figcaption><strong>components_catalog_sheet.png</strong><span>Top: Stands · Mid: Windows &amp; Doors · Front: Props (click to zoom)</span></figcaption>
+      </figure>
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="card">
+          <h3>Stands (5)</h3>
+          <ul>
+            <li><code>Stand_StiltDeck</code> — concrete piers, stilts, I-beams, ladder</li>
+            <li><code>Stand_BrickPlinth</code> — running-bond piers, mortar, timber steps</li>
+            <li><code>Stand_SteelFrame</code> — H-columns, X-tension rods, turnbuckles</li>
+            <li><code>Stand_CantileverBalcony</code> — deck planks, skewed iron balusters</li>
+            <li><code>Stand_ShopCounterUnit</code> — bar slab, corrugated apron, cans, 3 stools</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Doors (4) &amp; Windows (4)</h3>
+          <ul>
+            <li><code>Door_CorrugatedMetal</code> · Z-brace, hasp, lever</li>
+            <li><code>Door_TimberPlank</code> · strap hinges, ring pull</li>
+            <li><code>Door_SteelBlast</code> · riveted plate, viewport slit</li>
+            <li><code>Door_RollUpShutter</code> · 35% open slats, drum hood</li>
+            <li><code>Window_Casement / Barred / Louvered / Boarded</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Props (7 + Clutter)</h3>
+          <ul>
+            <li><code>Prop_AirConUnit</code> — hero condenser + L-brackets</li>
+            <li><code>Prop_SatelliteDish</code> — 3-strut LNBF &amp; coax loop</li>
+            <li><code>Prop_Clothesline</code> — catenary wire, 5 garments</li>
+            <li><code>Prop_PorchFurniture</code> — bevel cushion sofa + spool table</li>
+            <li><code>Prop_BarrelPlanter / RoofTank / Chimney / Clutter</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Real 4K Quixel Colour Variations <span>Top row: original scans · Rows 2–4: smart rust-preserving paint tints</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="quixel_color_variants_sheet.png?v=73" alt="28 colour variants across 7 real 4K Quixel Megascans" />
+        <figcaption><strong>quixel_color_variants_sheet.png</strong><span>7 Drive 4K scans × 4 shown variants (31 total in quixel_materials.py)</span></figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <!-- TAB 3: DRIVE ASSETS & LIMITS -->
+  <div id="t73-assets" class="tab-pane">
+    <section>
+      <h2>Google Drive Asset Status <span>Checked via google_drive connector · 2026-12-17 uploads</span></h2>
+      <table>
+        <thead>
+          <tr><th>Archive</th><th>Size</th><th>Status</th><th>How Used</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>corrugated_metal_sheet_ubynbe0dy_4k_ue_high.zip</code></td><td>84.7 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Sinusoid corrugated (Terracotta, Ochre, Chalk, Sage, Slate)</td></tr>
+          <tr><td><code>corrugated_metal_sheet_ucmlcizew_4k.zip</code></td><td>72.0 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Box-rib corrugated (Teal, Cobalt, Cream, Olive, Orange)</td></tr>
+          <tr><td><code>metal_sheet_tlbmdexn_4k.zip</code></td><td>100.0 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Standing-seam bolted plate (Charcoal, Galv, Bronze, Navy)</td></tr>
+          <tr><td><code>rusty_green_metal_sheet_tj3rdiobw_4k_ue_high.zip</code></td><td>68.1 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Blistered steel (OliveMoss, Yellow, Khaki, Seafoam, OxideRed)</td></tr>
+          <tr><td><code>rusty_metal_sheet_tdljebpl_4k_ue_high.zip</code></td><td>90.2 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Galvanised + heavy rust (Orig, Whitewash, Copper, BlueGrey)</td></tr>
+          <tr><td><code>rusty_metal_sheet_ucglcbdn_4k.zip</code></td><td>89.0 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Cor-Ten ribbed rust (BurntUmber, IronOxide, Sienna)</td></tr>
+          <tr><td><code>rusty_painted_metal_sheet_xhtnbhlg_4k.zip</code></td><td>43.8 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Peeling paint (Crimson, Orange, Cobalt, Cream, Mustard)</td></tr>
+          <tr><td><code>junkyard_high.zip</code></td><td>1,143.7 MB</td><td class="tag-warn">&gt;100 MB CAP</td><td>Exceeds Drive connector <code>download_file</code> 100 MB limit — re-upload split per-asset zips or 1K/2K (&lt;100 MB) to pull in</td></tr>
+          <tr><td><code>rusty_metal_sheet_tjuleibn_4k.zip</code></td><td>147.0 MB</td><td class="tag-warn">&gt;100 MB CAP</td><td>Exceeds 100 MB cap — re-upload JPG/2K version (&lt;100 MB) if needed</td></tr>
+          <tr><td>Polyhaven AC Unit</td><td>n/a</td><td class="tag-warn">EGRESS BLOCKED</td><td>Sandbox allows only GitHub/npm/PyPI — cannot download expiring external links or <code>dl.polyhaven.org</code> directly to relay to Drive (<code>upload_file</code> only accepts workspace files &le;100 MB). Custom AC condenser exists in T73 <code>ac_unit_hero.py</code>; T74 keeps shack bare.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- TAB 4: T72 REFERENCE -->
+  <div id="t72-ref" class="tab-pane">
+    <section>
+      <h2>Earlier T72 Full-Basin Reference <span>Local commit 732b37d · procedural numpy PBR</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="scrap_basin_hero.png" alt="T72 Scrap Basin hero overview" />
+          <figcaption><strong>scrap_basin_hero.png</strong><span>T72 canyon hero shot</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="scrap_basin_house_closeup.png" alt="T72 house close-up" />
+          <figcaption><strong>scrap_basin_house_closeup.png</strong><span>T72 procedural house lookdev</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="preset_houses_sheet.png" alt="T72 4 whole-house archetypes" />
+          <figcaption><strong>preset_houses_sheet.png</strong><span>T72 whole-house presets</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="scrap_basin_overview.png" alt="T72 basin overview" />
+          <figcaption><strong>scrap_basin_overview.png</strong><span>T72 560x560m overview</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+  <img id="lb-img" alt="Expanded lookdev render" />
+</div>
+
+<script>
+  const btns = document.querySelectorAll('nav.tabs button');
+  const panes = document.querySelectorAll('.tab-pane');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      panes.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+  function openLB(fig) {
+    const img = fig.querySelector('img');
+    document.getElementById('lb-img').src = img.src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+  });
+</script>
+</body>
+</html>

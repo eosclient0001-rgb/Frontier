@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desert Canyons Showcase — Terrain Studio v2 (Project Zero)</title>
+  <link rel="stylesheet" href="./TerrainWorldEditor.css?v=20261218r" />
+  <link rel="stylesheet" href="./Styles/ProjectZeroTheme.css?v=20261218r" />
+  <script type="importmap">
+  {
+    "imports": {
+      "./Engine/Simulation/ErosionShaders5079.js": "./Engine/Simulation/ErosionShaders5079.js?v=20261218r",
+      "./Engine/Simulation/GpuErosionEngine5079.js": "./Engine/Simulation/GpuErosionEngine5079.js?v=20261218r",
+      "./Engine/Simulation/StratigraphicColumn.js": "./Engine/Simulation/StratigraphicColumn.js?v=20261218r",
+      "./Engine/Simulation/WindFieldDebug.js": "./Engine/Simulation/WindFieldDebug.js?v=20261218r",
+      "./Engine/DesertCanyon/DesertCanyonPresets.js": "./Engine/DesertCanyon/DesertCanyonPresets.js?v=20261218r",
+      "./Engine/DesertCanyon/Rock2TerrainEmbed.js": "./Engine/DesertCanyon/Rock2TerrainEmbed.js?v=20261218r",
+      "./Engine/DesertCanyon/WindErosionVisuals.js": "./Engine/DesertCanyon/WindErosionVisuals.js?v=20261218r",
+      "./Engine/DesertCanyon/CanyonOverhangField.js": "./Engine/DesertCanyon/CanyonOverhangField.js?v=20261218r",
+      "./Engine/DesertCanyon/RockSurfaceRelief.js": "./Engine/DesertCanyon/RockSurfaceRelief.js?v=20261218r",
+      "./Engine/DesertCanyon/CompositeGridBuilder.js": "./Engine/DesertCanyon/CompositeGridBuilder.js?v=20261218r",
+      "./Engine/DesertCanyon/DesertRock2Presets.js": "./Engine/DesertCanyon/DesertRock2Presets.js?v=20261218r",
+      "./Engine/DesertCanyon/DesertRock2Worker.js": "./Engine/DesertCanyon/DesertRock2Worker.js?v=20261218r",
+      "./Engine/DesertCanyon/UnifiedSdfGorge.js": "./Engine/DesertCanyon/UnifiedSdfGorge.js?v=20261218r",
+      "./Engine/DesertCanyon/SandDunesOasisGenerator.js": "./Engine/DesertCanyon/SandDunesOasisGenerator.js?v=20261218r",
+      "./Engine/DesertCanyon/OasisFoliageSystem.js": "./Engine/DesertCanyon/OasisFoliageSystem.js?v=20261218r",
+      "./Engine/RockCliff/RockFormationStackEngine.js": "./Engine/RockCliff/RockFormationStackEngine.js?v=20261218r",
+      "./Engine/RockCliff/RockFormation2Viewport.js": "./Engine/RockCliff/RockFormation2Viewport.js?v=20261218r"
+    }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body.dc-viewer {
+      margin: 0 !important; padding: 0 !important;
+      width: 100% !important; height: 100% !important;
+      overflow: hidden !important;
+      display: block !important;
+      background: var(--pz-shell, #090909) !important;
+      color: var(--pz-text, #f0f0f0) !important;
+      font-family: var(--pz-font, "DM Sans", system-ui, -apple-system, sans-serif) !important;
+      font-size: 12px !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #dc-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      display: block; cursor: grab; touch-action: none;
+    }
+    #dc-canvas:active { cursor: grabbing; }
+    #dc-canvas.is-sculpting { cursor: crosshair; }
+
+    /* Top floating Project Zero chrome */
+    #dc-topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 12;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px; pointer-events: none;
+    }
+    .dc-chip {
+      pointer-events: auto;
+      background: rgba(14, 14, 16, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--pz-line, rgba(255, 255, 255, 0.08));
+      border-radius: var(--pz-r-pill, 999px);
+      padding: 6px 14px;
+      display: flex; align-items: center; gap: 10px;
+      min-width: 0;
+    }
+    #dc-title {
+      font: 600 12.5px/1.2 var(--pz-font);
+      color: var(--pz-white, #fff);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    #dc-subtitle {
+      color: var(--pz-muted, #8a8f98);
+      font: 400 11px/1.2 var(--pz-font);
+      max-width: 240px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dc-spacer { flex: 1; }
+    #dc-topbar .pz-btn,
+    #dc-topbar a.pz-btn {
+      pointer-events: auto;
+      text-decoration: none;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Left floating drawer inheriting exact Project Zero .pz-right inspector styling */
+    #dc-drawer.pz-right {
+      position: fixed !important;
+      top: 56px !important;
+      left: 12px !important;
+      bottom: 66px !important;
+      right: auto !important;
+      width: 316px !important;
+      height: auto !important;
+      z-index: 10;
+      background: rgba(14, 14, 16, 0.90) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--pz-line, rgba(255, 255, 255, 0.07)) !important;
+      border-radius: var(--pz-r-shell, 18px) !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52) !important;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    #dc-drawer.pz-right.is-collapsed {
+      transform: translateX(-336px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .dc-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    }
+    .dc-scroll::-webkit-scrollbar { width: 5px; }
+    .dc-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+
+    /* Ensure native <details class="property-group"> summaries match Project Zero cleanly */
+    #dc-drawer.pz-right .property-group > summary {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+    #dc-drawer.pz-right .property-group > summary::-webkit-details-marker { display: none; }
+    .dc-sum-right { display: inline-flex; align-items: center; gap: 6px; }
+    .dc-chev {
+      display: inline-block; width: 6px; height: 6px;
+      border-right: 1.5px solid var(--pz-muted);
+      border-bottom: 1.5px solid var(--pz-muted);
+      transform: rotate(45deg) translateY(-1px);
+      transition: transform 0.15s ease;
+    }
+    #dc-drawer.pz-right .property-group:not([open]) .dc-chev {
+      transform: rotate(-45deg);
+    }
+    #dc-drawer.pz-right .group-content {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+    #dc-drawer.pz-right .property-row {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 5px !important;
+    }
+    .dc-label-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .dc-label-meta {
+      font: 500 10.5px/1 var(--pz-mono);
+      color: var(--pz-muted);
+    }
+    .dc-warn {
+      font: 400 10.5px/1.35 var(--pz-font);
+      color: var(--pz-amber, #ffb238);
+      background: var(--pz-amber-soft, rgba(255, 178, 56, 0.12));
+      border: 1px solid rgba(255, 178, 56, 0.28);
+      border-radius: 9px;
+      padding: 5px 8px;
+    }
+    .dc-tags {
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .dc-tags span {
+      font: 500 10px/1 var(--pz-font);
+      color: var(--pz-muted);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--pz-line);
+      border-radius: 999px;
+      padding: 3px 7px;
+    }
+    .dc-row { display: flex; align-items: center; gap: 6px; }
+    .dc-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .dc-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .dc-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .dc-sep { height: 1px; background: var(--pz-line); margin: 2px 0; }
+    .dc-relief-chip {
+      display: flex; align-items: center; gap: 6px;
+      height: 28px; padding: 0 8px; border-radius: 9px;
+      border: 1px solid var(--pz-line); background: rgba(255,255,255,0.03);
+      color: var(--pz-muted); font: 500 10.5px/1 var(--pz-font);
+      cursor: pointer; text-align: left; transition: all 110ms ease;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dc-relief-chip:hover { border-color: var(--pz-line-strong); color: var(--pz-text); }
+    .dc-relief-chip.is-on {
+      background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.42); color: #fff;
+    }
+    .dc-relief-dot {
+      width: 7px; height: 7px; border-radius: 999px; flex: 0 0 auto;
+      background: rgba(255,255,255,0.20);
+    }
+    .dc-relief-chip.is-on .dc-relief-dot { background: #34d399; box-shadow: 0 0 6px rgba(52,211,153,0.65); }
+    .dc-tile-row {
+      display: grid; grid-template-columns: 36px minmax(0, 1fr) 54px; gap: 5px; align-items: center;
+    }
+    .dc-tile-tag {
+      font: 600 10px/1 var(--pz-mono); color: var(--pz-muted); text-transform: uppercase;
+    }
+    .dc-lock-btn {
+      height: 28px; border-radius: 8px; border: 1px solid var(--pz-line);
+      background: rgba(52,211,153,0.12); color: #6ee7b7;
+      font: 600 10px/1 var(--pz-font); cursor: pointer;
+    }
+    .dc-lock-btn.is-locked {
+      background: rgba(248,113,113,0.18); border-color: rgba(248,113,113,0.48); color: #fca5a5;
+    }
+
+    /* Styled select caret inside Project Zero .studio-select */
+    #dc-drawer.pz-right .studio-select {
+      width: 100%;
+      appearance: none; -webkit-appearance: none;
+      padding-right: 28px !important;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--pz-muted) 50%),
+        linear-gradient(135deg, var(--pz-muted) 50%, transparent 50%) !important;
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50% !important;
+      background-size: 5px 5px, 5px 5px !important;
+      background-repeat: no-repeat !important;
+      cursor: pointer;
+    }
+    #dc-drawer.pz-right .studio-select:focus {
+      outline: none;
+      border-color: var(--pz-line-strong) !important;
+    }
+    .dc-num-input {
+      flex: 1; min-width: 0; height: 30px;
+      background: #0a0a0c; color: var(--pz-text);
+      border: 1px solid var(--pz-line);
+      border-radius: var(--pz-r-sm, 10px);
+      padding: 0 10px;
+      font: 500 11.5px/1 var(--pz-mono);
+      outline: none;
+    }
+    .dc-num-input:focus { border-color: var(--pz-line-strong); }
+
+    /* Project Zero pill slider thumb centering fix (22px inside 26px track) */
+    #dc-drawer.pz-right input[type="range"].pill-range {
+      flex: 1; min-width: 0; width: 0;
+      margin: 0; padding: 0 2px;
+      -webkit-appearance: none; appearance: none;
+      cursor: ew-resize;
+    }
+    #dc-drawer.pz-right input[type="range"].pill-range::-webkit-slider-runnable-track {
+      height: 24px; background: transparent; border: none;
+    }
+    #dc-drawer.pz-right input[type="range"].pill-range::-webkit-slider-thumb {
+      margin-top: 1px;
+    }
+    #dc-drawer.pz-right .value-pill input[type="number"] {
+      -moz-appearance: textfield; outline: none;
+    }
+    #dc-drawer.pz-right .value-pill input[type="number"]::-webkit-inner-spin-button,
+    #dc-drawer.pz-right .value-pill input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+    #dc-drawer.pz-right .value-pill input[readonly] { cursor: default; }
+
+    /* Active pill state matching Project Zero monochrome white highlight */
+    #dc-drawer.pz-right .pz-btn {
+      height: 28px !important;
+      padding: 0 8px !important;
+      font-size: 11px !important;
+      white-space: nowrap;
+    }
+    #dc-drawer.pz-right .pz-btn.is-active,
+    #dc-topbar .pz-btn.is-active {
+      background: var(--pz-white) !important;
+      color: var(--pz-white-ink) !important;
+      border-color: var(--pz-white) !important;
+    }
+    #dc-drawer.pz-right .pz-btn.is-push.is-active {
+      background: var(--pz-mint, #7be0ad) !important;
+      color: #06140d !important;
+      border-color: var(--pz-mint, #7be0ad) !important;
+    }
+    #dc-drawer.pz-right .pz-btn.is-pull.is-active {
+      background: #ff7a6b !important;
+      color: #1a0604 !important;
+      border-color: #ff7a6b !important;
+    }
+    #dc-drawer.pz-right .pz-btn.is-smooth.is-active {
+      background: var(--pz-blue, #7ab8ff) !important;
+      color: #061220 !important;
+      border-color: var(--pz-blue, #7ab8ff) !important;
+    }
+
+    /* Compact toggle spacing inside drawer */
+    #dc-drawer.pz-right .toggle-row {
+      min-height: 26px;
+      padding: 1px 0;
+    }
+    #dc-drawer.pz-right .toggle-row .property-label {
+      cursor: pointer; user-select: none;
+    }
+    .dc-subhead {
+      font: 600 10px/1 var(--pz-font);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--pz-muted);
+      margin-top: 2px;
+    }
+
+    /* Wind & strata legend + per-bed Project Zero mini pill sliders */
+    .dc-wind-legend {
+      height: 6px; border-radius: 999px;
+      background: linear-gradient(90deg, #2b6cb0 0%, #22b8cf 36%, #f0a830 70%, #ff4d1a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .dc-wind-legend-labels {
+      display: flex; justify-content: space-between;
+      font: 400 10px/1 var(--pz-font); color: var(--pz-muted); margin-top: -4px;
+    }
+    .dc-strata-details {
+      border-top: 1px solid var(--pz-line); padding-top: 8px; margin-top: 2px;
+    }
+    .dc-strata-details summary {
+      cursor: pointer; font: 500 11px/1.2 var(--pz-font);
+      color: var(--pz-text-soft); user-select: none; margin-bottom: 6px;
+    }
+    .dc-strata-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 196px; overflow-y: auto; padding-right: 4px;
+      scrollbar-width: thin;
+    }
+    .dc-bed-row {
+      display: grid; grid-template-columns: 10px minmax(0, 1fr) 96px;
+      align-items: center; gap: 7px;
+    }
+    .dc-bed-swatch {
+      width: 10px; height: 22px; border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .dc-bed-meta { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+    .dc-bed-name {
+      font: 500 10.5px/1.1 var(--pz-font); color: var(--pz-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dc-bed-elev {
+      font: 400 10px/1 var(--pz-mono); color: var(--pz-muted);
+    }
+    #dc-drawer.pz-right input[type="range"].pill-range.dc-bed-slider {
+      width: 96px !important; flex: none !important;
+      height: 20px !important;
+    }
+    #dc-drawer.pz-right input[type="range"].pill-range.dc-bed-slider::-webkit-slider-runnable-track {
+      height: 18px;
+    }
+    #dc-drawer.pz-right input[type="range"].pill-range.dc-bed-slider::-webkit-slider-thumb {
+      width: 16px !important; height: 16px !important; margin-top: 1px;
+    }
+    #dc-drawer.pz-right input[type="range"].pill-range.dc-bed-slider::-moz-range-thumb {
+      width: 16px !important; height: 16px !important;
+    }
+    .dc-hint {
+      font: 400 10.5px/1.35 var(--pz-font);
+      color: var(--pz-muted);
+      text-align: center;
+    }
+
+    /* Bottom Project Zero timeline pill */
+    #dc-bottom-pill {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 12;
+      background: rgba(14, 14, 16, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--pz-line-strong, rgba(255, 255, 255, 0.12));
+      border-radius: 999px;
+      padding: 6px 8px 6px 7px;
+      display: flex; align-items: center; gap: 10px;
+      max-width: calc(100vw - 24px); overflow-x: auto;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.58);
+    }
+    #dc-play-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: var(--pz-white, #fff); color: var(--pz-white-ink, #090909);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+    #dc-play-btn:hover { transform: scale(1.04); }
+    #dc-play-btn.active { background: var(--pz-green, #3ecf8e); color: #06140d; }
+    #dc-pill-track {
+      width: 144px; height: 6px; background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px; overflow: hidden;
+    }
+    #dc-pill-fill {
+      height: 100%; width: 0%;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+    #dc-pill-text {
+      font: 400 11px/1 var(--pz-mono);
+      color: var(--pz-text-soft); white-space: nowrap;
+    }
+    #dc-live-agents {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px; border-radius: 999px;
+      background: #09090b; border: 1px solid var(--pz-line);
+    }
+    .dc-agent-pill {
+      height: 22px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--pz-muted); font: 500 10.5px/1 var(--pz-font);
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .dc-agent-pill:hover { color: var(--pz-text); background: rgba(255, 255, 255, 0.06); }
+    .dc-agent-pill.is-active {
+      background: var(--pz-white); color: var(--pz-white-ink); border-color: var(--pz-white);
+    }
+    .dc-agent-pill[data-live-agent="hydraulic"].is-active { background: #7ab8ff; color: #051220; border-color: #7ab8ff; }
+    .dc-agent-pill[data-live-agent="wind"].is-active      { background: #e8b87d; color: #191005; border-color: #e8b87d; }
+    .dc-agent-pill[data-live-agent="water"].is-active     { background: #56d6c4; color: #041815; border-color: #56d6c4; }
+    .dc-agent-pill[data-live-agent="thermal"].is-active   { background: #d4a48a; color: #1a0d06; border-color: #d4a48a; }
+    .dc-agent-pill[data-live-agent="snow"].is-active      { background: #e8f1ff; color: #0a1420; border-color: #e8f1ff; }
+    .dc-agent-pill[data-live-agent="chemical"].is-active  { background: #c5a3ff; color: #140826; border-color: #c5a3ff; }
+    #dc-error {
+      position: fixed; inset: auto 20px 70px 20px; z-index: 20;
+      background: #2b1212; border: 1px solid #ff453a; color: #ffd4d1;
+      border-radius: 12px; padding: 12px 14px; font-size: 12px;
+    }
+    .dc-swatch-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 2px;
+    }
+    .dc-swatch {
+      width: 100%; aspect-ratio: 1.25 / 1; border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.22); cursor: pointer; padding: 0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .dc-swatch:hover { transform: translateY(-1px) scale(1.06); border-color: rgba(255,255,255,0.75); }
+    .dc-swatch.is-active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(245, 178, 78, 0.85), 0 2px 8px rgba(0,0,0,0.45);
+      transform: scale(1.05);
+    }
+    .dc-color-row {
+      display: flex; align-items: center; gap: 6px; margin-top: 4px;
+    }
+    .dc-color-input {
+      width: 34px; height: 26px; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 6px; background: transparent; padding: 1px; cursor: pointer;
+    }
+    .dc-color-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      color: rgba(245,245,247,0.82); min-width: 58px;
+    }
+    .dc-count-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 2px;
+    }
+    .dc-count-grid .pz-btn { padding: 4px 0; min-width: 0; font-size: 11px; text-align: center; }
+  </style>
+</head>
+<body class="dc-viewer">
+  <canvas id="dc-canvas"></canvas>
+
+  <div id="dc-topbar">
+    <button id="dc-toggle-drawer" class="pz-btn" type="button">Panels</button>
+    <div class="dc-chip">
+      <div>
+        <div id="dc-title">11 · S-Bend Cathedral Canyon</div>
+        <div id="dc-subtitle">Standalone 1000×1000 m · Rock 2.0 Unified Bedrock · Zero Fog</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;" role="group" aria-label="Quick map switch">
+      <button class="pz-btn is-active" type="button" data-quick-map="s-bend-cathedral-canyon" title="Open standalone #11 S-Bend Cathedral Canyon (1×1)">#11 Canyon</button>
+      <button class="pz-btn" type="button" data-quick-map="overhanging-water-gorge" title="Open standalone #12 Overhanging Gorge — 1 unified stacked-rock 3D SDF (1×1)">#12 Gorge (1 SDF)</button>
+      <button class="pz-btn" type="button" data-quick-map="sand-dunes-oasis" title="Open standalone #13 Vast Sand Dunes &amp; Multi-Oasis Erg with global desert sand palettes (1×1)">#13 Dunes &amp; Oasis</button>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;" role="group" aria-label="Camera mode">
+      <button class="pz-btn is-active" type="button" data-cam-mode="orbit" title="Orbit camera: Left-drag rotate, Right/Shift pan, Scroll zoom (WASD disabled) [C]">Orbit</button>
+      <button class="pz-btn" type="button" data-cam-mode="fly" title="Unreal-style Fly camera: Drag look, WASD move, Q/E up/down, Shift boost, RMB+Scroll speed [C]">Fly (Unreal)</button>
+    </div>
+    <div class="dc-spacer"></div>
+    <button id="dc-open-studio" class="pz-btn pz-btn-primary" type="button">Open in Studio v2</button>
+    <button id="dc-open-rock2" class="pz-btn" type="button">Open Hero in Rock 2.0</button>
+    <a class="pz-btn" href="./index.html">Terrain Studio v2</a>
+  </div>
+
+  <aside id="dc-drawer" class="pz-right">
+    <div class="dc-scroll">
+
+      <!-- 1. Map Dropdown, Seed & Resolution Dropdown + Slider -->
+      <details class="property-group" open>
+        <summary>
+          <span>Scene &amp; Resolution</span>
+          <span class="dc-sum-right">
+            <span id="dc-map-count-badge" class="section-badge">13 Maps</span>
+            <span class="dc-chev"></span>
+          </span>
+        </summary>
+        <div class="group-content">
+          <div class="property-row">
+            <label class="property-label" for="dc-map-select">Desert Map</label>
+            <select id="dc-map-select" class="studio-select"></select>
+            <div id="dc-map-tags" class="dc-tags"></div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-seed">Seed</label>
+            <div class="dc-row">
+              <input id="dc-seed" class="dc-num-input" type="number" min="1" step="1" value="1042" />
+              <button id="dc-seed-rand" class="pz-btn" type="button">Random</button>
+            </div>
+          </div>
+
+          <div class="property-row">
+            <div class="dc-label-row">
+              <label class="property-label" for="dc-res-select">Terrain Resolution</label>
+              <span id="dc-res-meta" class="dc-label-meta">0.98 m/px</span>
+            </div>
+            <select id="dc-res-select" class="studio-select" title="GPU simulation grid resolution"></select>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-res-num" type="text" value="1024" readonly aria-label="Resolution pixels" />
+                <span class="unit-cell">px</span>
+              </div>
+              <input id="dc-res-slider" class="pill-range" type="range" min="0" max="5" step="1" value="3" aria-label="Terrain resolution slider" />
+            </div>
+            <div id="dc-gpu-badge" class="dc-hint">WebGL2 GPU · Detecting…</div>
+            <div id="dc-res-warn" class="dc-warn" hidden>High resolution uses more VRAM. Mesh LOD scales automatically for smooth FPS.</div>
+          </div>
+
+          <div class="dc-sep"></div>
+          <div class="property-row">
+            <div class="dc-label-row">
+              <span class="property-label">Landscape Grid (Unified Sim)</span>
+              <span id="dc-grid-span-meta" class="dc-label-meta">1000 m</span>
+            </div>
+            <div class="dc-grid3">
+              <button class="pz-btn is-active" type="button" data-grid-mode="1x1" title="Single 1000×1000 m landscape (default — keeps #11 &amp; #12 separate for fast iteration)">1×1</button>
+              <button class="pz-btn" type="button" data-grid-mode="2x1" title="2 linked landscapes simulating as 1 (e.g. #11 + #12 Gorge)">2×1</button>
+              <button class="pz-btn" type="button" data-grid-mode="2x2" title="4 landscapes in a unified 2×2 grid simulating simultaneously as 1">2×2 (4)</button>
+            </div>
+            <div id="dc-grid-slots" style="display:flex;flex-direction:column;gap:5px;margin-top:4px;"></div>
+            <div class="dc-hint">Defaults to 1×1 so #11 and #12 stay separate for fast iteration. Switch to 2×1 or 2×2 anytime to combine tiles into one GPU terrain.</div>
+          </div>
+
+          <div class="property-row">
+            <span class="property-label">Quick Views</span>
+            <div class="dc-grid3">
+              <button class="pz-btn is-active" type="button" data-cam="hero">Hero</button>
+              <button class="pz-btn" type="button" data-cam="ground">Ground</button>
+              <button class="pz-btn" type="button" data-cam="cave">Gorge &amp; Cave</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 1a. Sand Dunes & Oasis (Global Sand Palette + Multi-Type Oasis Morphology) -->
+      <details id="dc-oasis-panel" class="property-group">
+        <summary>
+          <span>Sand Dunes &amp; Oasis</span>
+          <span class="dc-sum-right">
+            <span id="dc-sand-pal-badge" class="section-badge">Sahara Gold</span>
+            <span class="dc-chev"></span>
+          </span>
+        </summary>
+        <div class="group-content">
+          <div class="property-row">
+            <div class="dc-label-row">
+              <span class="property-label">Desert Sand Palette</span>
+              <span id="dc-sand-pal-region" class="dc-label-meta">Libya / Algeria Erg</span>
+            </div>
+            <div id="dc-sand-swatches" class="dc-swatch-grid" role="group" aria-label="Desert sand color presets"></div>
+            <div class="dc-color-row">
+              <input id="dc-sand-custom" class="dc-color-input" type="color" value="#e4b062" title="Pick any custom desert sand color" aria-label="Custom desert sand color" />
+              <span id="dc-sand-custom-hex" class="dc-color-hex">#E4B062</span>
+              <span style="flex:1"></span>
+              <button id="dc-sand-reset" class="pz-btn" type="button" title="Reset sand palette to active map default">Reset</button>
+            </div>
+            <div class="dc-hint">Updates sand dunes, horizon plain, sandstone boulders &amp; grazing sheen live.</div>
+          </div>
+
+          <div class="dc-sep"></div>
+          <div class="property-row">
+            <div class="dc-label-row">
+              <span class="property-label">Oasis Count (#13)</span>
+              <span id="dc-oasis-count-meta" class="dc-label-meta">1 oasis</span>
+            </div>
+            <div class="dc-count-grid" role="group" aria-label="Number of oases">
+              <button class="pz-btn" type="button" data-oasis-count="0" title="Pure sand sea (no oasis)">0</button>
+              <button class="pz-btn is-active" type="button" data-oasis-count="1" title="1 hero oasis">1</button>
+              <button class="pz-btn" type="button" data-oasis-count="2" title="2 oases across the erg">2</button>
+              <button class="pz-btn" type="button" data-oasis-count="3" title="3 oases across the erg">3</button>
+              <button class="pz-btn" type="button" data-oasis-count="4" title="4 oases across the erg">4</button>
+              <button class="pz-btn" type="button" data-oasis-count="5" title="5 oases across the erg">5</button>
+              <button class="pz-btn" type="button" data-oasis-count="6" title="6 oases across the erg">6</button>
+            </div>
+            <div class="dc-hint">0 = pure sand sea · up to 6 oases · Mixed Assorted combines all authentic types</div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oasis-type">Oasis Type (#13)</label>
+            <select id="dc-oasis-type" class="studio-select"></select>
+            <div id="dc-oasis-desc" class="dc-hint">Multi-channel stream wrapping around emergent sandbar islands with palms &amp; reeds</div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-dune-style">Dune Form (#13)</label>
+            <select id="dc-dune-style" class="studio-select"></select>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oasis-scale">Oasis Scale</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oasis-scale-num" type="number" step="0.05" value="1.00" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-oasis-scale" class="pill-range" type="range" min="0.60" max="1.40" step="0.05" value="1.00" />
+            </div>
+          </div>
+
+          <div class="dc-sep"></div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-palms">Date Palms (3D)</label>
+            <label class="switch"><input id="dc-tog-palms" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-reeds">Shoreline Reeds (3D)</label>
+            <label class="switch"><input id="dc-tog-reeds" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-boulders">Sandstone Boulders (3D)</label>
+            <label class="switch"><input id="dc-tog-boulders" type="checkbox" checked /><span></span></label>
+          </div>
+        </div>
+      </details>
+
+      <!-- 1b. Non-Uniform Rock Surface Detail (Replaces uniform waffle/crisscross) -->
+      <details id="dc-relief-panel" class="property-group" open>
+        <summary>
+          <span>Rock Surface Detail</span>
+          <span class="dc-sum-right">
+            <span id="dc-relief-badge" class="section-badge">4 ON</span>
+            <span class="dc-chev"></span>
+          </span>
+        </summary>
+        <div class="group-content">
+          <div class="property-row">
+            <label class="property-label" for="dc-relief-preset">Detail Recipe</label>
+            <select id="dc-relief-preset" class="studio-select"></select>
+          </div>
+          <div class="property-row">
+            <span class="property-label">Combine Layers (Multi-Select)</span>
+            <div id="dc-relief-layers" class="dc-grid2"></div>
+          </div>
+          <div class="property-row">
+            <label class="property-label" for="dc-relief-strength">Relief Strength</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-relief-strength-num" type="number" step="0.05" value="1.15" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-relief-strength" class="pill-range" type="range" min="0" max="2.5" step="0.05" value="1.15" />
+            </div>
+          </div>
+          <div class="dc-grid2">
+            <button id="dc-relief-apply" class="pz-btn pz-btn-primary" type="button" title="Fast ~0.3 s update onto cached bedrock without re-tracing Rock 2.0 SDFs">Apply Detail</button>
+            <button id="dc-relief-reerode" class="pz-btn" type="button" title="Apply selected detail layers and re-run the initial GPU erosion passes">Apply &amp; Erode</button>
+          </div>
+          <div class="dc-hint">Organic, domain-warped geometric relief (zero uniform grid/waffle). Mix 1 or many layers, then erode on GPU.</div>
+        </div>
+      </details>
+
+      <!-- 2. True 3D Canyon Walls Push / Pull (Overhangs & Undercuts) -->
+      <details class="property-group">
+        <summary>
+          <span>Canyon Walls · 3D Push/Pull</span>
+          <span class="dc-sum-right">
+            <span id="dc-oh-badge" class="section-badge">ON</span>
+            <span class="dc-chev"></span>
+          </span>
+        </summary>
+        <div class="group-content">
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-overhang">3D Wall Overhangs</label>
+            <label class="switch">
+              <input id="dc-tog-overhang" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-strength">Strength</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-strength-num" type="number" step="0.05" value="1.00" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-oh-strength" class="pill-range" type="range" min="0" max="2" step="0.05" value="1" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-top">Top Protrude (Outward)</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-top-num" type="number" step="0.5" value="11.5" />
+                <span class="unit-cell">m</span>
+              </div>
+              <input id="dc-oh-top" class="pill-range" type="range" min="-16" max="36" step="0.5" value="11.5" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-mid">Middle Recess (Inward)</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-mid-num" type="number" step="0.5" value="9.5" />
+                <span class="unit-cell">m</span>
+              </div>
+              <input id="dc-oh-mid" class="pill-range" type="range" min="-14" max="30" step="0.5" value="9.5" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-base">Bottom Undercut (Inward)</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-base-num" type="number" step="0.5" value="6.5" />
+                <span class="unit-cell">m</span>
+              </div>
+              <input id="dc-oh-base" class="pill-range" type="range" min="-10" max="26" step="0.5" value="6.5" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-strata">Strata Ledge Contrast</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-strata-num" type="number" step="0.05" value="0.55" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-oh-strata" class="pill-range" type="range" min="0" max="1.6" step="0.05" value="0.55" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-noise">Variation Scale</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-noise-num" type="number" step="0.05" value="1.00" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-oh-noise" class="pill-range" type="range" min="0.4" max="2.2" step="0.05" value="1" />
+            </div>
+          </div>
+
+          <div class="dc-sep"></div>
+          <div class="dc-subhead">Sculpt Wall Brush (3D Height-Aware)</div>
+          <div class="dc-grid4">
+            <button class="pz-btn is-active" type="button" data-brush="orbit">Orbit</button>
+            <button class="pz-btn is-push" type="button" data-brush="push">Push</button>
+            <button class="pz-btn is-pull" type="button" data-brush="pull">Pull</button>
+            <button class="pz-btn is-smooth" type="button" data-brush="smooth">Smooth</button>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-brad">Brush Radius</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-brad-num" type="number" step="2" value="34" />
+                <span class="unit-cell">m</span>
+              </div>
+              <input id="dc-oh-brad" class="pill-range" type="range" min="8" max="120" step="2" value="34" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-oh-bstr">Brush Strength</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-oh-bstr-num" type="number" step="0.1" value="1.0" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-oh-bstr" class="pill-range" type="range" min="0.2" max="2.5" step="0.1" value="1" />
+            </div>
+          </div>
+
+          <button id="dc-oh-sync" class="pz-btn" type="button" title="Read back eroded heightfield and update 3D wind-carved overhangs (also happens automatically on Pause)">Sync Overhangs to Erosion</button>
+          <div class="dc-grid2">
+            <button id="dc-oh-reset-sculpt" class="pz-btn" type="button">Reset Sculpt</button>
+            <button id="dc-oh-reset-proc" class="pz-btn" type="button">Preset Defaults</button>
+          </div>
+          <div id="dc-oh-stats" class="dc-hint">Paint a cliff wall in Push/Pull · Right-drag or Alt-drag to orbit/pan</div>
+        </div>
+      </details>
+
+      <!-- 3. Real GPU Erosion Phases & Multi-Agent Live Play -->
+      <details class="property-group">
+        <summary>
+          <span>GPU Erosion</span>
+          <span class="dc-sum-right">
+            <span id="dc-agents-badge" class="section-badge">1 Active</span>
+            <span class="dc-chev"></span>
+          </span>
+        </summary>
+        <div class="group-content">
+          <div class="dc-subhead">Play Agents (Run Multiple Together)</div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-agent-hydraulic">Rain &amp; Runoff (Hydraulic)</label>
+            <label class="switch"><input id="dc-agent-hydraulic" type="checkbox" data-agent-switch="hydraulic" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-agent-wind">Wind &amp; Wall Abrasion</label>
+            <label class="switch"><input id="dc-agent-wind" type="checkbox" data-agent-switch="wind" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-agent-water">2.5D River &amp; Lake Flow</label>
+            <label class="switch"><input id="dc-agent-water" type="checkbox" data-agent-switch="water" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-agent-thermal">Thermal Talus &amp; Rockfall</label>
+            <label class="switch"><input id="dc-agent-thermal" type="checkbox" data-agent-switch="thermal" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-agent-snow">Snow &amp; Frost</label>
+            <label class="switch"><input id="dc-agent-snow" type="checkbox" data-agent-switch="snow" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-agent-chemical">Chemical Weathering</label>
+            <label class="switch"><input id="dc-agent-chemical" type="checkbox" data-agent-switch="chemical" /><span></span></label>
+          </div>
+          <div class="dc-sep"></div>
+          <div class="dc-subhead">Quick Burst Steps</div>
+          <div class="dc-grid2">
+            <button class="pz-btn" type="button" data-erode="hydraulic">+Hydraulic</button>
+            <button class="pz-btn" type="button" data-erode="wind">+Wind</button>
+            <button class="pz-btn" type="button" data-erode="water">+2.5D Water</button>
+            <button class="pz-btn" type="button" data-erode="thermal">+Thermal</button>
+            <button class="pz-btn" type="button" data-erode="snow">+Snow</button>
+            <button class="pz-btn" type="button" data-erode="reset">Reset &amp; Bake</button>
+          </div>
+          <div class="property-row">
+            <label class="property-label" for="dc-channel-view">Shading Channel</label>
+            <select id="dc-channel-view" class="studio-select">
+              <option value="0">Shaded (Flat Mineral)</option>
+              <option value="1">Erosion &amp; Sedimentation</option>
+              <option value="3">Water Flow &amp; Discharge</option>
+              <option value="6">2.5D Rivers &amp; Lakes</option>
+              <option value="7">Spline Guide Mask</option>
+              <option value="2">Rock Hardness &amp; Strata</option>
+              <option value="8">AO &amp; Ridge Curvature</option>
+            </select>
+          </div>
+          <div class="dc-sep"></div>
+          <div class="dc-subhead">Erosion Masking (Freeze Sides / Paint)</div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-mask-overlay">Show Lock Overlay (Red)</label>
+            <label class="switch"><input id="dc-tog-mask-overlay" type="checkbox" /><span></span></label>
+          </div>
+          <div class="dc-grid3">
+            <button class="pz-btn" type="button" data-mask-pat="all">Erode All</button>
+            <button class="pz-btn" type="button" data-mask-pat="west">West Only</button>
+            <button class="pz-btn" type="button" data-mask-pat="east">East Only</button>
+            <button class="pz-btn" type="button" data-mask-pat="north">North Only</button>
+            <button class="pz-btn" type="button" data-mask-pat="south">South Only</button>
+            <button class="pz-btn" type="button" data-mask-pat="invert">Invert</button>
+          </div>
+          <div class="dc-grid3">
+            <button class="pz-btn is-active" type="button" data-brush="orbit">Orbit</button>
+            <button class="pz-btn" type="button" data-brush="mask-lock" title="Paint crimson lock mask — blocks all erosion">Paint Lock</button>
+            <button class="pz-btn" type="button" data-brush="mask-unlock" title="Erase lock mask — allow erosion here">Paint Erode</button>
+          </div>
+          <div class="dc-hint">Locked areas stay completely frozen during hydraulic, wind, thermal &amp; chemical erosion. Uses the Wall Brush radius.</div>
+        </div>
+      </details>
+
+      <!-- 4. Wind & Strata Hardness -->
+      <details class="property-group">
+        <summary>
+          <span>Wind &amp; Strata Hardness</span>
+          <span class="dc-sum-right">
+            <span id="dc-wind-dir-badge" class="section-badge">28°</span>
+            <span class="dc-chev"></span>
+          </span>
+        </summary>
+        <div class="group-content">
+          <div class="property-row">
+            <div class="dc-label-row">
+              <label class="property-label" for="dc-wind-az">Wind Direction</label>
+              <span id="dc-wind-az-val" class="dc-label-meta">from SSW</span>
+            </div>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-wind-az-num" type="number" step="2" value="28" />
+                <span class="unit-cell">°</span>
+              </div>
+              <input id="dc-wind-az" class="pill-range" type="range" min="-180" max="180" step="2" value="28" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-wind-spd">Wind Speed</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-wind-spd-num" type="number" step="2" value="78" />
+                <span class="unit-cell">%</span>
+              </div>
+              <input id="dc-wind-spd" class="pill-range" type="range" min="0.10" max="1.00" step="0.02" value="0.78" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-wind-abr">Wall Abrasion</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-wind-abr-num" type="number" step="0.05" value="1.40" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-wind-abr" class="pill-range" type="range" min="0.00" max="2.00" step="0.05" value="1.40" />
+            </div>
+          </div>
+
+          <div class="property-row">
+            <label class="property-label" for="dc-wind-rate">Wind Erosion Rate</label>
+            <div class="slider-control">
+              <div class="value-pill">
+                <input id="dc-wind-rate-num" type="number" step="0.05" value="1.35" />
+                <span class="unit-cell">×</span>
+              </div>
+              <input id="dc-wind-rate" class="pill-range" type="range" min="0.10" max="2.50" step="0.05" value="1.35" />
+            </div>
+          </div>
+
+          <div class="dc-hint">Wind physically abrades soft rock strata faster than hard caprock (no lines or particles required).</div>
+          <button id="dc-view-hardness-btn" class="pz-btn" type="button">View Layer Hardness</button>
+          <details class="dc-strata-details" open>
+            <summary>Per-Layer Rock Hardness (Top → Base)</summary>
+            <div id="dc-strata-list" class="dc-strata-list"></div>
+          </details>
+        </div>
+      </details>
+
+      <!-- 5. Layers & Visibility (Project Zero Switches) -->
+      <details class="property-group">
+        <summary>
+          <span>Layers &amp; Visibility</span>
+          <span class="dc-sum-right"><span class="dc-chev"></span></span>
+        </summary>
+        <div class="group-content">
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-water">2.5D Water</label>
+            <label class="switch"><input id="dc-tog-water" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-snow">Snowpack</label>
+            <label class="switch"><input id="dc-tog-snow" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-rocks">Rock 2.0 3D Overhangs &amp; Bridges</label>
+            <label class="switch"><input id="dc-tog-rocks" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="dc-hint">Map 11 embeds Rock 2.0 into GPU bedrock. Map 12 builds its stacked-rock cliffs, overhanging brows, 7 arches, skylights &amp; river boulders inside ONE unified GPU-raymarched 3D SDF (zero separate pieces, zero facets) with live volumetric GPU erosion.</div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-calved">Calved Boulders</label>
+            <label class="switch"><input id="dc-tog-calved" type="checkbox" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-grass">Oasis Grass</label>
+            <label class="switch"><input id="dc-tog-grass" type="checkbox" checked /><span></span></label>
+          </div>
+          <div class="dc-sep"></div>
+          <div class="dc-subhead">Optional Debug Overlays</div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-particles">GPU Sim Particles (Debug)</label>
+            <label class="switch"><input id="dc-tog-particles" type="checkbox" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-streamlines">Wind Flow Lines (Debug)</label>
+            <label class="switch"><input id="dc-tog-streamlines" type="checkbox" /><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-windchips">Wall Chip Debris (Debug)</label>
+            <label class="switch"><input id="dc-tog-windchips" type="checkbox" /><span></span></label>
+          </div>
+        </div>
+      </details>
+
+      <!-- 6. Rock Formation 2.0 SDF -->
+      <details class="property-group">
+        <summary>
+          <span>Rock Formation 2.0</span>
+          <span class="dc-sum-right"><span id="dc-rock-erosion-badge" class="section-badge">8W · 4R</span><span class="dc-chev"></span></span>
+        </summary>
+        <div class="group-content">
+          <div class="property-row">
+            <label class="property-label" for="dc-sdf-quality">Unified 3D SDF Quality (#12)</label>
+            <select id="dc-sdf-quality" class="studio-select">
+              <option value="fast">Fast (176×48×120)</option>
+              <option value="hq" selected>HQ (240×64×160)</option>
+              <option value="ultra">Ultra (304×80×200)</option>
+            </select>
+          </div>
+          <div class="property-row">
+            <label class="property-label" for="dc-weather-select">Weathering Detail (#01–#10)</label>
+            <select id="dc-weather-select" class="studio-select">
+              <option value="plain">Fast SDF</option>
+              <option value="basic" selected>Strata</option>
+              <option value="full">Full SDF</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <label class="property-label" for="dc-tog-rock-erosion">Live Terrain Co-Simulation</label>
+            <label class="switch"><input id="dc-tog-rock-erosion" type="checkbox" checked /><span></span></label>
+          </div>
+          <button id="dc-rock-erode-now" class="pz-btn" type="button" title="Run additional Rock 2.0 sparse-SDF wind + rain erosion on unlocked 3D overhangs, bridges & arches and shed talus onto the terrain">Erode 3D Rocks (+8W / +5R)</button>
+          <div id="dc-rock-erosion-stats" class="dc-hint">Syncs live with GPU erosion (foot tracking, wet waterline, dust &amp; incremental 3D SDF + talus shed)</div>
+        </div>
+      </details>
+
+      <!-- 7. Lighting, Camera & Export -->
+      <details class="property-group">
+        <summary>
+          <span>Lighting &amp; Camera</span>
+          <span class="dc-sum-right"><span class="dc-chev"></span></span>
+        </summary>
+        <div class="group-content">
+          <div class="property-row">
+            <label class="property-label" for="dc-light-select">Lighting Mood</label>
+            <select id="dc-light-select" class="studio-select">
+              <option value="golden">Golden Hour</option>
+              <option value="oasis">Dune Rake (Cross-Light)</option>
+              <option value="crisp" selected>Crisp Daylight</option>
+              <option value="noon">High Noon</option>
+              <option value="misty">Misty Canyon</option>
+              <option value="sunset">Warm Sunset</option>
+            </select>
+          </div>
+          <div class="property-row">
+            <span class="property-label">Camera Mode (Exclusive)</span>
+            <div class="dc-grid2">
+              <button class="pz-btn is-active" type="button" data-cam-mode="orbit">Orbit</button>
+              <button class="pz-btn" type="button" data-cam-mode="fly">Fly (Unreal)</button>
+            </div>
+          </div>
+          <div class="property-row">
+            <span class="property-label">Camera Preset</span>
+            <div class="dc-grid3">
+              <button class="pz-btn is-active" type="button" data-cam="hero">Hero</button>
+              <button class="pz-btn" type="button" data-cam="seam">Seam Link</button>
+              <button class="pz-btn" type="button" data-cam="cave">Gorge &amp; Cave</button>
+              <button class="pz-btn" type="button" data-cam="ground">Ground</button>
+              <button class="pz-btn" type="button" data-cam="aerial">Aerial</button>
+              <button class="pz-btn" type="button" data-cam="falloff">Falloff</button>
+            </div>
+          </div>
+          <button id="dc-export-obj" class="pz-btn pz-btn-primary" type="button">Export Eroded Terrain .OBJ</button>
+          <div id="dc-cam-hint" class="dc-hint">Orbit · Left-drag rotate · Right/Shift-drag pan · Scroll zoom · (WASD disabled in Orbit) · C switch to Fly</div>
+        </div>
+      </details>
+
+    </div>
+  </aside>
+
+  <div id="dc-bottom-pill">
+    <button id="dc-play-btn" type="button" title="Play / Pause GPU erosion (Space)">▶</button>
+    <div id="dc-pill-track"><div id="dc-pill-fill"></div></div>
+    <span id="dc-pill-text">Initializing…</span>
+    <div id="dc-live-agents" role="group" aria-label="Select one or more live erosion agents">
+      <button class="dc-agent-pill" type="button" data-live-agent="hydraulic" title="Rain &amp; Runoff (Hydraulic)">Rain</button>
+      <button class="dc-agent-pill is-active" type="button" data-live-agent="wind" title="Wind &amp; Wall Abrasion">Wind</button>
+      <button class="dc-agent-pill" type="button" data-live-agent="water" title="2.5D River &amp; Lake Flow">Water</button>
+      <button class="dc-agent-pill" type="button" data-live-agent="thermal" title="Thermal Talus &amp; Rockfall">Talus</button>
+      <button class="dc-agent-pill" type="button" data-live-agent="snow" title="Snow &amp; Frost">Snow</button>
+      <button class="dc-agent-pill" type="button" data-live-agent="chemical" title="Chemical Weathering">Chem</button>
+    </div>
+  </div>
+
+  <div id="dc-error" hidden></div>
+
+  <script type="module" src="./Engine/DesertCanyon/DesertCanyonViewerApp.js?v=20261218r"></script>
+</body>
+</html>

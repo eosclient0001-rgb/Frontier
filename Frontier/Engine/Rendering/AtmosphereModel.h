@@ -6,14 +6,11 @@
 ==========================================================================================================================================*/
 
 // 🧩 Atmosphere model: the portable form of the demo's Atmosphere* units (Medium/Transmittance/
-//    Multiple/Scattering). Canonical Earth parameters (Bruneton & Neyret 2008; Hillaire 2020).
-//    Parameter parity with the demonstration's AtmosphereScattering.wgsl was verified on
-//    2026-10-26 (identical Rayleigh/Mie/ozone coefficients, scale heights, radii, g = 0.8) and is
-//    pinned by a check in Exhibits/NightSky. The aerosol phase now uses the demonstration's
-//    normalized Cornette–Shanks form; HG remains available for other media. Units are kilometres internally
-//    (the LUT-friendly convention of every published model); the public API converts at the
-//    boundary where noted. Double precision so validation can hold the numeric integrator to
-//    analytic optical depths.
+//    Multiple/Scattering). Canonical Earth parameters (Bruneton & Neyret 2008; Hillaire 2020) — the
+//    demo's WGSL constants were never read, so parameter parity is an SDK-phase comparison, clearly
+//    labelled wherever these numbers are consumed. Units are kilometres internally (the LUT-friendly
+//    convention of every published model); the public API converts at the boundary where noted.
+//    Double precision so validation can hold the numeric integrator to analytic optical depths.
 
 #pragma once
 
@@ -40,10 +37,7 @@ struct AtmosphereParameters
     SpectrumRgb RayleighScattering{5.802e-3, 13.558e-3, 33.1e-3};   // [1/km] at sea level
     double     RayleighScaleHeightKm = 8.0;                        // [km]
     double     MieScattering     = 3.996e-3;   // [1/km]
-    // 📝 Bruneton/Hillaire Mie extinction is 4.40e-6/m in total, so the absorption remainder is
-    //    (4.40 - 3.996)e-3/km and the aerosol single-scattering albedo is 0.908. The demonstration's
-    //    AtmosphereScattering.wgsl carries the same split (MieScatter 3.996e-6, MieExtinction 4.40e-6 per metre).
-    double     MieAbsorption     = 0.404e-3;   // [1/km] extinction remainder, 4.40e-3 total
+    double     MieAbsorption     = 4.40e-3;    // [1/km]
     double     MieScaleHeightKm  = 1.2;        // [km]
     double     MiePhaseG         = 0.8;        // [-] Henyey-Greenstein asymmetry
     SpectrumRgb OzoneAbsorption{0.65e-3, 1.881e-3, 0.085e-3};       // [1/km] at layer peak
@@ -60,7 +54,6 @@ struct AtmosphereParameters
 // Phase functions (normalised: integral over the sphere is 1).
 [[nodiscard]] double RayleighPhase(double CosTheta) noexcept;
 [[nodiscard]] double HenyeyGreensteinPhase(double CosTheta, double G) noexcept;
-[[nodiscard]] double CornetteShanksPhase(double CosTheta, double G) noexcept;
 
 // Transmittance between two points (planet-centred coordinates, km), by numeric integration.
 // Ground intersection truncates the path (returns 0 beyond the surface via the segment length).
