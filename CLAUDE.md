@@ -34,7 +34,7 @@ writing code, `.slang` shaders, build scripts, or documentation.
 | **`ComponentEditor`** | [`Engine/Workspaces/ComponentEditor/README.md`](Engine/Workspaces/ComponentEditor/README.md) |
 | **Non-Linear Revision DAG (`Revision/`)** | [`Engine/Workspaces/Revision/README.md`](Engine/Workspaces/Revision/README.md) |
 | **Direct World Renderer & Unified Atmosphere** | [`Engine/GeometricRaster/GlobalIllumination/README.md`](Engine/GeometricRaster/GlobalIllumination/README.md) · [`Engine/GeometricRaster/Atmosphere/README.md`](Engine/GeometricRaster/Atmosphere/README.md) |
-| **HTML Reference Studios & MatCap Stock** | [`Experimental/README.md`](Experimental/README.md) · [`EngineContent/MatCaps/README.md`](EngineContent/MatCaps/README.md) |
+| **HTML Reference Studios** | [`Experimental/README.md`](Experimental/README.md) |
 
 ### 1.2 Removed Simplifications Queued for Ground-Up Redo
 
@@ -45,7 +45,7 @@ reinvented non-matching UIs, misrepresented rendering output, and broke shared e
 
 | Queued Redo Domain | Preserved Reference & Status |
 | :--- | :--- |
-| **SDF Shadows · SDF GI · Emissive GI · Path Tracing** *(Priority Redo — [`WorldRenderingRedoPlan.md`](Documentation/Plans/WorldRenderingRedoPlan.md))* | Byte-exact engine sources, `VoxelSdfClipmap`, `DeterministicIntegrators`, `ControlVehicleSurfaceLoader`, validation suites, and 16+ rendered proof sheets preserved in [`Experimental/RemovedSdfGi/README.md`](Experimental/RemovedSdfGi/README.md), alongside [`Experimental/SdfLightingDemoCpp/`](Experimental/SdfLightingDemoCpp/) and [`Experimental/DeterministicPathTracer/README.md`](Experimental/DeterministicPathTracer/README.md). Locked execution order: **(0)** purge all residual SDF / SDF-baking code from `Engine/`; **(1st)** Standalone Direct PBR (`MatCap` + `OpenPbrDirect`, zero GI, zero SDF); **(2nd)** Real-Time GI (`StokesContour` + `SurfelRadiosity`) using **Shadow Candidate 1** (`HybridConeShadow`) on `GtxLowEnd` and **exact `BVH4` / `RayQuery` shadows (`0 MB` SDF)** on `HighEnd`; **(3rd)** Unified **Deterministic Path Tracer** for both Games & Final Scene Rendering (differing strictly by settings). |
+| **SDF Shadows · SDF GI · Emissive GI · Path Tracing** *(Priority Redo — [`WorldRenderingRedoPlan.md`](Documentation/Plans/WorldRenderingRedoPlan.md))* | Byte-exact engine sources, `VoxelSdfClipmap`, `DeterministicIntegrators`, `ControlVehicleSurfaceLoader`, validation suites, and 16+ rendered proof sheets are preserved **outside this repository**, in the external `SultanAladin/Frontier` tree line (`940a125`: `Experimental/RemovedSdfGi/`, `Experimental/SdfLightingDemoCpp/`, `Experimental/DeterministicPathTracer/`) — those folders are **not** in this tree. In-repo record: [`WorldRenderingRedoPlan.md`](Documentation/Plans/WorldRenderingRedoPlan.md) · [`WorldRenderingRedoReport.md`](Documentation/Plans/WorldRenderingRedoReport.md) · `Exhibits/*Validation` suites (e.g. `Exhibits/DeterministicPathTracerValidation.cpp`). Locked execution order: **(0)** purge all residual SDF / SDF-baking code from `Engine/`; **(1st)** Standalone Direct PBR (`MatCap` + `OpenPbrDirect`, zero GI, zero SDF); **(2nd)** Real-Time GI (`StokesContour` + `SurfelRadiosity`) using **Shadow Candidate 1** (`HybridConeShadow`) on `GtxLowEnd` and **exact `BVH4` / `RayQuery` shadows (`0 MB` SDF)** on `HighEnd`; **(3rd)** Unified **Deterministic Path Tracer** for both Games & Final Scene Rendering (differing strictly by settings). |
 | **Fluid · ForceField / VectorField · Particle** | Removed from `Engine/` and `Experimental/` (`daed305`). Paused until explicitly scheduled by the user; when redone, must pass every gate in **§2.1** (exact HTML UI & exact solver/shader parity — zero simplified billboard substitutes). |
 
 ---
@@ -112,18 +112,13 @@ Run this sequence **automatically on every HTML-to-C++ port or UI/renderer task 
   at CMake target level, strips assertions/diagnostics, enables release optimizations, and gates standalone
   packaging & GitHub Actions (run GitHub Actions **only** with explicit user approval).
 
-### 🔴 2.6 Dependencies, ImGui 8-Patch Stack, `Experimental/` Policy & `Exhibits/Images/` Proofs
+### 🔴 2.6 Dependencies, ImGui 8-Patch Stack, `Experimental/` Policy & Visual Proofs
 - Third-party packages live in git-ignored `ExternalPackages/`, fetched and SHA-256 verified via
   `python3 Automation/PrepareDependencies.py`.
 - `ExternalPackages/imgui` (`3bae66c`) **requires all 8 stacked patches (`PatchA`–`PatchH`)** applied in
   order via `Automation/ApplyImGuiPatches.py` and compiled with `ImDrawIdx=unsigned int`.
-- **`Experimental/` Holds Reference Prototypes & Preserved Records**: Browser HTML/JS/WebGPU studios
-  (`ProjectZeroEditor`, `FrontierWorldMirror`, `ProjectBrowser`, `FrontierEditor`, `FractureEditor`,
-  `PhotometricEditor`, `VehicleLab`, `UVEditor`, `TextureStudio`, `ComponentViewer`, `ClothEditor`,
-  `GeometryCompiler`, `LevelDesigner`, `DeterministicPathTracer`, `DeterministicRaytracingLab`,
-  `GtxReflectionBenchmark`, `ShadowAlgorithmLab`) define UI/shader ground truth; `Experimental/RemovedSdfGi/`
-  and `Experimental/SdfLightingDemoCpp/` preserve the SDF/GI redo baseline.
-- **Zero-Excuses Visual Proofs (`Exhibits/Images/<Domain>/`)**: Every `Exhibits/*Validation` binary **MUST**
+- **`Experimental/` Holds Reference Prototypes & Preserved Records**: Browser HTML/JS/WebGPU studios define UI/shader ground truth for every port. The full historical studio set (`ProjectZeroEditor`, `FrontierWorldMirror`, `FrontierEditor`, `FractureEditor`, `PhotometricEditor`, `VehicleLab`, `UVEditor`, `ComponentViewer`, `ClothEditor`, `GeometryCompiler`, `LevelDesigner`, `DeterministicPathTracer`, `DeterministicRaytracingLab`, `GtxReflectionBenchmark`, `ShadowAlgorithmLab`) is preserved in the external `SultanAladin/Frontier` tree line — **not** in this tree. This tree's `Experimental/` currently holds `TextureStudio/`, `Project browser/`, `GameLauncher/`, `SlateReference/`, `TyrePlumePrototype/`, `ScrapBasin/`, `TacticalMecha/`, `LowPolyCar/`, and `Frontier/` (see [`Experimental/README.md`](Experimental/README.md)); the SDF/GI redo baseline is likewise external (see §1.2).
+- **Zero-Excuses Visual Proofs (`Exhibits/<Name>/{Images|Capture}/` per [`Exhibits/README.md`](Exhibits/README.md))**: Every `Exhibits/*Validation` binary **MUST**
   emit deterministic `.png` visual proofs via CPU software rasterization or SwiftShader offscreen Vulkan.
   Never claim a visual proof cannot be produced due to Linux or absence of a physical GPU.
 
@@ -151,7 +146,7 @@ Run this sequence **automatically on every HTML-to-C++ port or UI/renderer task 
 
 | Subsystem | Active CPU / C++20 Units | Active Vulkan / `.slang` Units | Active Contract |
 | :--- | :--- | :--- | :--- |
-| **Direct World Renderer** | `TieredWorldRenderSequence`, `ShowcaseGalleryScene`, `SolarShadowSequence`, `LinearCosineLightIntegration`, `SpecularReflectionSequence` | `VulkanWorldRenderSequence` (`22` bindings, `2912 B` UBO), `WorldViewportRadiometricCompute.slang`, `SolarFrustumShadow.slang`, `PlaneAwareShadowFilter.slang`, `SpecularGlassRaytrace.slang` | Dual non-GI `WorldRenderEngine`: `MatCap` (`0u`) & `OpenPbrDirect` (`1u`) with Debug channels `0..11`, LTC area quads, Shadow Lab (`WideTreeRayQuery` / `ContactPcss`), and BVH4 specular & Abbe glass. *(GI/SDF redo staged in `Experimental/RemovedSdfGi/`.)* |
+| **Direct World Renderer** | `TieredWorldRenderSequence`, `ShowcaseGalleryScene`, `SolarShadowSequence`, `LinearCosineLightIntegration`, `SpecularReflectionSequence` | `VulkanWorldRenderSequence` (`22` bindings, `2912 B` UBO), `WorldViewportRadiometricCompute.slang`, `SolarFrustumShadow.slang`, `PlaneAwareShadowFilter.slang`, `SpecularGlassRaytrace.slang` | Dual non-GI `WorldRenderEngine`: `MatCap` (`0u`) & `OpenPbrDirect` (`1u`) with Debug channels `0..11`, LTC area quads, Shadow Lab (`WideTreeRayQuery` / `ContactPcss`), and BVH4 specular & Abbe glass. *(GI/SDF redo baseline preserved outside this repository — see §1.2.)* |
 | **3-LUT Sky & Solar Optics** | `AtmosphericSkySequence`, `CelestialEphemerisSolver` | `SkyViewTransmittanceCompute.slang` (`256x64` Transmittance, `32x32` MultiScatter, `192x108` SkyView), `CelestialDiscStarCompute.slang` | Bruneton/Hillaire Rayleigh + Mie + Ozone sky, orbital shell, Neckel & Labs 5th-order solar limb darkening, `erfc` sub-pixel solar disc, K+F corona; `WorldUniforms.SunDirConeTan.xyz` carries normalized sun direction (`tan(SunRadius)` in `.w`). |
 | **Single-Source `PlanetaryClouds` & Fog** | `VolumetricCloudSequence` (`PlanetaryCloudGenerated.hpp`), `CloudNoiseVolume.h`, `AtmosphericWindSolver`, `VolumetricFogSequence`, `LensFlareSequence` | `CloudNoise.slang`, `CloudDensity.slang`, `CloudTransport.slang`, `CloudAerialPerspective.slang`, `CloudCompute.slang` (`-target cpp` + GPU), `VolumetricCloudCompute.slang`, `VolumetricFogCompute.slang`, `LensFlareCompute.slang` | Single-source `.slang` planetary cloud deck across 12 formations + `BoundedCloudVolume` + 4×4 cubic B-spline upsample + solar cloud shadows, coupled with wind-advected height/local fog and baked optical lens flare. |
 | **Moons, Starfield & Zodiacal Light** | `LunarStarfieldSequence`, `J2000BrightStarRepository.h` (`1,640` Yale BSC5 stars) | `StellarTileCullCompute.slang` (`16x16` screen tiles), `CelestialDiscStarCompute.slang` | Up to 6 atlas moons (`6 x 2048x1024`, Lommel-Seeliger/Hapke regolith, 3D radial-chord exospheres, eclipse umbra/penumbra), `1,640` tiled BSC5 + cubemap stars, Milky Way/nebulae, and Leinert zodiacal light (`SmoothLat = sqrt(LatDeg^2 + 16) - 4` + `CosLat` polar smoothing). |

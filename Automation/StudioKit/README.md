@@ -1,5 +1,14 @@
 # Studio Kit
 
+> 📝 **Quick map (added 2026-12-19)** — sections below:
+> [What comes out](#what-comes-out) (§18) · [The 103 parts](#the-103-parts) (§29) ·
+> [How it is put together](#how-it-is-put-together) (§381) · [Joints](#joints) (§399) ·
+> [Rigs and clips](#rigs-and-clips) (§527) · [Building a robot so the joints are real](#building-a-robot-so-the-joints-are-real) (§568) ·
+> [Checking how the solids sit together](#checking-how-the-solids-sit-together) (§590) ·
+> [Staying inside what the kernel will accept](#staying-inside-what-the-kernel-will-accept) (§659) ·
+> [Looking at it without a browser](#looking-at-it-without-a-browser) (§683) ·
+> [Browser viewer](#browser-viewer) (§706) · [Editing](#editing) (§734)
+
 Camera, lighting, architectural-fixture, grip, traffic, cargo, robotics, aircraft, crane, factory-
 automation and armoured-vehicle assets for the lobby, advertisement-shoot, factory and backlot scenes,
 modelled parametrically in SolidArc's own feature-tree format and tessellated to game-ready meshes. The

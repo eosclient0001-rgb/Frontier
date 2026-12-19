@@ -1,6 +1,6 @@
 # Frontier Rendering & Deterministic Raytracing Architecture Plan
 
-> 🚧 **NOTE — GI / SDF STAGED FOR GROUND-UP REDO (`63db120` → [`Experimental/RemovedSdfGi/`](../../Experimental/RemovedSdfGi/README.md)):** Direct `WideBoundingNetwork` (`BVH4`) shadows and specular/glass reflections remain active in `OpenPbrDirect`; diffuse GI and SDF modules are preserved in `Experimental/RemovedSdfGi/` (`BKL-012`) for clean re-integration.
+> 🚧 **NOTE — GI / SDF STAGED FOR GROUND-UP REDO (`63db120` → ``Experimental/RemovedSdfGi/``):** Direct `WideBoundingNetwork` (`BVH4`) shadows and specular/glass reflections remain active in `OpenPbrDirect`; diffuse GI and SDF modules are preserved in `Experimental/RemovedSdfGi/` (`BKL-012`) for clean re-integration.
 
 **Status:** Approved Architecture Baseline (Post-GTX Benchmark Sign-Off)  
 **Coordinate Convention:** Strict Right-Hand Rule (`+X` Forward, `+Y` Left, `+Z` Up; `X × Y = +Z`), Reverse-Z `[1.0 → 0.0]`  

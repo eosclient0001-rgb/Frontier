@@ -28,7 +28,7 @@ This unified branch also contains the interactive browser tooling and pure-PBR `
 | `Documentation/AgenticInstructions/` | Mandatory skill protocols (`SKILL-CompactOutputProtocol`, `SKILL-Emoji`, `SKILL-Naming`, `SKILL-Formatting`). |
 | **[Engine/Workspaces/README.md](Engine/Workspaces/README.md)** | Master index of all 9 registered host workspaces (`WorkspaceCapabilityRegister`), UI controls, hotkeys & C++ naming audit. |
 | **[Engine/Lifecycle/README.md](Engine/Lifecycle/README.md)** · **[Engine/Editor/README.md](Engine/Editor/README.md)** | Application lifecycles, 9 standalone desktop executables (`Frontier*Launch.cpp`), World Editor & `Explorer/`. |
-| **[Experimental/README.md](Experimental/README.md)** · **[RemovedSdfGi/README.md](Experimental/RemovedSdfGi/README.md)** | Staged HTML/JS reference studios and preserved SDF / GI / Emissive-GI / Shadow baseline queued for ground-up redo. |
+| **[Experimental/README.md](Experimental/README.md)** | Staged HTML/JS reference studios and prototypes. (The preserved SDF / GI / Emissive-GI / Shadow redo baseline lives outside this repository — see [`CLAUDE.md`](CLAUDE.md) §1.2.) |
 
 ---
 

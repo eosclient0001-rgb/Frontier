@@ -8,7 +8,7 @@ read-only code audit of `SultanAladin/Frontier` @ `c177821` (this repo does not
 contain that code; findings below cite it by path).
 
 **Recorded decision (deferred):** the current flake model will be replaced by
-**Glinty** (constant-time glinty NDFs — see `Docs/MaterialAndFlakesReport.md`),
+**Glinty** (constant-time glinty NDFs — see `Docs/MaterialFlakeReport.md`),
 but **not now**: the workspace must be stabilised first (this report), because the
 code "has too many bugs" to swap shading models on top of.
 

@@ -48,7 +48,7 @@ Raytraced solar shadow rays are already active, and five targeted physical fixes
 
 ## 3. Complete 10-Lobe Physical `MaterialSpace` Architecture (`C++20` + `.slang`)
 
-Auditing `Frontier-OLD` (`SurfaceMaterial.h`, `ScatteringSequence.h`, `AutomotivePaint.h`, `MaterialAndFlakesReport.md`, and `MaterialGlintResearch.md`) confirms ~80% of the authoring foundation exists, while unifying `OpenPBR Surface 1.1` (ASWF 2025) + Kemppinen et al. (SIGGRAPH Asia 2025) completes **every physical material class**:
+Auditing `Frontier-OLD` (`SurfaceMaterial.h`, `ScatteringSequence.h`, `AutomotivePaint.h`, `MaterialFlakeReport.md`, and `MaterialGlintResearch.md`) confirms ~80% of the authoring foundation exists, while unifying `OpenPBR Surface 1.1` (ASWF 2025) + Kemppinen et al. (SIGGRAPH Asia 2025) completes **every physical material class**:
 
 | Lobe # | Physical Material Family | Governing Optical Formulation (2024–2026 State of the Art) | Example Synthesized Materials |
 | :---: | :--- | :--- | :--- |

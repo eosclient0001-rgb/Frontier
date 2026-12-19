@@ -4,7 +4,7 @@ Owner instruction: record everything found while porting; attention later. Prior
 "get it working". This file is the ledger. Severity: 🔴 blocks parity · 🟠 visible/structural
 delta · 🟡 cosmetic/process. Cross-refs: plan `Docs/VehicleHmiEnginePlan.md` (§15 risks),
 `Exhibits/LogStream/PARITY.md`, `Exhibits/LogStream/CompileProof.md`,
-`Docs/TextureWorkspaceComplaintReport.md`, `Docs/MaterialAndFlakesReport.md`.
+`Docs/TextureWorkspaceComplaintReport.md`, `Docs/MaterialFlakeReport.md`.
 
 ## A. Parity limits imposed by the copy rule (by design, owner-set)
 

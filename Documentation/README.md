@@ -45,5 +45,5 @@
 | **Component Editor** | **[../Engine/Workspaces/ComponentEditor/README.md](../Engine/Workspaces/ComponentEditor/README.md)** |
 | **Non-Linear Revision DAG (`Revision/`)** | **[../Engine/Workspaces/Revision/README.md](../Engine/Workspaces/Revision/README.md)** |
 | **Direct World Renderer & Unified Atmosphere** | **[../Engine/GeometricRaster/GlobalIllumination/README.md](../Engine/GeometricRaster/GlobalIllumination/README.md)** · **[../Engine/GeometricRaster/Atmosphere/README.md](../Engine/GeometricRaster/Atmosphere/README.md)** |
-| **SDF / GI Redo Baseline *(Priority Redo)*** | **[../Experimental/RemovedSdfGi/README.md](../Experimental/RemovedSdfGi/README.md)** · **[../Experimental/DeterministicPathTracer/README.md](../Experimental/DeterministicPathTracer/README.md)** |
-| **HTML Reference Prototypes & MatCaps** | **[../Experimental/README.md](../Experimental/README.md)** · **[../EngineContent/MatCaps/README.md](../EngineContent/MatCaps/README.md)** |
+| **SDF / GI Redo Baseline *(Priority Redo)*** | Preserved outside this repository (`SultanAladin/Frontier` line, `940a125`) — in-repo record: **[WorldRenderingRedoPlan.md](Plans/WorldRenderingRedoPlan.md)** · **[WorldRenderingRedoReport.md](Plans/WorldRenderingRedoReport.md)** · **[../CLAUDE.md](../CLAUDE.md)** §1.2 |
+| **HTML Reference Prototypes** | **[../Experimental/README.md](../Experimental/README.md)** |

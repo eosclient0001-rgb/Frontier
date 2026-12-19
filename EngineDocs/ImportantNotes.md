@@ -1,5 +1,8 @@
 # Important Notes — running notepad
 
+> 🔴 **ARCHIVE (2026-12-19)**: historical migration-era notepad. Current invariants live in
+> [`Documentation/ImportantNotes.md`](../Documentation/ImportantNotes.md) — see [`README.md`](README.md).
+
 Durable facts, decisions, reminders for the Authoring migration. Newest on top; prune when stale.
 
 ---

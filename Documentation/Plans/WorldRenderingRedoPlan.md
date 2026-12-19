@@ -12,7 +12,7 @@
 
 ### 1.1 SDF Shadow Candidate Benchmark (`Experimental/RemovedSdfGi/` — `GtxLowEnd` Tier)
 
-Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveShadows/shadow_validation_summary.json`](../../Experimental/RemovedSdfGi/Evidence/CleanEmissiveShadows/shadow_validation_summary.json) (`560×315`, `25,068`-tri `ControlVehicle` + live deforming `10`-limb rig, denoiser `OFF`):
+Empirical metrics from ``Experimental/RemovedSdfGi/Evidence/CleanEmissiveShadows/shadow_validation_summary.json`` (`560×315`, `25,068`-tri `ControlVehicle` + live deforming `10`-limb rig, denoiser `OFF`):
 
 | Rank | SDF Shadow Candidate | Mechanism | Shadow RMSE | Full-Lit HDR RMSE | Cost (`560×315` CPU) | Visual Verdict & Selection |
 | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -41,7 +41,7 @@ Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveShadows
 
 ### 1.3 Emissive & Multi-Bounce Global Illumination Candidate Decision Table
 
-Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/validation_summary.json`](../../Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/validation_summary.json) (`560×315`, `25,068`-tri `ControlVehicle` + `42` emissive triangles across `6` clusters, denoiser `OFF`):
+Empirical metrics from ``Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/validation_summary.json`` (`560×315`, `25,068`-tri `ControlVehicle` + `42` emissive triangles across `6` clusters, denoiser `OFF`):
 
 | Rank | GI Candidate | Mechanism | Normal-GI RMSE | Lattice (DDGI) RMSE | Shade-Time Lookup | Visual Verdict & Selection |
 | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
@@ -127,7 +127,7 @@ Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/vali
 
 ## 5. Order 3 (3rd) — Unified Deterministic Path Tracer (`Games` + `Actual Scene Rendering`)
 
-**Games** and **Actual Scene Rendering** execute the **exact same deterministic path-tracing integrator** (`1:1` with [`Experimental/DeterministicPathTracer/`](../../Experimental/DeterministicPathTracer/README.md)) — differing **solely in runtime configuration settings**:
+**Games** and **Actual Scene Rendering** execute the **exact same deterministic path-tracing integrator** (`1:1` with ``Experimental/DeterministicPathTracer/``) — differing **solely in runtime configuration settings**:
 
 | Configuration Knob | `GameRealtime` Profile (In-Game Live Play) | `SceneFinalRender` Profile (Look-Dev & Offline Scene Render) |
 | :--- | :--- | :--- |

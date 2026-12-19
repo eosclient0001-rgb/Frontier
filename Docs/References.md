@@ -1,5 +1,11 @@
 # References — orientation for this checkout
 
+> 🔴 **ARCHIVE CORRECTION (2026-12-19)**: this file describes the *portable-overlay era* checkout
+> (`2026-10-22`). Its instruction that "`CLAUDE.md` is a verbatim sync of upstream
+> `SultanAladin/Frontier` — do not edit it here" is **superseded**: in the current unified branch
+> the root `CLAUDE.md` is repo-owned and maintained directly (see [`../AGENTS.md`](../AGENTS.md)).
+> Everything below is retained as era provenance only.
+
 > **Provenance:** this file is this checkout's orientation/reference index.
 > `CLAUDE.md` in the repo root is a **verbatim sync** of upstream
 > `SultanAladin/Frontier` (branch `Frontier` @ `fd2a957`, synced 2026-10-22 —
@@ -40,7 +46,7 @@ SKILL-naming) · compact delivery with executed proof, never faked results.
 |---|---|---|
 | Upstream SDK + TextureWorkspace UI | `SultanAladin/Frontier` @ branch `Frontier` (`fd2a957`, incl. PR #6) | panel dockspace + notch + ControlKit contracts; UI is **reused**, copied 1:1, never reinvented |
 | VehicleHMI demo (HTML copied only) | `SultanAladin/Frontier` @ `arena/e9bd7db5-frontier`, `Experimental/VehicleHmiPrototype/` | the ReSTIR demo being ported; local copy: `Frontier/Projects/Project-VehicleHmiDemo/Reference/` |
-| **Previous project (Windows)** | [`SultanAladin/Frontier-`](https://github.com/SultanAladin/Frontier-/tree/arena/9440f4d0-frontier) @ `arena/9440f4d0-frontier` (inspected `3382938`) | the owner's earlier full engine. Patterns/code may be ported **when judged good enough** (see `Docs/MaterialAndFlakesReport.md`). Holds: `Engine/Shaders/MaterialEvaluation.slang` (OpenPBR lobe library), `Engine/Shaders/AutomotiveFlakePaint.slang` (current flakes), `Engine/PhysicalDynamics/` (C++ rigid-body solver) |
+| **Previous project (Windows)** | [`SultanAladin/Frontier-`](https://github.com/SultanAladin/Frontier-/tree/arena/9440f4d0-frontier) @ `arena/9440f4d0-frontier` (inspected `3382938`) | the owner's earlier full engine. Patterns/code may be ported **when judged good enough** (see `Docs/MaterialFlakeReport.md`). Holds: `Engine/Shaders/MaterialEvaluation.slang` (OpenPBR lobe library), `Engine/Shaders/AutomotiveFlakePaint.slang` (current flakes), `Engine/PhysicalDynamics/` (C++ rigid-body solver) |
 | **Vehicle physics (Phase 7 copy source)** | previous project, `Experimental/VehicleHmiPrototype/Source/{TyreSlipSolver,VehicleSolver,VehicleSpecification}.js` | **Pacejka Magic Formula MF6.1** (pure-slip Fx/Fy + cosine combined-slip), itself a unit-for-unit port of a Frontier `PacejkaMagicFormula.cpp` / GRIT `ComputePacejka*`. No C++ copy survives — the JS is the reference. Do not port before the Phase 7 gate (plan §9); D6 is informed by this (custom Frontier forces over Jolt bodies) |
 
 Owner standing preferences: **avoid Python tooling** (the previous project leaned

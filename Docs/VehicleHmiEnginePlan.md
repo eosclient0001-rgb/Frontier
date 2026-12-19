@@ -502,7 +502,7 @@ approval. This checkout's `networking-windows.yml` trigger set must be inspected
 | D6 | Wheel-ground model (§9)                                  | custom casts + continuum forces ✔️ / Jolt vehicle constraint 🚩 | custom |
 | D7 | UI implementation substrate                              | native retained kit (Texture Workspace lineage, ThorVG) ✔️ / ImGui (mentioned by this checkout's networking reference; SultanAladin `CLAUDE.md` sanctions it only for an isolated exhibit) 🔴 conflict between repo directions | native kit for editor panels; owner ruling needed |
 | D8 | Log Stream HTML as designed this turn                    | approve → Phase 1 converts it first ✔️ / revise design 🚩 | approve        |
-| D9 | Flake model for M6 glints (§11/MaterialAndFlakesReport)    | replace cell-search flakes with Glinty constant-time NDF ✔️ (owner-directed 2026-10-22, deferred until TextureWorkspace stabilises) / keep current flakes 🚩 | Glinty, deferred |
+| D9 | Flake model for M6 glints (§11/MaterialFlakeReport)    | replace cell-search flakes with Glinty constant-time NDF ✔️ (owner-directed 2026-10-22, deferred until TextureWorkspace stabilises) / keep current flakes 🚩 | Glinty, deferred |
 
 Owner verdict, 2026-10-22: plan approved. D1–D5 and D7 stand as recommended. D6 is deferred to the owner's
 full physics reference at the Phase 7 gate (§9). D8 approved the same day after the owner viewed the
@@ -541,7 +541,7 @@ logging API. The expandable-row detail already present was confirmed sufficient 
 | Project Zero (reference project + `ProjectZero.bat` + v3 code image)  | headless session green (59 entries, declared Foliage/Gameplay/Network registered); interchange negotiation tested against recreated contract in `Exhibits/LogStream/Support/` | 🟢 |
 | Host flow (`Frontier/Applications/Editor`)                            | browser listing + `--project`/`--headless`/`--help`/invalid all exercised; windowed browser→project-window path guarded behind `FRONTIER_WITH_INTERFACE_SDK` | 🟢 headless · 🚧 windowed |
 
-| Material & flakes inspection (`Docs/MaterialAndFlakesReport.md`)      | previous project's `MaterialEvaluation.slang` read in full: 🏆 excellent (OpenPBR, CPU-proved); flakes: adopt Glinty (constant-time) as the M6 lobe over the 144-candidate cell search | 🟢 |
+| Material & flakes inspection (`Docs/MaterialFlakeReport.md`)      | previous project's `MaterialEvaluation.slang` read in full: 🏆 excellent (OpenPBR, CPU-proved); flakes: adopt Glinty (constant-time) as the M6 lobe over the 144-candidate cell search | 🟢 |
 | `CLAUDE.md` (this repo, new)                                          | reference index: upstream rules + previous project @9440f4d0 (physics = Pacejka MF6.1 JS) + no-Python preference | 🟢 |
 | Log Stream UI parity checklist (`Exhibits/LogStream/PARITY.md`)    | every HTML element ↔ C++ ↔ upstream kit; contract drift 676eceb→c177821 = empty diff; drawing gaps named (overflow menu, deltas, match count) | 🟢 |
 | Infrastructure core: `SubmissionOrder`, `TransientTargetAtlas`, `SnapshotExchange`, `WorkerPool` | `Exhibits/RenderInfrastructure` 29/29 incl. 200-set property test and 200k-publish torn-snapshot proof; resolutions stream to the Render log channel | 🟢 |

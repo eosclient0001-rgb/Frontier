@@ -71,25 +71,25 @@ All 12 `.solidarc` documents pass `SolidArcProductionEquipmentValidation` with `
 
 ### 4.1 SolidArc GPU MatCap Proof Sheet (`12` Authored CAD Documents)
 
-![CommercialProductionSuiteSheet](../../Exhibits/Images/SolidArcProductionEquipment/CommercialProductionSuiteSheet.png)
+*[asset retired — `CommercialProductionSuiteSheet.png`]*
 
 ### 4.2 Hero Assembly Inspections (`AssembledTrackCameraRig`, `CinemaCamera`, `BarnDoorFresnel`, `LedRimPanel`)
 
-![AssembledTrackCameraRig_Hero](../../Exhibits/Images/SolidArcProductionEquipment/AssembledTrackCameraRig_Hero.png)
+*[asset retired — `AssembledTrackCameraRig_Hero.png`]*
 
-![CinemaCamera_Hero](../../Exhibits/Images/SolidArcProductionEquipment/CinemaCamera_Hero.png)
+*[asset retired — `CinemaCamera_Hero.png`]*
 
-![BarnDoorFresnel_Hero](../../Exhibits/Images/SolidArcProductionEquipment/BarnDoorFresnel_Hero.png)
+*[asset retired — `BarnDoorFresnel_Hero.png`]*
 
-![LedRimPanel_Hero](../../Exhibits/Images/SolidArcProductionEquipment/LedRimPanel_Hero.png)
+*[asset retired — `LedRimPanel_Hero.png`]*
 
 ### 4.3 Live Vulkan 1.3 Global Illumination Studio Lobbies (`AutoSpace`)
 
-![Lobby1CrewBTS](../../Exhibits/Images/AutoSpace/studio-lobby-CrewBTS-VulkanGi.png)
+*[asset retired — `studio-lobby-CrewBTS-VulkanGi.png`]*
 
-![Lobby1Hero34](../../Exhibits/Images/AutoSpace/studio-lobby-Hero34-VulkanGi.png)
+*[asset retired — `studio-lobby-Hero34-VulkanGi.png`]*
 
-![NativeSpaceRoundTripProof](../../Exhibits/Images/AutoSpace/NativeSpaceResourceRoundTripProof.png)
+*[asset retired — `NativeSpaceResourceRoundTripProof.png`]*
 
 ---
 

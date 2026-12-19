@@ -36,9 +36,9 @@ All three use the same deterministic burnout pre-roll, training ground, camera p
 
 | Capture | What it establishes |
 | :--- | :--- |
-| [Depth enabled](../../Exhibits/Images/VehicleTyreFluid/AutoSpaceDepthOcclusion.png) | Blue bodywork remains visible in front of the smoke; runtime reports `DepthSource=2` (existing radiometric buffers). |
-| [Depth disabled](../../Exhibits/Images/VehicleTyreFluid/AutoSpaceUnoccluded.png) | Control: smoke incorrectly washes over the body; depth-dependent ground optics are also disabled. |
-| [World only](../../Exhibits/Images/VehicleTyreFluid/AutoSpaceWorld.png) | Same vehicle/simulation state without the volumetric overlay. |
+| `Depth enabled` | Blue bodywork remains visible in front of the smoke; runtime reports `DepthSource=2` (existing radiometric buffers). |
+| `Depth disabled` | Control: smoke incorrectly washes over the body; depth-dependent ground optics are also disabled. |
+| `World only` | Same vehicle/simulation state without the volumetric overlay. |
 
 The depth toggle changes **29,373 of 129,600 pixels**. Each run reports 4 smoking wheels, 1 burning wheel, 6 sources,
 GPU residency and 73 total solves **including the deterministic pre-roll before the four presentation ticks**.
@@ -70,7 +70,7 @@ The removed `VehiclePlumeSpace` remains removed. This is an intermediate milesto
 | Depth occlusion | Odd `321×181` viewport; opaque foreground interior remains bit-exact; unblocked fluid remains visible |
 | Descriptor reuse / relocation | 40 native solves; retired ring slots reused; pending shift retains resident world coordinates |
 | Source projection | Six-slot density conservation, smoke onset/release ramps, paired 60/40 fire seats, dynamic-only TFIR lights |
-| Render images | [Without depth](../../Exhibits/Images/VehicleTyreFluid/NativeFluidUnoccluded.png) · [With depth](../../Exhibits/Images/VehicleTyreFluid/NativeFluidDepthOcclusion.png) |
+| Render images | `Without depth` · `With depth` |
 | Scope limits | Images use a synthetic foreground rectangle, **not** the AutoSpace car or a reference-fidelity comparison; no physical-GPU FPS measurement |
 | At that checkpoint | OBB replacement was still pending; implemented below. Paired seats still share size and velocity. |
 | Existing CI | Windows `47186306038` succeeded; Linux `47186305877` failed, compiler cause not retrieved |
@@ -101,7 +101,7 @@ the optional box takes precedence over spheres for a call. No separate solver or
 | CPU exhibit | **80 passed, 0 failed** |
 | SwiftShader Vulkan exhibit | **105 passed, 0 failed**, including readback of scalar/velocity fields against CPU-classified OBB cells |
 | Slang compilation | **28 entrypoints compiled**, including all 17 compute programs and legacy optical/overlay programs |
-| Image | [CPU box-render diagnostic](../../Exhibits/Images/VehicleTyreFluid/ChassisObstruction.png) — not an AutoSpace car capture |
+| Image | `CPU box-render diagnostic` — not an AutoSpace car capture |
 | At that checkpoint | AutoSpace car captures and the local Shipping build were still pending; now verified above. Physical-GPU timing and prior Linux CI diagnostics remain separate. |
 
 SwiftShader reported an unsupported-capability warning (`4427`) while initializing a legacy graphics program;

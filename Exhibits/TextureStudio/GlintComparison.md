@@ -109,7 +109,7 @@ node Exhibits/TextureStudio/Code/VerifyGlintComparison.mjs _ClaudeScratch/build/
   <https://github.com/Gistix/CreationEngineRaytracing>.
 - [Primary measurements and source/capture fingerprints](Results/GlintComparisonChecks.json)
 - [Independent repeat and raw timing samples](Results/GlintComparisonRepeatChecks.json)
-- [Paper findings and budget proposal](../../Documentation/Plans/Ongoing/MaterialGlintResearch.md)
+- `Paper findings and budget proposal`
 
 **Still needed before production choice:** authentic Glinty reference/licence, matched Beckmann/GGX appearances,
 more roughness/coverage/anisotropy/motion cases, equal-error convergence, real Windows GPU timestamps, full

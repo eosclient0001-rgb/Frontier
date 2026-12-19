@@ -39,7 +39,7 @@ Existing shared Slang/Vulkan coverage -> actual generated array/mask pixels
 
 ## Actual evidence
 
-![Native Slang/Vulkan array readback](../Images/GpuNativeArtworkArray.png)
+*[asset retired — `GpuNativeArtworkArray.png`]*
 
 The image above is a native compute readback of three independently editable Boolean motifs.
 It is not an application window or a browser mockup. See also

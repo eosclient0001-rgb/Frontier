@@ -41,10 +41,10 @@
 | `AutoSpace --lobby=4 --drive-test={burnout,drift,drift-dissipate}` | 🟢 **`0` errors** | `burnout` (`29.2 km/h`, `RearSlipRL = 0.86`, `RearTempC = 198.4°C`): towering `4+ m` 3D cumulus column + wheel-arch vortex tendrils; `drift` (`61.0 km/h`, `Solves = 65`, `SmokeWheels = 4`): buoyant curling drift plumes rising past the rear spoiler; `drift-dissipate`: clean open-sky dissipation. |
 
 ### 3.1 Live `AutoSpace` Burnout & Donut Vortex Plume (`AutoSpaceBurnoutVortexPlume.png`)
-![AutoSpace Burnout Vortex Plume](../../Exhibits/Images/VehicleTyreFluid/AutoSpaceBurnoutVortexPlume.png)
+*[asset retired — `AutoSpaceBurnoutVortexPlume.png`]*
 
 ### 3.2 Live `AutoSpace` High-Speed Moving Drift Plume (`AutoSpaceDriftSmokeRibbon.png`)
-![AutoSpace High-Speed Moving Drift Plume](../../Exhibits/Images/VehicleTyreFluid/AutoSpaceDriftSmokeRibbon.png)
+*[asset retired — `AutoSpaceDriftSmokeRibbon.png`]*
 
 ### 3.3 Live `AutoSpace` Post-Drift Open-Sky Dissipation (`AutoSpaceDriftTailDissipation.png`)
-![AutoSpace Post-Drift Tail Dissipation](../../Exhibits/Images/VehicleTyreFluid/AutoSpaceDriftTailDissipation.png)
+*[asset retired — `AutoSpaceDriftTailDissipation.png`]*

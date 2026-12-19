@@ -2,7 +2,7 @@
 
 > **TL;DR**: Upgrade the existing starter `ProceduralTreeGenerator` (`"procedural.tree"`) inside **`Engine/GeometrySpace/Procedural/`** into a Weber & Penn botanical generator (ported from `unassignedinbox/Slate`, converted to Frontier Right-Hand `+Z` Up) scoped to **3 representative species (`English Oak`, `Scots Pine`, `Quaking Aspen`)** across **3 distance tiers (`Tier 0 · Tier 1 · Tier 2`)**. Drive **all** sway, leaf rustle, fracture wind-torque, and analytical SDF proxies from **1 shared WindField (`ForceFieldRegister`)**, using **1 canonical `+X` Wind-Direction Sway VAT LUT** (azimuth-rotated at runtime) + **1 seamless Rustle VAT** (multi-scale, multi-phase, 2-octave self-blended) occupying **`~4.2 MB` total VRAM** across `6 / 16` slots of the existing `VertexFleetRegister`.
 
-**Interactive HTML Reference Workbench (Project Zero Editor UI):** [`Experimental/BotanicalWorkbench/index.html`](../../Experimental/BotanicalWorkbench/index.html) (`:8081`) · **Markdown Studio:** (`:8080`)
+**Interactive HTML Reference Workbench (Project Zero Editor UI):** ``Experimental/BotanicalWorkbench/index.html`` (`:8081`) · **Markdown Studio:** (`:8080`)
 
 ---
 

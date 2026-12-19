@@ -1,6 +1,6 @@
 # FERRO — Interactive Mega Plant
 
-**Delivered:** [MegaPlant.html](../../MegaPlant.html), a **self-contained, offline-capable 3D factory** inspired by the three
+**Delivered:** `MegaPlant.html`, a **self-contained, offline-capable 3D factory** inspired by the three
 supplied hangar references. Four connected elevations, 16 inspectable equipment groups, original industrial geometry,
 working mechanical controls, **no people**. **71 / 71 browser checks passed.**
 
@@ -60,18 +60,18 @@ sticky caption. Validation also covers automatic crane readouts and manual seque
 
 ### Actual browser captures
 
-![Live production hall](../../Exhibits/Images/MegaPlant/Production.png)
+*[asset retired — `Production.png`]*
 
 | View | Evidence |
 | :--- | :--- |
-| Production hall | [Production.png](../../Exhibits/Images/MegaPlant/Production.png) |
-| Fabrication deck | [Fabrication.png](../../Exhibits/Images/MegaPlant/Fabrication.png) |
-| Engineering deck | [Engineering.png](../../Exhibits/Images/MegaPlant/Engineering.png) |
-| Overhead gantry / crane controls | [Gantry.png](../../Exhibits/Images/MegaPlant/Gantry.png) |
-| Articulated calibration pose | [RobotCalibration.png](../../Exhibits/Images/MegaPlant/RobotCalibration.png) |
-| Night shift | [NightShift.png](../../Exhibits/Images/MegaPlant/NightShift.png) |
-| Mobile | [MobileProduction.png](../../Exhibits/Images/MegaPlant/MobileProduction.png) |
-| Machine-readable results / HTML checksum | [Verification.json](../../Exhibits/Images/MegaPlant/Verification.json) |
+| Production hall | `Production.png` |
+| Fabrication deck | `Fabrication.png` |
+| Engineering deck | `Engineering.png` |
+| Overhead gantry / crane controls | `Gantry.png` |
+| Articulated calibration pose | `RobotCalibration.png` |
+| Night shift | `NightShift.png` |
+| Mobile | `MobileProduction.png` |
+| Machine-readable results / HTML checksum | `Verification.json` |
 
 ## Source / Reproduction
 

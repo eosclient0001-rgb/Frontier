@@ -69,19 +69,19 @@ All 11 Texturing SPIR-V 1.3 shader entry points plus `VectorGuideOverlay.slang` 
 ## 5. Visual Proofs (`Exhibits/Images/Texturing/`)
 
 ### 5.1 Non-Overlapping `UV1` Disconnected Island Atlas + Camera-Projected Stroke & 22-deg Star Decal (`30-TexturePaintProjectedUv1Split.png`)
-![Projected UV1 Split View](../../Exhibits/Images/Texturing/30-TexturePaintProjectedUv1Split.png)
+*[asset retired — `30-TexturePaintProjectedUv1Split.png`]*
 
 ### 5.2 `FrontierTexturePaint` Standalone Desktop Application (`27-FrontierTexturePaintStandaloneApp.png`)
-![FrontierTexturePaint Standalone Desktop Application](../../Exhibits/Images/Texturing/27-FrontierTexturePaintStandaloneApp.png)
+*[asset retired — `27-FrontierTexturePaintStandaloneApp.png`]*
 
 ### 4.2 GPU 3D Surface + 2D UV Split with Projected GPU Text, Stamp & Point Gradient (`26-TexturePaintGpuStampTextSplit.png`)
-![GPU Stamp, Text & Gradient Split](../../Exhibits/Images/Texturing/26-TexturePaintGpuStampTextSplit.png)
+*[asset retired — `26-TexturePaintGpuStampTextSplit.png`]*
 
 ### 4.3 Stamp Studio Modal — Zero-Copy 4×4 GPU `StampSheetView` Thumbnails (`16-TexturePaintStampStudio.png`)
-![Texture Paint Stamp Studio](../../Exhibits/Images/Texturing/16-TexturePaintStampStudio.png)
+*[asset retired — `16-TexturePaintStampStudio.png`]*
 
 ### 4.4 `StampWorkspaceHost` (`FrontierStamp`) — Zero-Copy GPU Decal Canvas & `Use Stamp` Bridge (`07-StampWorkspaceMain.png`)
-![Stamp Workspace Main](../../Exhibits/Images/Texturing/07-StampWorkspaceMain.png)
+*[asset retired — `07-StampWorkspaceMain.png`]*
 
 ### 4.5 `PatternWorkspaceHost` (`FrontierPattern`) — `.slang` `VectorGuideOverlay` LinearGradient Gizmo (`23-PatternLinearSceneFill.png`)
-![Pattern Linear Scene Fill](../../Exhibits/Images/Texturing/23-PatternLinearSceneFill.png)
+*[asset retired — `23-PatternLinearSceneFill.png`]*

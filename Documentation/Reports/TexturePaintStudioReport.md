@@ -38,69 +38,69 @@ This report documents the complete C++ implementation and visual verification of
 ## 2. Texture Paint Studio — Panels & Per-Tool Context Menu Proofs
 
 ### 2.1 Main 3-Column Workspace (`12-TexturePaintWorkspaceMain.png`)
-![Texture Paint Workspace Main](../../Exhibits/Images/Texturing/12-TexturePaintWorkspaceMain.png)
+*[asset retired — `12-TexturePaintWorkspaceMain.png`]*
 
 ### 2.2 `Brush Studio · PAINT` — 12-Preset Brush Library (`13-TexturePaintBrushInspector.png`)
-![Brush Studio Paint Library](../../Exhibits/Images/Texturing/13-TexturePaintBrushInspector.png)
+*[asset retired — `13-TexturePaintBrushInspector.png`]*
 
 ### 2.3 `Stamp Studio · STAMP` — 16 Procedural Decal Shapes Grid (`16-TexturePaintStampStudio.png`)
-![Stamp Studio Context Menu](../../Exhibits/Images/Texturing/16-TexturePaintStampStudio.png)
+*[asset retired — `16-TexturePaintStampStudio.png`]*
 
 ### 2.4 `Eraser Studio · ERASE` — Tip Sliders & `Soft | Hard | Grain` Edge (`17-TexturePaintEraserStudio.png`)
-![Eraser Studio Context Menu](../../Exhibits/Images/Texturing/17-TexturePaintEraserStudio.png)
+*[asset retired — `17-TexturePaintEraserStudio.png`]*
 
 ### 2.5 `Fill Studio · FILL` — Source `Colour | Grain`, Swatch & Scope (`18-TexturePaintFillStudio.png`)
-![Fill Studio Context Menu](../../Exhibits/Images/Texturing/18-TexturePaintFillStudio.png)
+*[asset retired — `18-TexturePaintFillStudio.png`]*
 
 ### 2.6 `Gradient Studio · GRADIENT` — 10 Multi-Stop Ramp Presets & Stops Bar (`19-TexturePaintGradientStudio.png`)
-![Gradient Studio Context Menu](../../Exhibits/Images/Texturing/19-TexturePaintGradientStudio.png)
+*[asset retired — `19-TexturePaintGradientStudio.png`]*
 
 ### 2.7 `Text Studio · TEXT` & 3D + 2D UV Split Viewport (`15-TexturePaintSplitUvAndCurves.png`)
-![Text Studio Context Menu & Split UV](../../Exhibits/Images/Texturing/15-TexturePaintSplitUvAndCurves.png)
+*[asset retired — `15-TexturePaintSplitUvAndCurves.png`]*
 
 ### 2.8 `Brush Studio · Materials` — Shared 5-Group 22-Channel Stack (`20-TexturePaintBrushChannels.png`)
-![Brush Studio Materials Channel Stack](../../Exhibits/Images/Texturing/20-TexturePaintBrushChannels.png)
+*[asset retired — `20-TexturePaintBrushChannels.png`]*
 
 ### 2.9 3D Gradient Layer, Viewport Point Ring & Outliner `+` Add Layer Menu (`14-TexturePaintAddLayerAndMask.png`)
-![Texture Paint 3D Gradient & Add Layer Menu](../../Exhibits/Images/Texturing/14-TexturePaintAddLayerAndMask.png)
+*[asset retired — `14-TexturePaintAddLayerAndMask.png`]*
 
 ---
 
 ## 3. Pattern & Stamp Studios — Side-by-Side Channels, Viewport Fills & Tool Context Menu Proofs
 
 ### 3.1 `Shapes · Circle` Tool Context Menu & Side-by-Side Open Channel Cards (`21-PatternShapesStudioMenu.png`)
-![Pattern Shapes Studio Menu](../../Exhibits/Images/Texturing/21-PatternShapesStudioMenu.png)
+*[asset retired — `21-PatternShapesStudioMenu.png`]*
 
 ### 3.2 `Gradient · Point Gradient` Tool Context Menu & Point Field Inspector (`22-PatternGradientStudioMenu.png`)
-![Pattern Gradient Studio Menu](../../Exhibits/Images/Texturing/22-PatternGradientStudioMenu.png)
+*[asset retired — `22-PatternGradientStudioMenu.png`]*
 
 ### 3.3 Viewport-Placed Linear Gradient Handles & Side-by-Side Channel Editors (`23-PatternLinearSceneFill.png`)
-![Pattern Linear Scene Fill](../../Exhibits/Images/Texturing/23-PatternLinearSceneFill.png)
+*[asset retired — `23-PatternLinearSceneFill.png`]*
 
 ### 3.4 `Curve & Pen · Bezier Path` & `Text · TEXT` Tool Context Menus (`24-PatternCurvePenStudioMenu.png`, `25-PatternTextStudioMenu.png`)
-![Pattern Curve & Pen Studio Menu](../../Exhibits/Images/Texturing/24-PatternCurvePenStudioMenu.png)
-![Pattern Text Studio Menu](../../Exhibits/Images/Texturing/25-PatternTextStudioMenu.png)
+*[asset retired — `24-PatternCurvePenStudioMenu.png`]*
+*[asset retired — `25-PatternTextStudioMenu.png`]*
 
 ### 3.5 Pattern Studio Main & Stamp Studio Main (`05-PatternWorkspaceMain.png`, `07-StampWorkspaceMain.png`)
-![Pattern Studio Main](../../Exhibits/Images/Texturing/05-PatternWorkspaceMain.png)
-![Stamp Studio Main](../../Exhibits/Images/Texturing/07-StampWorkspaceMain.png)
+*[asset retired — `05-PatternWorkspaceMain.png`]*
+*[asset retired — `07-StampWorkspaceMain.png`]*
 
 ---
 
 ## 4. Baking Studio — `Queue` Outliner & `Map Baking (HIGH -> LOW CAGE)` Inspector Proof
 
 ### 4.1 3-Column Baking Studio (`09-BakingWorkspaceMain.png`)
-![Baking Studio Main](../../Exhibits/Images/Texturing/09-BakingWorkspaceMain.png)
+*[asset retired — `09-BakingWorkspaceMain.png`]*
 
 ---
 
 ## 5. Material Studio — 3-Column `Outliner | Material | Material Inspector` Proofs
 
 ### 5.1 Full 3-Column Material Studio (`Outliner 28 Channels` + `OpenPBR 1.1 Inspector` with Side-by-Side `Colour` & `Roughness`) (`CppMaterialWorkspace_Viewport_Volcanic.png`)
-![Material Studio 3-Column Volcanic](../../Exhibits/Images/Materials/CppMaterialWorkspace_Viewport_Volcanic.png)
+*[asset retired — `CppMaterialWorkspace_Viewport_Volcanic.png`]*
 
 ### 5.2 3-Column Material Studio + Open `ContentBrowser` Dynamic Preset Shelf (`CppMaterialWorkspace_ViewportBrowser_Shield.png`)
-![Material Studio 3-Column with ContentBrowser](../../Exhibits/Images/Materials/CppMaterialWorkspace_ViewportBrowser_Shield.png)
+*[asset retired — `CppMaterialWorkspace_ViewportBrowser_Shield.png`]*
 
 ---
 

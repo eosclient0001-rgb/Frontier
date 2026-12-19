@@ -27,7 +27,7 @@ All modified headers, C++ sources, `.slang` shaders, and validation exhibits now
 | [`Engine/GeometricRaster/GlobalIllumination/ApocalypticCityBuilder.cpp`](../../Engine/GeometricRaster/GlobalIllumination/ApocalypticCityBuilder.cpp) | Extracted `14` aligned `constexpr` UDF constants (`DeerUdfMaxResolution` .. `VehicleUdfMaxResolution`); marked both `OvergrownAsphaltGrassClusters` and `ClimbingTowerIvyCurtains` with `DistanceShapeExcluded` so thin vine/grass AABBs never inject phantom occlusion boxes. |
 | [`Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h`](../../Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h) · [`.cpp`](../../Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.cpp) | Replaced `std::unique_ptr` + raw `new` (`CodingStandards.md` §5 violation) and `Cache`-named members (`SKILL-Naming.md` §1) with value-owned `std::deque<PreparedPyramidDistanceVolume> PreparedPyramidVolumes`; extracted `28` aligned `constexpr` UDF, ground-slab, debug-channel, and bilateral-denoise constants. |
 | [`Engine/Shaders/GeometricRaster/WorldViewportRadiometricCompute.slang`](../../Engine/Shaders/GeometricRaster/WorldViewportRadiometricCompute.slang) | Added `35`-entry `UDF CLIPMAP & BILATERAL AO CONSTANTS` table (`UdfTruncationVoxelMultiple`, `GoldenAngleRadians`, `IgnOuterMultiplier`, `UdfAoRayCount`, `UdfAoMaxMarchSteps`, `UdfAoTraceRadiusMeters`, `DenoiseAoWorldFloorSq`, `InstanceGroundSlabBit`, `RadiometricSurfaceBandScale`); expanded shorthand shader locals into full PascalCase identifiers with Allman braces. |
-| [`Exhibits/DynamicClipmapNaniteViewportValidation.cpp`](../../Exhibits/DynamicClipmapNaniteViewportValidation.cpp) | Extracted `21` aligned `constexpr` validation constants (`[id]`, `[count]`, `[0-1]`, `[0-255]`) for open-floor luma, tyre-contact drop, and 5-point discrete Laplacian smoothness gates. |
+| ``Exhibits/DynamicClipmapNaniteViewportValidation.cpp`` | Extracted `21` aligned `constexpr` validation constants (`[id]`, `[count]`, `[0-1]`, `[0-255]`) for open-floor luma, tyre-contact drop, and 5-point discrete Laplacian smoothness gates. |
 
 ---
 
@@ -53,6 +53,6 @@ Per standing build instructions, standalone workspace executables and CTest chec
 
 ## Reference alignment and visual proof
 
-The AO march and unsigned clipmap bake were aligned with `c7egoist/Frontier-1` commit `8a3bdb3`. The ray-origin lift samples the blended cascade cell size to prevent coarse-cascade self-occlusion. The proof board shows raw and filtered GTX UDF AO, the BVH4 reference, and the lit viewport: [UDF Clipmap AO proof](../../Exhibits/Images/DynamicClipmapNanite/11_UdfClipmapAmbientOcclusionProof.png).
+The AO march and unsigned clipmap bake were aligned with `c7egoist/Frontier-1` commit `8a3bdb3`. The ray-origin lift samples the blended cascade cell size to prevent coarse-cascade self-occlusion. The proof board shows raw and filtered GTX UDF AO, the BVH4 reference, and the lit viewport: `UDF Clipmap AO proof`.
 
 The world-render suites and executable smoke checks were run separately; the dynamic clipmap validation was rerun from CTest after fixing its working directory. Shipping was compiled before the final shader alignment, not revalidated after it.

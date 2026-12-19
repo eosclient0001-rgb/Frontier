@@ -45,6 +45,23 @@
 | [CelestialSkyCloudsSystemPlan.md](CelestialSkyCloudsSystemPlan.md) | Physical 3-LUT sky, solar/lunar ephemeris & single-source `PlanetaryClouds` |
 | [NetworkingPolicyBringupPlan.md](NetworkingPolicyBringupPlan.md) | UDP/TCP socket transport & reading replication policy |
 | [RemediationInputCameraPlan.md](RemediationInputCameraPlan.md) | Input exchange & orbit/fly camera remediation |
+| [DeformableFemVatArchitecturePlan.md](DeformableFemVatArchitecturePlan.md) | Deformable FEM + VAT architecture plan |
+| [GtxGlobalDistanceFieldOptimizationPlan.md](GtxGlobalDistanceFieldOptimizationPlan.md) | GTX global distance field optimization plan |
+| [GtxShadowSwitchScalingPlan.md](GtxShadowSwitchScalingPlan.md) | GTX shadow switch & scaling plan |
+| [LowEndZeroSpillShadowAccelerationReport.md](LowEndZeroSpillShadowAccelerationReport.md) | Low-end zero-spill shadow acceleration report |
+| [ShadowRealismImplementationReport.md](ShadowRealismImplementationReport.md) | Shadow realism implementation report |
+| [UnifiedBotanicalSystemPlan.md](UnifiedBotanicalSystemPlan.md) | Unified botanical system plan |
+| [UnrealGlobalDistanceFieldArchitecturePlan.md](UnrealGlobalDistanceFieldArchitecturePlan.md) | UE-style global distance field architecture plan |
+| [WorldInstanceArchitecturePlan.md](WorldInstanceArchitecturePlan.md) | World instance architecture plan |
+| [WorldMirrorInspectorCarouselReport.md](WorldMirrorInspectorCarouselReport.md) | World mirror inspector carousel report |
+| [VehicleInstrumentationArchitecturePlan.md](VehicleInstrumentationArchitecturePlan.md) | Vehicle instrumentation architecture plan |
+| [VehiclePhysicsJoltMigrationPlan.md](VehiclePhysicsJoltMigrationPlan.md) | Vehicle physics Jolt migration plan |
+| [DesktopZeroIdleRetainedUiApocalypticCityReport.md](DesktopZeroIdleRetainedUiApocalypticCityReport.md) | Desktop zero-idle retained UI & apocalyptic city report |
+| [StudioPhotographyLobbiesReport.md](StudioPhotographyLobbiesReport.md) | Studio photography lobbies report |
+| [StudioKitSceneReplacementReport.md](StudioKitSceneReplacementReport.md) | StudioKit scene replacement report |
+| [SolidArcBlendImportReport.md](SolidArcBlendImportReport.md) | SolidArc blend import report |
+| [SolidArcMegaFactoryResearch.md](SolidArcMegaFactoryResearch.md) | SolidArc mega-factory research notes |
+| [ProjectUserInspectorFoundation.md](ProjectUserInspectorFoundation.md) | Project-user inspector foundation |
 
 ---
 
@@ -63,11 +80,11 @@
 
 ## 🚧 3. Superseded Plans — Queued for Clean 1:1 Ground-Up Redo
 
-⚠️ Target C++ implementations were removed (`63db120`, `daed305`) to eliminate simplified approximations and broken couplings. See [`../../Experimental/RemovedSdfGi/README.md`](../../Experimental/RemovedSdfGi/README.md) and [`../../CLAUDE.md`](../../CLAUDE.md) §1.2 & §2.1 before starting any redo.
+⚠️ Target C++ implementations were removed (`63db120`, `daed305`) to eliminate simplified approximations and broken couplings. The preserved redo baseline lives **outside this repository** (`SultanAladin/Frontier` line, `940a125`). See [`../../CLAUDE.md`](../../CLAUDE.md) §1.2 & §2.1 before starting any redo.
 
 | Plan / Reference | Queued Redo Domain |
 | :--- | :--- |
-| [RenderingRaytracingArchitecturePlan.md](RenderingRaytracingArchitecturePlan.md) · [WorldRenderEngineUnificationPlan.md](WorldRenderEngineUnificationPlan.md) · [DeterministicPathTracerVulkanOptimizationPlan.md](DeterministicPathTracerVulkanOptimizationPlan.md) · [DeterministicPathTracerAuditReport.md](DeterministicPathTracerAuditReport.md) | **Priority Redo (`BKL-012`)**: SDF Shadows, SDF GI, Emissive GI & Deterministic Path Tracing ([`Experimental/RemovedSdfGi/`](../../Experimental/RemovedSdfGi/README.md)) |
+| [RenderingRaytracingArchitecturePlan.md](RenderingRaytracingArchitecturePlan.md) · [WorldRenderEngineUnificationPlan.md](WorldRenderEngineUnificationPlan.md) · [DeterministicPathTracerVulkanOptimizationPlan.md](DeterministicPathTracerVulkanOptimizationPlan.md) · [DeterministicPathTracerAuditReport.md](DeterministicPathTracerAuditReport.md) | **Priority Redo (`BKL-012`)**: SDF Shadows, SDF GI, Emissive GI & Deterministic Path Tracing (baseline preserved outside this repository — see [`../../CLAUDE.md`](../../CLAUDE.md) §1.2) |
 | [ParticleSpaceModularPortPlan.md](ParticleSpaceModularPortPlan.md) · [ParticleRendererDerezMaterialTexturePlan.md](ParticleRendererDerezMaterialTexturePlan.md) | **Deferred Redo (`BKL-013`)**: Un-simplified 1:1 `Particle` solver & studio |
 | [VectorFieldArchitecturePlan.md](VectorFieldArchitecturePlan.md) · [VectorFieldVulkanConversionPlan.md](VectorFieldVulkanConversionPlan.md) | **Deferred Redo (`BKL-013`)**: Un-simplified 1:1 `ForceField` / `VectorField` solver & studio |
 
@@ -83,5 +100,9 @@
 | [AutoSpaceTyreSmokeRemediationReport.md](AutoSpaceTyreSmokeRemediationReport.md) | `AutoSpace` `GTX 1650 SUPER` burnout-smoke Vulkan sync/TDR crash root cause & bounded OBB SDF + bilateral plume realism report |
 | [VehicleHmiRendererReflectionReport.md](VehicleHmiRendererReflectionReport.md) | Vehicle HMI renderer reflection & parity notes |
 | [Note-1608.md](Note-1608.md) | Engineering note 1608 |
+| [CameraSdfAoRemediationReport.md](CameraSdfAoRemediationReport.md) | Camera SDF AO remediation report |
+| [WorldRenderingAuditRemediationPlan.md](WorldRenderingAuditRemediationPlan.md) | World rendering audit remediation plan |
+| [WorldRenderingAuditRemediationReport.md](WorldRenderingAuditRemediationReport.md) | World rendering audit remediation report |
+| [ProductNamingEvaluation.md](ProductNamingEvaluation.md) | Product naming evaluation note |
 | [SessionNotes.md](SessionNotes.md) | Live Markdown Studio session notepad |
 | `MarkdownStudioViewer.html` | Self-contained HTML viewer rebuilt via `python3 Automation/BuildMarkdownViewer.py` |

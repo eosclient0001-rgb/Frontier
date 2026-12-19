@@ -4,6 +4,11 @@ Single authoritative roadmap and milestone status board for **Frontier**.
 Deferred items live in [Backlog.md](Backlog.md); architectural invariants live in
 [ImportantNotes.md](ImportantNotes.md).
 
+> 📝 **Provenance note (2026-12-19)**: historical log entries below that cite `Exhibits/Images/**`
+> capture paths or `Experimental/RemovedSdfGi/**` / `Experimental/SdfLightingDemoCpp/**` /
+> `Experimental/DeterministicPathTracer/**` sources describe the external `SultanAladin/Frontier`
+> tree line, not this repository — those paths are not in this tree.
+
 ---
 
 ## Milestone Overview
@@ -16,7 +21,7 @@ Deferred items live in [Backlog.md](Backlog.md); architectural invariants live i
 | **Phase 3** | **`.slang` Shader Compiler, Vulkan 1.3 Timeline Interchange, GPU Picking & `TransformGizmo`** | 🟢 Complete | `Engine/GeometricRaster/` · `Engine/Shaders/` · `Engine/Lifecycle/` |
 | **Phase 4** | **`GeometrySpace::PolygonNetwork` & Native UV Workspace (`FrontierUV` + `FrontierEditor`)** | 🟢 Complete | `Engine/GeometrySpace/` · `Engine/Interchange/` · `Engine/Workspaces/UV/` · `Engine/Lifecycle/` |
 | **Phase 5** | **9 Authoring Workspaces, Tiered Direct OpenPBR/MatCap World Renderer, Parametric CAD & Simulation Suites** | 🟢 Active | `Engine/Workspaces/*` · `Engine/Editor/` · `Engine/GeometrySpace/Parametric/` · `Engine/SimulationSpace/` · `Engine/MaterialSpace/` |
-| **Phase 6** | **Real-Time Spatial `AudioSpace`, SDF/GI Ground-Up Redo, C++ Naming Remediation & Domain Threads** | 🚧 Active | `Engine/AudioSpace/` · `Experimental/RemovedSdfGi/` · `Engine/Threading/` · `Engine/Workspaces/*` · `Engine/NetworkingSpace/` |
+| **Phase 6** | **Real-Time Spatial `AudioSpace`, SDF/GI Ground-Up Redo, C++ Naming Remediation & Domain Threads** | 🚧 Active | `Engine/AudioSpace/` · `Engine/Threading/` · `Engine/Workspaces/*` · `Engine/NetworkingSpace/` · *(SDF/GI redo — baseline external, see [`WorldRenderingRedoPlan.md`](Plans/WorldRenderingRedoPlan.md))* |
 
 ---
 

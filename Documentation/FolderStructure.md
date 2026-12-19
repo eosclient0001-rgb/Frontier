@@ -13,14 +13,14 @@ For identifier, file, folder, and comment naming rules enforced across the repos
 | `CLAUDE.md` · `AGENTS.md` | Session-start agent entry point, non-negotiable GPU/`.slang`/cross-platform mandates, and reading order. |
 | `CMakeLists.txt` | ISO C++20 build definition enforcing `Editor`, `Development`, and `Shipping` profiles. |
 | `EngineContent/` | Engine default stock assets, vector icons, font repositories (`FontRepository.FontSpace`), PBR material definitions, worlds, and graphics content. |
-| `EngineDocs/` | Authoritative architectural guides and deep domain references. |
+| `EngineDocs/` | **Archived** migration-era guides, notepads and historical plans (historical reference only — superseded by `Documentation/`; see `EngineDocs/README.md`). |
 | `Documentation/` | Repository governance, `AgenticInstructions/`, `Plans/`, `FolderStructure.md`, `BannedWordsVocabulary.md`, `CodingStandards.md`, `ImportantNotes.md`, `Backlog.md`, and `Tracker.md`. |
-| `Exhibits/` | Validation executables (`*Validation`), `Images/` CPU-rendered `.png` visual snapshots, and `EditorMirror` verification targets. |
-| `Experimental/` | HTML/JS-only reference editor UIs (`ProjectZeroEditor`, `FrontierEditor`) and domain studios (`FractureEditor`, `PhotometricEditor`, `VehicleLab`, `UVEditor`, `TextureStudio`) staged for native C++20 + `.slang` conversion. |
+| `Exhibits/` | Validation executables (`*Validation`) with per-exhibit `Code/`, `Images|Capture/`, `Results/` evidence per `Exhibits/README.md`. |
+| `Experimental/` | Staged HTML/JS/Python prototypes and reference studios (`TextureStudio`, `Project browser`, `GameLauncher`, `SlateReference`, `TyrePlumePrototype`, `ScrapBasin`, `TacticalMecha`, `LowPolyCar`, `Frontier/`) — see `Experimental/README.md` for current contents and the external historical studio set. |
 | `Automation/` | Dependency pinning (`Dependencies.json`), ImGui 8-patch stack (`Patches/`), `.slang` toolchain setup, Markdown Studio tooling, CMake modules, and binary packaging. |
 | `ExternalPackages/` | Checksum-verified third-party packages (`imgui`, `thorvg`, `tomlpp`, `glfw`, `vulkan-headers`, `volk`, `stb`, `JoltPhysics`, `VulkanCompute/`). Git-ignored; populated by `Automation/`. |
 | `_ClaudeScratch/` | Ignored local scratchpad and transient planning notes (excluded from version control). |
-| `Projects/` | Container for concrete user projects (such as `SampleProject/`), keeping project assets and logic isolated from engine source. |
+| `Projects/` | Container for concrete user projects (`AutoSpace/`, reference lean project `Untitled/` per `Plans/ProjectLifecyclePolicyPlan.md`), keeping project assets and logic isolated from engine source. |
 | `Engine/` | Portable C++20 engine source tree (Windows, Linux, Android), `.Space` codecs, external interchange, `.slang` shaders, headless workspaces, UI components, and `Editor/`. |
 
 ---
@@ -42,7 +42,7 @@ Frontier/
 │   ├── Worlds/                                    // Levels and world content
 │   └── Graphics/                                  // Image (.ImageSpace) and vector (.VectorSpace) content
 │
-├── EngineDocs/                                    // Authoritative architectural guides & domain references
+├── EngineDocs/                                    // Archived migration-era guides (historical reference only)
 │
 ├── Documentation/                                 // Repository governance, active plans, and engineering tracking
 │   ├── README.md                                  // Documentation & workspace README index
@@ -52,7 +52,7 @@ Frontier/
 │   │   ├── SKILL-Naming.md                        // Mechanism-first naming construction & 7-gate check
 │   │   └── SKILL-Formatting.md                    // File banners, section rulers, unit tags, Allman braces
 │   ├── Plans/                                     // Architectural & domain implementation plans + Markdown Studio
-│   │   ├── README.md                              // Index of all 34 architectural plans, reports & audits
+│   │   ├── README.md                              // Index of all architectural plans, reports & audits
 │   │   ├── DocumentFormatsInstancePlan.md         // Two-Tier Hybrid .Space format registry & Instance concepts
 │   │   ├── DocumentSpacesRevisionPlan.md          // Confirmed .Space codecs, 215/750 MiB revision & workspace tree
 │   │   ├── ThreadingArchitecturePlan.md           // Priority-budgeted ExecutionChannels, domain threads & DebugThread watchdog
@@ -661,3 +661,38 @@ Frontier/
 3. **100% GPU `.slang` Viewport Overlays**: Grids (`NavigationOverlay`), gizmos (`TransformGizmo`, `UVTransformGizmo`), UVTile overlays (`UVTileRasterization`), and debug shapes/lines (`Engine/Annotation/*`) render exclusively on the GPU via `.slang` shaders — never on CPU and never via ImGui lists.
 4. **Cross-Platform Portability**: All `Engine/` modules target **Windows**, **Linux (X11/Wayland)**, **Android (NDK)**, and **Headless (`PlatformWindowStub`)**.
 5. **Mandatory `Exhibits/Images/` Visual Snapshots**: Every `Exhibits/*Validation` target renders deterministic CPU `.png` visual snapshots into `Exhibits/Images/<Domain>/`.
+
+---
+
+## Browser Tooling Side — Web Viewer, CAD, Tools & Exports
+
+> 📝 Added 2026-12-19. The canonical tree above covers the ISO C++20 engine and its governance.
+> This repository is a **unified branch** that also carries browser-side applications. They are
+> documented by [`../README_WEB_VIEWER.md`](../README_WEB_VIEWER.md) (entry point) and are laid out as follows.
+
+```text
+Frontier/
+├── index.html · package.json · tsconfig.json · vite.config.ts   // Web viewer entry + Vite/TS build
+├── src/                                     // Three.js + React + TypeScript viewer sources
+│   ├── App.tsx · main.tsx · index.css       // React shell
+│   ├── components/                          // Hud.tsx, Viewport.tsx
+│   └── scene/                               // Procedural scene builders (fleets, aircraft, damage,
+│                                            //   rigging, raceTrack, solidArcLoader, exporter, …)
+├── public/                                  // Static assets served by the viewer (buildings/*.glb, exhibits/, cad/)
+├── scripts/                                 // Node CLI tooling (export-glb.ts — deterministic .glb export)
+├── exports/                                 // Exported .glb packs + race_paths.json (see exports/ASSET_GUIDE.md)
+├── cad/                                     // SolidArc parametric Python CAD (cad/README.md, cad/solidarc/*.solidarc)
+├── tools/
+│   ├── exhibits/                            // Standalone C++20 asset generators (tools/exhibits/README.md)
+│   ├── terrain-studio-original/             // Original terrain reference (README.md, README_IMPORT.md)
+│   ├── terrain-studio-v2/                   // Pure-GPU terrain solver + Project Zero Editor UI (README_IMPORT.md)
+│   └── TERRAIN_STUDIO_PORT_AUDIT.md         // Terrain Studio port audit
+├── Projects/                                // Runtime projects: AutoSpace/ (game), Untitled/ (lean reference
+│                                            //   project per Plans/ProjectLifecyclePolicyPlan.md)
+└── Frontier/                                // Portable-overlay era tree (Applications/, Engine/, Projects/
+                                             //   — Project-Zero, Project-VehicleHmiDemo, Project-Networking,
+                                             //   Project-ProvingGrounds). See Docs/README.md for provenance.
+```
+
+Cross-references: `Automation/StudioKit/` (parametric SolidArc generator kit, `README.md`),
+`Docs/` (archived portable-overlay era documents), `EngineDocs/` (archived migration-era documents).

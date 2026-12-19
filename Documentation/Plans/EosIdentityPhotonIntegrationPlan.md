@@ -13,7 +13,7 @@
 | **Step 2** | **Google Drive Access & SDK Staging (`EOS Flattened` + `photon-realtime-core-6.0.0-preview-347`)** | 🟢 | **Both folders accessible (`Y`) & staged outside Git**; `libEOSSDK-Linux-Shipping.so` SHA-256 `05c88b7adb10bfe3dc89d133af7318422838ab6909c06dcd3e74bd2af4ac2309` verified |
 | **Step 3** | **Real EOS `1.19.2.1` SDK Build & Live `EOS_Platform_Create` Runtime Check** | 🟢 | Fixed `EOS_Sessions_JoinSessionCallbackInfo` ABI mismatch; live `EOS_Initialize` -> `EOS_Platform_Create` -> `EOS_Shutdown` verified (`0` warnings) |
 | **Step 4** | **Photon Realtime `6.0.0-preview-347` (`RealtimeClient` + Epic JWT + Room Events)** | 🟢 | C++20 `RealtimeClient` + `CustomAuthenticationType::Epic` + `ResolvePhotonRegionCode` (`878369c`) |
-| **Step 5** | **End-to-End Hookup (`NetworkingExtension` Auto-Handoff/Failover + `RuntimeLifecycle` + Projects)** | 🟢 | **`319 / 319`** CTest assertions + standalone `Untitled` (`Networking=on`) + Store XOR-masked build (`0` plaintext strings, `-AUTH_TYPE=exchangecode`) verified in **both** Stub and Dual-SDK modes + [NetworkingSpaceRoutingExhibit.png](../../Exhibits/Images/NetworkingSpace/NetworkingSpaceRoutingExhibit.png) |
+| **Step 5** | **End-to-End Hookup (`NetworkingExtension` Auto-Handoff/Failover + `RuntimeLifecycle` + Projects)** | 🟢 | **`319 / 319`** CTest assertions + standalone `Untitled` (`Networking=on`) + Store XOR-masked build (`0` plaintext strings, `-AUTH_TYPE=exchangecode`) verified in **both** Stub and Dual-SDK modes + `NetworkingSpaceRoutingExhibit.png` |
 
 ---
 

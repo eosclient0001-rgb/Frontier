@@ -1,6 +1,6 @@
 # World Render Engine Unification Plan (5 Engines + Shadow Lab + BVH Reflections)
 
-> 🔴 **SUPERSEDED — GI / SDF REMOVED (`63db120`) & PRESERVED IN [`Experimental/RemovedSdfGi/`](../../Experimental/RemovedSdfGi/README.md) FOR CLEAN REDO:** Active `WorldRenderEngine` modes in `Engine/GeometricRaster/` are currently `MatCap` (`0u`) and `OpenPbrDirect` (`1u`). SDF shadows, SDF GI, and emissive GI are queued for ground-up re-architecture (`BKL-012`) from `Experimental/RemovedSdfGi/`.
+> 🔴 **SUPERSEDED — GI / SDF REMOVED (`63db120`) & PRESERVED IN ``Experimental/RemovedSdfGi/`` FOR CLEAN REDO:** Active `WorldRenderEngine` modes in `Engine/GeometricRaster/` are currently `MatCap` (`0u`) and `OpenPbrDirect` (`1u`). SDF shadows, SDF GI, and emissive GI are queued for ground-up re-architecture (`BKL-012`) from `Experimental/RemovedSdfGi/`.
 
 **Status:** Proposed Architecture Plan (Pre-Implementation Review)  
 **Target Modules:** `Engine/GeometricRaster/`, `Engine/Shaders/`, `Engine/Components/Panes/`, `Engine/Lifecycle/`, `Engine/Workspaces/Material/`, `Exhibits/`  
